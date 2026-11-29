@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>TOTKmap · 高级设置</title>
+<link rel="stylesheet" href="css/settings-page.css?v=2">
+</head>
+<body>
+<div class="sp-shell">
+  <header class="sp-topbar">
+    <div class="sp-top-left">
+      <a href="index.html" id="spBackBtn" class="sp-back-btn">← 返回地图</a>
+      <div class="sp-title-group">
+        <h1 class="sp-title" id="spTitle">高级设置</h1>
+        <span class="sp-sub" id="spHzHint"></span>
+      </div>
+    </div>
+    <div class="sp-top-right">
+      <button type="button" id="spLangBtn" class="sp-ghost-btn">EN</button>
+    </div>
+  </header>
+
+  <div class="sp-layout">
+    <nav class="sp-nav" id="spNav" role="tablist" aria-label="设置分类">
+      <button type="button" class="sp-tab" data-tab="perf" role="tab">⚡ 性能与画质</button>
+      <button type="button" class="sp-tab" data-tab="nav" role="tab">🧭 定位与视野</button>
+      <button type="button" class="sp-tab" data-tab="display" role="tab">🗺️ 地图与标签</button>
+      <button type="button" class="sp-tab" data-tab="mobile" role="tab">📱 手机设置</button>
+    </nav>
+
+    <main class="sp-main" id="spMain">
+      <!-- 1. 性能与画质 -->
+      <section class="sp-pane" data-pane="perf">
+        <div class="sp-card">
+          <h2 class="sp-card-title" data-zh="刷新率与画质" data-en="Refresh Rate & Quality">刷新率与画质</h2>
+          <div class="sp-item">
+            <div class="sp-item-label"><span data-zh="PC 地图刷新率" data-en="Desktop FPS Cap">PC 地图刷新率</span> <span class="sp-def" data-zh="默认 60Hz" data-en="Default 60Hz">默认 60Hz</span></div>
+            <div class="sp-opts" id="spPcFps">
+              <button type="button" class="sp-opt" data-v="30">30Hz</button>
+              <button type="button" class="sp-opt" data-v="60">60Hz</button>
+              <button type="button" class="sp-opt" data-v="90">90Hz</button>
+              <button type="button" class="sp-opt" data-v="120">120Hz</button>
+              <button type="button" class="sp-opt" data-v="0" data-zh="随系统" data-en="Auto">随系统</button>
+            </div>
+          </div>
+          <div class="sp-item">
+            <div class="sp-item-label"><span data-zh="手机地图刷新率" data-en="Mobile FPS Cap">手机地图刷新率</span> <span class="sp-def" data-zh="默认 60Hz" data-en="Default 60Hz">默认 60Hz</span></div>
+            <div class="sp-opts" id="spMobFps">
+              <button type="button" class="sp-opt" data-v="30">30Hz</button>
+              <button type="button" class="sp-opt" data-v="60">60Hz</button>
+              <button type="button" class="sp-opt" data-v="90">90Hz</button>
+              <button type="button" class="sp-opt" data-v="120">120Hz</button>
+              <button type="button" class="sp-opt" data-v="0" data-zh="随系统" data-en="Auto">随系统</button>
+            </div>
+          </div>
+          <div class="sp-row-inline">
+            <span class="sp-rl" data-zh="手机清晰度" data-en="Mobile DPR">手机清晰度</span>
+            <div class="sp-opts sp-opts-inline" id="spMobDpr">
+              <button type="button" class="sp-opt" data-v="1">1x</button>
+              <button type="button" class="sp-opt" data-v="2">2x</button>
+              <button type="button" class="sp-opt" data-v="0" data-zh="原生" data-en="Native">原生</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 定位与视野 -->
+      <section class="sp-pane" data-pane="nav">
+        <div class="sp-card">
+          <div class="sp-preview-bar">
+            <canvas id="spPreviewCanvas" class="sp-preview-canvas"></canvas>
+          </div>
+          <h2 class="sp-card-title" data-zh="视野设置" data-en="Field of View (FOV)">视野设置</h2>
+          <div class="sp-row-inline">
+            <span class="sp-rl" data-zh="视野显示" data-en="Show FOV">视野显示</span>
+            <div class="sp-opts sp-opts-inline" id="spFovShow">
+              <button type="button" class="sp-opt" data-v="1" data-zh="显示" data-en="Show">显示</button>
+              <button type="button" class="sp-opt" data-v="0" data-zh="隐藏" data-en="Hide">隐藏</button>
+            </div>
+          </div>
+          <div class="sp-slider-row">
+            <span class="sp-rl" data-zh="视野角度" data-en="FOV Angle">视野角度</span>
+            <input type="range" id="spFovAngle" min="20" max="160" step="2" value="76">
+            <span id="spFovAngleV" class="sp-sval">76°</span>
+          </div>
+          <div class="sp-slider-row">
+            <span class="sp-rl" data-zh="视野距离" data-en="FOV Range">视野距离</span>
+            <input type="range" id="spFovRadius" min="30" max="220" step="2" value="82">
+            <span id="spFovRadiusV" class="sp-sval">82px</span>
+          </div>
+          <div class="sp-slider-row">
+            <span class="sp-rl" data-zh="近端透明" data-en="Near Alpha">近端透明</span>
+            <input type="range" id="spFovAlphaStart" min="0" max="100" step="1" value="56">
+            <span id="spFovAlphaStartV" class="sp-sval">56%</span>
+          </div>
+          <div class="sp-slider-row">
+            <span class="sp-rl" data-zh="远端透明" data-en="Far Alpha">远端透明</span>
+            <input type="range" id="spFovAlphaEnd" min="0" max="100" step="1" value="0">
+            <span id="spFovAlphaEndV" class="sp-sval">0%</span>
+          </div>
+          <div class="sp-slider-row">
+            <span class="sp-rl" data-zh="淡化起点" data-en="Fade Start">淡化起点</span>
+            <input type="range" id="spFovFadeFrom" min="0" max="80" step="2" value="0">
+            <span id="spFovFadeFromV" class="sp-sval">0%</span>
+          </div>
+          <div class="sp-row-inline">
+            <span class="sp-rl" data-zh="视野颜色" data-en="FOV Color">视野颜色</span>
+            <div class="sp-opts sp-opts-inline" id="spFovColorPresets">
+              <button type="button" class="sp-opt" data-v="#fff8d6" data-zh="暖白" data-en="Warm">暖白</button>
+              <button type="button" class="sp-opt" data-v="#4cd4f2" data-zh="蓝" data-en="Blue">蓝</button>
+              <button type="button" class="sp-opt" data-v="#9adc5c" data-zh="绿" data-en="Green">绿</button>
+              <button type="button" class="sp-opt" data-v="#ffd166" data-zh="金" data-en="Gold">金</button>
+              <label class="sp-opt sp-picker"><span data-zh="自选" data-en="Pick">自选</span><input type="color" id="spFovColor" value="#fff8d6"></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="sp-card">
+          <h2 class="sp-card-title" data-zh="导航箭头" data-en="Player Arrow">导航箭头</h2>
+          <div class="sp-row-inline">
+            <span class="sp-rl" data-zh="图标样式" data-en="Shape">图标样式</span>
+            <div class="sp-opts sp-opts-inline" id="spArrowShape">
+              <button type="button" class="sp-opt" data-v="arrow" data-zh="箭头" data-en="Arrow">箭头</button>
+              <button type="button" class="sp-opt" data-v="triangle" data-zh="三角" data-en="Tri">三角</button>
+              <button type="button" class="sp-opt" data-v="compass" data-zh="罗盘" data-en="Diamond">罗盘</button>
+              <button type="button" class="sp-opt" data-v="dot" data-zh="圆点" data-en="Dot">圆点</button>
+              <label class="sp-opt sp-upload-btn"><span data-zh="上传" data-en="Upload">上传</span><input type="file" id="spArrowUpload" accept="image/*" style="display:none"></label>
+            </div>
+          </div>
+          <div class="sp-row-inline hidden" id="spCustomImgRow">
+            <span class="sp-rl" data-zh="图片朝向" data-en="Rotation">图片朝向</span>
+            <div class="sp-opts sp-opts-inline" id="spArrowRot">
+              <button type="button" class="sp-opt" data-v="0">0°</button>
+              <button type="button" class="sp-opt" data-v="90">90°</button>
+              <button type="button" class="sp-opt" data-v="180">180°</button>
+              <button type="button" class="sp-opt" data-v="270">270°</button>
+              <button type="button" class="sp-opt sp-danger-opt hidden" id="spClearCustomImg" data-zh="清除" data-en="Clear">清除</button>
+            </div>
+          </div>
+          <div class="sp-slider-row">
+            <span class="sp-rl" data-zh="图标大小" data-en="Scale">图标大小</span>
+            <input type="range" id="spArrowSize" min="0.5" max="2.5" step="0.1" value="1.0">
+            <span id="spArrowSizeV" class="sp-sval">1.0x</span>
+          </div>
+          <div class="sp-row-inline">
+            <span class="sp-rl" data-zh="图标颜色" data-en="Color">图标颜色</span>
+            <div class="sp-opts sp-opts-inline" id="spArrowColorPresets">
+              <button type="button" class="sp-opt" data-v="#ff3b3b" data-zh="红" data-en="Red">红</button>
+              <button type="button" class="sp-opt" data-v="#4cd4f2" data-zh="蓝" data-en="Blue">蓝</button>
+              <button type="button" class="sp-opt" data-v="#f2c94c" data-zh="金" data-en="Gold">金</button>
+              <button type="button" class="sp-opt" data-v="#4ade80" data-zh="绿" data-en="Green">绿</button>
+              <label class="sp-opt sp-picker"><span data-zh="自选" data-en="Pick">自选</span><input type="color" id="spArrowColor" value="#ff3b3b"></label>
+            </div>
+          </div>
+          <div class="sp-row-inline">
+            <span class="sp-rl" data-zh="图标阴影" data-en="Shadow">图标阴影</span>
+            <div class="sp-opts sp-opts-inline" id="spArrowShadow">
+              <button type="button" class="sp-opt" data-v="1" data-zh="开" data-en="On">开</button>
+              <button type="button" class="sp-opt" data-v="0" data-zh="关" data-en="Off">关</button>
+              <label class="sp-opt sp-picker"><span data-zh="颜色" data-en="Color">颜色</span><input type="color" id="spArrowShadowColor" value="#ff3232"></label>
+            </div>
+          </div>
+          <div class="sp-slider-row">
+            <span class="sp-rl" data-zh="阴影范围" data-en="Blur">阴影范围</span>
+            <input type="range" id="spArrowShadowBlur" min="0" max="24" step="1" value="10">
+            <span id="spArrowShadowBlurV" class="sp-sval">10px</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 地图与标签 -->
+      <section class="sp-pane" data-pane="display">
+        <div class="sp-card">
+          <h2 class="sp-card-title" data-zh="地图与标签显示" data-en="Map & Label Display">地图与标签显示</h2>
+          <div class="sp-row-inline">
+            <span class="sp-rl" data-zh="标签缩放" data-en="Label Zoom">标签缩放</span>
+            <div class="sp-opts sp-opts-inline" id="spDispLabelZoom">
+              <button type="button" class="sp-opt" data-v="4">z4</button>
+              <button type="button" class="sp-opt" data-v="5">z5</button>
+              <button type="button" class="sp-opt" data-v="6">z6</button>
+              <button type="button" class="sp-opt" data-v="7">z7</button>
+            </div>
+          </div>
+          <div class="sp-row-inline">
+            <span class="sp-rl" data-zh="标签行数" data-en="Label Mode">标签行数</span>
+            <div class="sp-opts sp-opts-inline" id="spDispLabelLines">
+              <button type="button" class="sp-opt" data-v="2" data-zh="双行(含编号)" data-en="2-Line (+No)">双行(含编号)</button>
+              <button type="button" class="sp-opt" data-v="1" data-zh="单行(仅名称)" data-en="1-Line">单行(仅名称)</button>
+            </div>
+          </div>
+          <div class="sp-slider-row">
+            <span class="sp-rl" data-zh="标签字号" data-en="Label Size">标签字号</span>
+            <input type="range" id="spDispLabelSize" min="-2" max="4" step="1" value="0">
+            <span id="spDispLabelSizeV" class="sp-sval">0px</span>
+          </div>
+          <div class="sp-slider-row">
+            <span class="sp-rl" data-zh="地名字号" data-en="Area Size">地名字号</span>
+            <input type="range" id="spDispAreaScale" min="0.7" max="1.5" step="0.1" value="1.0">
+            <span id="spDispAreaScaleV" class="sp-sval">1.0x</span>
+          </div>
+          <div class="sp-slider-row">
+            <span class="sp-rl" data-zh="地名透明" data-en="Area Alpha">地名透明</span>
+            <input type="range" id="spDispAreaAlpha" min="20" max="100" step="5" value="100">
+            <span id="spDispAreaAlphaV" class="sp-sval">100%</span>
+          </div>
+          <div class="sp-row-inline">
+            <span class="sp-rl" data-zh="地名颜色" data-en="Area Color">地名颜色</span>
+            <div class="sp-opts sp-opts-inline" id="spDispAreaColorPresets">
+              <button type="button" class="sp-opt" data-v="#bfae68" data-zh="金褐" data-en="Gold">金褐</button>
+              <button type="button" class="sp-opt" data-v="#ffffff" data-zh="白" data-en="White">白</button>
+              <button type="button" class="sp-opt" data-v="#7ef2c8" data-zh="青绿" data-en="Teal">青绿</button>
+              <label class="sp-opt sp-picker"><span data-zh="自选" data-en="Pick">自选</span><input type="color" id="spDispAreaColor" value="#bfae68"></label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. 手机设置（带实时手机预览框） -->
+      <section class="sp-pane" data-pane="mobile">
+        <div class="sp-mobile-grid">
+          <div class="sp-phone-preview-wrap">
+            <div class="sp-phone-head">
+              <span data-zh="实时预览（390×844 比例）" data-en="Live Preview (390×844)">实时预览（390×844 比例）</span>
+              <button type="button" id="spPreviewToggleExpand" class="sp-mini-btn" data-zh="模拟展开 ⤢" data-en="Toggle Expand ⤢">模拟展开 ⤢</button>
+            </div>
+            <div class="sp-phone-stage" id="spPhoneStage">
+              <div class="sp-phone-map-bg">
+                <div class="sp-phone-pin"></div>
+              </div>
+              <div class="sp-phone-zoom" id="spPhoneZoom">
+                <span>200%</span>
+                <i>＋</i><i>－</i><i>⌂</i><i>🎯</i>
+                <i id="spPhoneMirrorIcon">📱</i>
+              </div>
+              <div class="sp-phone-card" id="spPhoneCard">
+                <div class="sp-pc-head">
+                  <span class="sp-pc-chip" data-zh="防具" data-en="Armor">防具</span>
+                  <span class="sp-pc-acts">
+                    <button type="button" id="spPhoneExpandBtn">⤢</button>
+                    <span>×</span>
+                  </span>
+                </div>
+                <div class="sp-pc-scroll">
+                  <div class="sp-pc-title" data-zh="近卫兵的衣服" data-en="Royal Guard Uniform">近卫兵的衣服</div>
+                  <div class="sp-pc-row"><span data-zh="区域" data-en="Area">区域</span><b data-zh="西坑道" data-en="West Passage">西坑道</b></div>
+                  <div class="sp-pc-row" id="spPhoneTowerRow"><span data-zh="塔域" data-en="Tower">塔域</span><b data-zh="监视堡垒鸟望台" data-en="Lookout Landing">监视堡垒鸟望台</b></div>
+                  <div class="sp-pc-row"><span data-zh="坐标" data-en="Coord">坐标</span><b>X -418 · Z 835 · 86</b></div>
+                  <div class="sp-pc-row"><span data-zh="说明" data-en="Note">说明</span><span class="sp-pc-note" id="spPhoneNote" data-zh="从下图红圈进入城堡内，探索到标记位置获得装备。该套装其他部位请在大地图搜索。" data-en="Enter the castle from the marked tunnel and reach the pin to obtain this armor piece.">从下图红圈进入城堡内，探索到标记位置获得装备。该套装其他部位请在大地图搜索。</span></div>
+                  <div class="sp-pc-armor" id="spPhoneArmor">
+                    <div class="sp-pc-ae-top" id="spPhoneAeTop">
+                      <span class="sp-pc-ae-ic">🛡️</span>
+                      <div><b data-zh="近卫兵的衣服" data-en="Royal Guard Uniform">近卫兵的衣服</b><small data-zh="上身 · 近卫兵的" data-en="Body · Royal Guard">上身 · 近卫兵的</small></div>
+                    </div>
+                    <div class="sp-pc-ae-row"><span data-zh="防御" data-en="Def">防御</span><b>4 → 24</b></div>
+                    <div class="sp-pc-ae-row" id="spPhoneAePrice"><span data-zh="售价" data-en="Price">售价</span><b>2200 / 550</b></div>
+                    <div class="sp-pc-ae-row" id="spPhoneAeSibs"><span data-zh="同套" data-en="Set">同套</span><span class="sp-pc-pill">近卫兵的靴子</span><span class="sp-pc-pill">近卫兵的帽子</span></div>
+                    <div class="sp-pc-ae-desc" id="spPhoneAeDesc" data-zh="被视为海拉鲁王国近卫兵正装的衣服。采用轻盈材质，外观和实用性兼备。" data-en="Armor crafted for Hyrule's Royal Guard using lightweight materials.">被视为海拉鲁王国近卫兵正装的衣服。采用轻盈材质，外观和实用性兼备。</div>
+                  </div>
+                </div>
+                <div class="sp-pc-actions">
+                  <span data-zh="导航" data-en="Nav">导航</span>
+                  <span data-zh="收集" data-en="Collect">收集</span>
+                  <span class="primary" data-zh="标记完成" data-en="Mark Done">标记完成</span>
+                </div>
+              </div>
+              <div class="sp-phone-bar">
+                <span data-zh="🎙 声之记忆" data-en="🎙 Voice">🎙 声之记忆</span>
+                <span data-zh="🧭 导航" data-en="🧭 Nav">🧭 导航</span>
+                <span data-zh="⚙ 设置" data-en="⚙ Settings">⚙ 设置</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="sp-mobile-controls">
+            <div class="sp-card">
+              <h2 class="sp-card-title" data-zh="尺寸与高度" data-en="Size & Height">尺寸与高度</h2>
+              <div class="sp-slider-row">
+                <span class="sp-rl" data-zh="卡片宽度" data-en="Card Width">卡片宽度</span>
+                <input type="range" id="spMobCardVw" min="70" max="96" step="2" value="86">
+                <span id="spMobCardVwV" class="sp-sval">86%</span>
+              </div>
+              <div class="sp-slider-row">
+                <span class="sp-rl" data-zh="最大宽度" data-en="Max Width">最大宽度</span>
+                <input type="range" id="spMobCardMaxW" min="260" max="360" step="10" value="310">
+                <span id="spMobCardMaxWV" class="sp-sval">310px</span>
+              </div>
+              <div class="sp-slider-row">
+                <span class="sp-rl" data-zh="面板宽度" data-en="Panel Width">面板宽度</span>
+                <input type="range" id="spMobPanelVw" min="68" max="92" step="2" value="82">
+                <span id="spMobPanelVwV" class="sp-sval">82%</span>
+              </div>
+              <div class="sp-slider-row">
+                <span class="sp-rl" data-zh="半屏高度" data-en="Half Height">半屏高度</span>
+                <input type="range" id="spMobHalfVh" min="32" max="56" step="2" value="44">
+                <span id="spMobHalfVhV" class="sp-sval">44vh</span>
+              </div>
+              <div class="sp-slider-row">
+                <span class="sp-rl" data-zh="展开高度" data-en="Full Height">展开高度</span>
+                <input type="range" id="spMobFullVh" min="60" max="84" step="2" value="74">
+                <span id="spMobFullVhV" class="sp-sval">74vh</span>
+              </div>
+            </div>
+
+            <div class="sp-card">
+              <h2 class="sp-card-title" data-zh="排版与控件" data-en="Layout & Controls">排版与控件</h2>
+              <div class="sp-row-inline">
+                <span class="sp-rl" data-zh="排版密度" data-en="Density">排版密度</span>
+                <div class="sp-opts sp-opts-inline" id="spMobDensity">
+                  <button type="button" class="sp-opt" data-v="normal" data-zh="标准" data-en="Normal">标准</button>
+                  <button type="button" class="sp-opt" data-v="compact" data-zh="紧凑" data-en="Compact">紧凑</button>
+                  <button type="button" class="sp-opt" data-v="tight" data-zh="超紧凑" data-en="Tight">超紧凑</button>
+                </div>
+              </div>
+              <div class="sp-row-inline">
+                <span class="sp-rl" data-zh="缩放控件" data-en="Zoom Bar">缩放控件</span>
+                <div class="sp-opts sp-opts-inline" id="spMobZoomPos">
+                  <button type="button" class="sp-opt" data-v="top-right" data-zh="右上角" data-en="Top Right">右上角</button>
+                  <button type="button" class="sp-opt" data-v="bottom-right" data-zh="右下角" data-en="Bottom Right">右下角</button>
+                </div>
+              </div>
+              <div class="sp-row-inline">
+                <span class="sp-rl" data-zh="镜像按钮" data-en="Mirror Btn">镜像按钮</span>
+                <div class="sp-opts sp-opts-inline" id="spMobHideMirror">
+                  <button type="button" class="sp-opt" data-v="1" data-zh="隐藏" data-en="Hide">隐藏</button>
+                  <button type="button" class="sp-opt" data-v="0" data-zh="显示" data-en="Show">显示</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="sp-card">
+              <h2 class="sp-card-title" data-zh="长卡片精简（半屏态）" data-en="Card Simplification">长卡片精简（半屏态）</h2>
+              <div class="sp-row-inline">
+                <span class="sp-rl" data-zh="防具详情" data-en="Armor Block">防具详情</span>
+                <div class="sp-opts sp-opts-inline" id="spMobArmorMode">
+                  <button type="button" class="sp-opt" data-v="full" data-zh="完整" data-en="Full">完整</button>
+                  <button type="button" class="sp-opt" data-v="compact" data-zh="精简" data-en="Compact">精简</button>
+                  <button type="button" class="sp-opt" data-v="minimal" data-zh="极简" data-en="Minimal">极简</button>
+                </div>
+              </div>
+              <div class="sp-row-inline">
+                <span class="sp-rl" data-zh="说明折叠" data-en="Note Clamp">说明折叠</span>
+                <div class="sp-opts sp-opts-inline" id="spMobNoteClamp">
+                  <button type="button" class="sp-opt" data-v="0" data-zh="不折叠" data-en="None">不折叠</button>
+                  <button type="button" class="sp-opt" data-v="2" data-zh="2 行" data-en="2 Lines">2 行</button>
+                  <button type="button" class="sp-opt" data-v="3" data-zh="3 行" data-en="3 Lines">3 行</button>
+                </div>
+              </div>
+              <div class="sp-row-inline">
+                <span class="sp-rl" data-zh="隐藏塔域" data-en="Hide Tower">隐藏塔域</span>
+                <div class="sp-opts sp-opts-inline" id="spMobHideTower">
+                  <button type="button" class="sp-opt" data-v="0" data-zh="显示" data-en="Show">显示</button>
+                  <button type="button" class="sp-opt" data-v="1" data-zh="隐藏" data-en="Hide">隐藏</button>
+                </div>
+              </div>
+              <div class="sp-row-inline">
+                <span class="sp-rl" data-zh="任务精简" data-en="Quest Compact">任务精简</span>
+                <div class="sp-opts sp-opts-inline" id="spMobTaskCompact">
+                  <button type="button" class="sp-opt" data-v="1" data-zh="开启" data-en="On">开启</button>
+                  <button type="button" class="sp-opt" data-v="0" data-zh="关闭" data-en="Off">关闭</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="sp-foot">
+    <div class="sp-foot-left">
+      <button type="button" id="spUndoBtn" class="sp-btn" disabled data-zh="撤销" data-en="Undo">撤销</button>
+      <button type="button" id="spResetBtn" class="sp-btn" data-zh="恢复默认" data-en="Reset">恢复默认</button>
+    </div>
+    <div class="sp-foot-right">
+      <button type="button" id="spExportBtn" class="sp-btn sp-btn-gold" data-zh="复制 JSON 配置" data-en="Copy JSON Config">复制 JSON 配置</button>
+      <a href="index.html" id="spDoneBtn" class="sp-btn sp-btn-primary" data-zh="完成" data-en="Done">完成</a>
+    </div>
+  </footer>
+</div>
+
+<div id="toast" class="sp-toast hidden"></div>
+
+<script src="data/i18n/zh.js"></script>
+<script src="data/i18n/en.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/adv-settings.js?v=4"></script>
+<script src="js/settings-page.js?v=1"></script>
+</body>
+</html>

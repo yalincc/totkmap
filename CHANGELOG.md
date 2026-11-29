@@ -5,6 +5,27 @@
 > **摘要块 = 发布正文**：每个版本开头那段「摘要」就是 GitHub Release 正文的内容源，发布时直接复制，
 > 不另起炉灶改写。规范见 [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md)（V2.7.0 起生效，旧版本不回填）。
 
+## TOTKMAP V2.9.4 & TOTKNavi v3.4.0 — 手机端卡片重构、双层手动标记方案与局域网双向同步、地牢宝箱清理及装备严格一对一联动（2026-11-29）
+
+> **摘要（Release 正文用这几条 · TOTKmap V2.9.4）**
+> - 手机端弹窗全面重构：居中紧凑浮卡靠上方弹出（支持自由拖动与半屏/大屏展开切换），定位与跟随锚点调整为上 6 下 4 避让，定位按钮（🎯）拖动熄灭、角色真实移动自动复亮
+> - 新增「双层完成态 + 多套手动标记方案」：存档层与手动层彻底分离（读档不再覆盖手动标记），「⚙ 设置」支持新建/清空/删除/导出/导入方案，地图以绿勾（存档）/蓝勾（手动）直观区分来源
+> - 清理 25 个存档无记录的地牢内部宝箱（主表 `1324 → 1299`），全量重核并重建 198 处装备类宝箱严格一对一联动
+> - 新增独立开发者调试后台 `settings.html#mobile`（实时手机预览与参数导出）
+
+> **摘要（Release 正文用这几条 · TOTKNavi v3.4.0）**
+> - 新增 `/manual-marks` 持久化同步接口及 `/pos.manualMarksGen` 代次戳，打通电脑端与手机镜像端的手动标记方案实时双向同步（`manual_marks.json` 落盘）
+> - 同步内置最新 `explore_save_map.js`（清理 25 处地牢宝箱并重建 198 处装备一对一联动）
+
+- **TOTKmap 网页端（V2.9.4）**：
+  - **手机端布局与交互重构**：`style.css`、`vm-style.css`、`task-card.js` 统一为居中紧凑浮卡（`top: 12px`，`min(86vw, 310px)`），增加 `⤢/⤡` 半屏/大屏切换与标题栏自由拖动，防具/任务/说明支持半屏态精简；`live.js` 手机端无卡片锚定 `60%`（上 6 下 4）、有卡片锚定 `70%` 屏高，修复 `dragstart` 熄灭与 `≥2.5m` 真实移动复亮阈值。
+  - **双层完成态与多套手动标记方案**：`app.js` 拆分为 `totkmap_save_done_v1` 与 `totkmap_manual_profiles_v1`（自动去重并迁入老数据），`totk-map-engine.js` 区分存档绿勾 `#7dffa0` 与手动蓝勾 `#38bdf8`，设置弹窗展示 `🟢 存档 · 🔵 手动 · 合计` 与 5 按钮方案管理，接入 `live.js` 局域网双向同步。
+  - **数据清洗**：`chests_official.js` 移除风/水/雷神殿 25 个地牢宝箱（`1324 → 1299`）；`explore_save_map.js` 清理对应映射并按同层同名最近距离重建 `TOTK_CHEST_TO_EQUIP` 为 198 处严格一对一；递增 `sw.js` 至 `v1.9.4-149`。
+- **TOTKNavi 桌面端（v3.4.0）**：
+  - 模拟器版（`totknavi/manual_marks.go`、`server.go`）与 PC 版（`totknavi-pc/manual_marks.go`、`server_pc.go`）双端对齐新增 `GET/POST /manual-marks` 与 `/pos.manualMarksGen`，并同步最新 `data/` 资产。
+
+---
+
 ## TOTKMAP V2.9.3 & TOTKNavi v3.3.5 — 60Hz 解耦渲染、实时视野扇形、世界经验 XP 与 Boss 编号清洗（2026-11-27）
 
 > **摘要（Release 正文用这几条 · TOTKmap V2.9.3）**

@@ -60,7 +60,7 @@
   var AREA_SKY = window.TOTK_AREA_SKY || [];
   var AREA_DEPTHS = window.TOTK_AREA_DEPTHS || [];
 
-  var VERSION = 'TOTKMAP V2.9.3';
+  var VERSION = 'TOTKMAP V2.9.4';
   /* V2.8 克洛格谜题类型中文名（兜底；正式文案走 i18n 的 korok.type.*）
    * 由 tools/build_korok_info.py 依据 ROMFS 克洛格 actor 自动标注，
    * 分类参考游民星空「呀哈哈机关解密方法汇总」。 */
@@ -84,6 +84,8 @@
     constructhead: '魔像的头部', hoverstone: '浮游石', light: '灯', homing: '追踪平台车'
   };
   var LS_DONE = 'totkmap_done_v1';
+  var LS_SAVE_DONE = 'totkmap_save_done_v1';
+  var LS_MANUAL_PROFILES = 'totkmap_manual_profiles_v1';
   var LS_CUSTOM = 'totkmap_custom_v1';
   var LS_LAYER = 'totkmap_layer_v1';
   var LS_NAMES = 'totkmap_names_v1';
@@ -240,7 +242,8 @@
     state.canvasLayer = new TotkCanvasLayer(map, {
       isDone: function (m) {
         var doneId = m.korokStartId || m.id;
-        return !!(state.done && state.done[doneId]);
+        if (!state.done || !state.done[doneId]) return false;
+        return (state.doneSource && state.doneSource[doneId]) || 'save';
       },
       showNames: !!state.showNames,
       showTaskNames: !!state.showTaskNames,
@@ -297,9 +300,154 @@
     }
   }
 
-  /* ---------------- 完成状态 ---------------- */
-  function loadDone() { state.done = loadJson(LS_DONE, {}); }
-  function saveDone() { saveJson(LS_DONE, state.done); }
+  /* ---------------- 完成状态（双层分离：存档层 + 多套手动标记方案） ---------------- */
+  function defaultManualProfiles() {
+    return {
+      active: 'default',
+      updatedAt: 0,
+      profiles: {
+        default: { name: '默认方案', done: {}, undone: {} }
+      }
+    };
+  }
+  function getActiveManualProfile() {
+    if (!state.manualProfiles || !state.manualProfiles.profiles) {
+      state.manualProfiles = defaultManualProfiles();
+    }
+    var mp = state.manualProfiles;
+    if (!mp.profiles[mp.active]) {
+      mp.active = 'default';
+      if (!mp.profiles.default) mp.profiles.default = { name: '默认方案', done: {}, undone: {} };
+    }
+    var cur = mp.profiles[mp.active];
+    if (!cur.done || typeof cur.done !== 'object') cur.done = {};
+    if (!cur.undone || typeof cur.undone !== 'object') cur.undone = {};
+    return cur;
+  }
+  function rebuildMergedDone() {
+    var set = {};
+    var src = {};
+    var saveObj = state.saveDone || {};
+    for (var sid in saveObj) {
+      if (saveObj[sid]) {
+        set[sid] = true;
+        src[sid] = 'save';
+      }
+    }
+    var cur = getActiveManualProfile();
+    for (var did in cur.done) {
+      if (cur.done[did]) {
+        set[did] = true;
+        if (!src[did]) src[did] = 'manual';
+      }
+    }
+    for (var uid in cur.undone) {
+      if (cur.undone[uid]) {
+        delete set[uid];
+        delete src[uid];
+      }
+    }
+    // 运送营地与起点联动：起点完成则目的地营地同步完成并继承来源
+    if (Array.isArray(MARKERS)) {
+      for (var mi = 0; mi < MARKERS.length; mi++) {
+        var mk = MARKERS[mi];
+        if (mk && mk.korokStartId && set[mk.korokStartId]) {
+          set[mk.id] = true;
+          if (!src[mk.id]) src[mk.id] = src[mk.korokStartId] || 'save';
+        }
+      }
+    }
+    // 宝箱完成联动装备标点：若宝箱已开则内部装备同步标记完成并继承来源
+    if (window.TOTK_CHEST_TO_EQUIP) {
+      for (var cId in window.TOTK_CHEST_TO_EQUIP) {
+        if (set[cId]) {
+          var eqList = window.TOTK_CHEST_TO_EQUIP[cId];
+          for (var eki = 0; eki < eqList.length; eki++) {
+            set[eqList[eki]] = true;
+            if (!src[eqList[eki]]) src[eqList[eki]] = src[cId] || 'save';
+          }
+        }
+      }
+    }
+    state.done = set;
+    state.doneSource = src;
+  }
+  function dedupeManualAgainstSave() {
+    var saveObj = state.saveDone || {};
+    var mp = state.manualProfiles;
+    if (!mp || !mp.profiles) return false;
+    var changed = false;
+    Object.keys(mp.profiles).forEach(function (pid) {
+      var p = mp.profiles[pid];
+      if (!p || !p.done) return;
+      Object.keys(p.done).forEach(function (id) {
+        if (saveObj[id]) {
+          delete p.done[id];
+          changed = true;
+        }
+      });
+    });
+    return changed;
+  }
+  function loadDone() {
+    var hasSaveKey = localStorage.getItem(LS_SAVE_DONE) !== null;
+    var hasMpKey = localStorage.getItem(LS_MANUAL_PROFILES) !== null;
+    state.saveDone = loadJson(LS_SAVE_DONE, {});
+    var mp = loadJson(LS_MANUAL_PROFILES, null);
+    if (!mp || typeof mp !== 'object' || !mp.profiles) {
+      mp = defaultManualProfiles();
+    }
+    if (!hasSaveKey && !hasMpKey) {
+      var legacy = loadJson(LS_DONE, null);
+      if (legacy && typeof legacy === 'object' && Object.keys(legacy).length > 0) {
+        mp.profiles.default.done = legacy;
+        saveJson(LS_MANUAL_PROFILES, mp);
+      }
+    }
+    state.manualProfiles = mp;
+    getActiveManualProfile();
+    if (dedupeManualAgainstSave()) {
+      saveJson(LS_MANUAL_PROFILES, state.manualProfiles);
+    }
+    rebuildMergedDone();
+  }
+  function saveDone(pushRemote) {
+    if (!state.manualProfiles) state.manualProfiles = defaultManualProfiles();
+    if (pushRemote) {
+      state.manualProfiles.updatedAt = Date.now();
+    }
+    saveJson(LS_SAVE_DONE, state.saveDone || {});
+    saveJson(LS_MANUAL_PROFILES, state.manualProfiles);
+    saveJson(LS_DONE, state.done || {});
+    if (pushRemote && window.LIVENAV && typeof window.LIVENAV.pushManualMarks === 'function') {
+      window.LIVENAV.pushManualMarks(state.manualProfiles);
+    }
+  }
+  function refreshAfterDoneChange(pushRemote) {
+    rebuildMergedDone();
+    saveDone(pushRemote !== false);
+    renderMarkers();
+    if (window.KorokLayer && window.KorokLayer.render) window.KorokLayer.render();
+    buildCatalogPanel();
+    updateCount();
+    renderProgress();
+    refreshOpenCard();
+    if (typeof window._syncManualProfileUI === 'function') window._syncManualProfileUI();
+  }
+  function applyRemoteManualProfiles(remote) {
+    if (!remote || typeof remote !== 'object' || !remote.profiles) return false;
+    var localTs = (state.manualProfiles && state.manualProfiles.updatedAt) || 0;
+    var remoteTs = Number(remote.updatedAt) || 0;
+    if (remoteTs <= localTs) return false;
+    state.manualProfiles = {
+      active: (remote.active && remote.profiles[remote.active]) ? remote.active : 'default',
+      updatedAt: remoteTs,
+      profiles: remote.profiles
+    };
+    getActiveManualProfile();
+    refreshAfterDoneChange(false);
+    return true;
+  }
 
   /* ---------------- 分类面板 ---------------- */
   /* 大分类组按钮（V2.6.0）：lastGroupCats = { 组key: [该组分类 id...] }，
@@ -1010,34 +1158,39 @@
     card.style.top = top + 'px';
   }
 
-  /* 详情卡片拖拽（按住头部移动，参考 BOTWmap initCardDrag） */
+  /* 详情卡片拖拽（按住头部移动，支持 PC + 手机触摸） */
   function initCardDrag() {
     var card = $('detail');
     var head = $('detailHead');
     if (!head) return;
     var dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
-    function down(e) {
-      if (e.target.closest && e.target.closest('.detail-close')) return;
+    function down(e, rawEv) {
+      var tgt = (rawEv && rawEv.target) || e.target;
+      if (tgt && tgt.closest && tgt.closest('.detail-close, .ec-expand-btn, .ec-nav')) return;
       dragging = true;
       sx = e.clientX; sy = e.clientY;
-      ox = card.offsetLeft; oy = card.offsetTop;
+      var rect = card.getBoundingClientRect();
+      ox = rect.left; oy = rect.top;
     }
     function move(e) {
       if (!dragging) return;
+      card.classList.add('mob-dragged');
+      card.style.bottom = 'auto';
+      card.style.right = 'auto';
       var left = Math.max(0, Math.min(ox + e.clientX - sx, window.innerWidth - card.offsetWidth));
       var top = Math.max(0, Math.min(oy + e.clientY - sy, window.innerHeight - 60));
       card.style.left = left + 'px';
       card.style.top = top + 'px';
     }
     function up() { dragging = false; }
-    head.addEventListener('mousedown', down);
+    head.addEventListener('mousedown', function (e) { down(e, e); });
     head.addEventListener('touchstart', function (e) {
-      if (e.touches && e.touches[0]) down(e.touches[0]);
+      if (e.touches && e.touches[0]) down(e.touches[0], e);
     }, { passive: true });
     document.addEventListener('mousemove', move);
     document.addEventListener('touchmove', function (e) {
-      if (e.touches && e.touches[0]) move(e.touches[0]);
-    }, { passive: true });
+      if (dragging && e.touches && e.touches[0]) { e.preventDefault(); move(e.touches[0]); }
+    }, { passive: false });
     document.addEventListener('mouseup', up);
     document.addEventListener('touchend', up);
   }
@@ -1100,7 +1253,15 @@
     var card = $('detail');
     var wasHidden = card.classList.contains('hidden');
     card.classList.remove('hidden');
-    if (wasHidden || opts.evt) positionDetail(opts.evt && (opts.evt.originalEvent || opts.evt) || null);
+    if (wasHidden || opts.evt) {
+      card.classList.remove('mob-expanded');
+      card.classList.remove('mob-dragged');
+      card.style.bottom = '';
+      if ($('detailExpand')) $('detailExpand').textContent = '⤢';
+      var ds = card.querySelector('.detail-scroll');
+      if (ds) ds.scrollTop = 0;
+      positionDetail(opts.evt && (opts.evt.originalEvent || opts.evt) || null);
+    }
   }
 
   /* V1.8.0 M3: 探索标点 → 独立探索卡片（与材料卡片完全分离，不共用模板/无图） */
@@ -1695,9 +1856,17 @@
   }
 
   /* ---------------- 面板收起 / 名称开关 ---------------- */
+  function syncPanelToggleIcon() {
+    var btn = $('panelToggle');
+    var p = $('panel');
+    if (!btn || !p) return;
+    btn.textContent = p.classList.contains('collapsed') ? '»' : '«';
+  }
   $('panelToggle').addEventListener('click', function () {
     $('panel').classList.toggle('collapsed');
+    syncPanelToggleIcon();
   });
+  window.addEventListener('resize', syncPanelToggleIcon);
   function syncNameSwitchUI() {
     if ($('toggleNames')) $('toggleNames').classList.toggle('cur', state.showNames);
     if ($('setPillNames')) $('setPillNames').classList.toggle('on', !!state.showNames);
@@ -2296,7 +2465,137 @@
           modal.style.top = Math.max(8, maxBottom - modal.offsetHeight) + 'px';
         }
       }
+      renderManualProfileUI();
     }
+
+    function renderManualProfileUI() {
+      var sel = $('setManualProfileSel');
+      if (!sel) return;
+      var mp = state.manualProfiles || defaultManualProfiles();
+      var cur = getActiveManualProfile();
+      var isEn = window.I18N && window.I18N.getLang() === 'en';
+      var statsEl = $('setMpStats');
+      if (statsEl) {
+        var saveObj = state.saveDone || {};
+        var saveCnt = Object.keys(saveObj).length;
+        var manualCnt = 0;
+        Object.keys(cur.done || {}).forEach(function (id) { if (!saveObj[id]) manualCnt++; });
+        var totalCnt = Object.keys(state.done || {}).length;
+        statsEl.textContent = isEn
+          ? ('🟢 Save ' + saveCnt + ' · 🔵 Manual ' + manualCnt + ' · Total ' + totalCnt)
+          : ('🟢 存档 ' + saveCnt + ' · 🔵 手动 ' + manualCnt + ' · 合计 ' + totalCnt);
+      }
+      var html = '';
+      Object.keys(mp.profiles).forEach(function (id) {
+        var p = mp.profiles[id];
+        if (!p) return;
+        var nm = (id === 'default' && p.name === '默认方案' && isEn) ? 'Default' : p.name;
+        var saveObj2 = state.saveDone || {};
+        var cnt = 0;
+        Object.keys(p.done || {}).forEach(function (k) { if (!saveObj2[k]) cnt++; });
+        html += '<option value="' + esc(id) + '"' + (id === mp.active ? ' selected' : '') + '>' +
+          esc(nm) + ' (' + cnt + ')</option>';
+      });
+      sel.innerHTML = html;
+      var delBtn = $('setMpDel');
+      if (delBtn) delBtn.disabled = (mp.active === 'default');
+    }
+    window._syncManualProfileUI = renderManualProfileUI;
+
+    (function bindManualProfileControls() {
+      var sel = $('setManualProfileSel');
+      if (sel) {
+        sel.addEventListener('change', function () {
+          var id = sel.value;
+          if (!state.manualProfiles || !state.manualProfiles.profiles[id]) return;
+          state.manualProfiles.active = id;
+          refreshAfterDoneChange(true);
+          renderManualProfileUI();
+        });
+      }
+      var btnNew = $('setMpNew');
+      if (btnNew) {
+        btnNew.addEventListener('click', function () {
+          var isEn = window.I18N && window.I18N.getLang() === 'en';
+          var nm = window.prompt(isEn ? 'New profile name:' : '请输入新方案名称：', isEn ? 'Profile ' + (Object.keys(state.manualProfiles.profiles).length + 1) : '方案 ' + (Object.keys(state.manualProfiles.profiles).length + 1));
+          if (!nm || !nm.trim()) return;
+          var id = 'p_' + Date.now();
+          state.manualProfiles.profiles[id] = { name: nm.trim().slice(0, 24), done: {}, undone: {} };
+          state.manualProfiles.active = id;
+          refreshAfterDoneChange(true);
+          renderManualProfileUI();
+        });
+      }
+      var btnClr = $('setMpClear');
+      if (btnClr) {
+        btnClr.addEventListener('click', function () {
+          var cur = getActiveManualProfile();
+          var isEn = window.I18N && window.I18N.getLang() === 'en';
+          if (!window.confirm(isEn ? 'Clear all manual marks in "' + cur.name + '"?' : '确定清空方案「' + cur.name + '」中的所有手动标记？（不影响存档同步进度）')) return;
+          cur.done = {};
+          cur.undone = {};
+          refreshAfterDoneChange(true);
+          renderManualProfileUI();
+        });
+      }
+      var btnDel = $('setMpDel');
+      if (btnDel) {
+        btnDel.addEventListener('click', function () {
+          var mp = state.manualProfiles;
+          if (!mp || mp.active === 'default') return;
+          var cur = getActiveManualProfile();
+          var isEn = window.I18N && window.I18N.getLang() === 'en';
+          if (!window.confirm(isEn ? 'Delete profile "' + cur.name + '"?' : '确定删除方案「' + cur.name + '」？')) return;
+          delete mp.profiles[mp.active];
+          mp.active = 'default';
+          refreshAfterDoneChange(true);
+          renderManualProfileUI();
+        });
+      }
+      var btnExp = $('setMpExport');
+      if (btnExp) {
+        btnExp.addEventListener('click', function () {
+          var mp = state.manualProfiles || defaultManualProfiles();
+          var blob = new Blob([JSON.stringify(mp, null, 2)], { type: 'application/json' });
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'totkmap-manual-profiles.json';
+          a.click();
+          setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+          toast(window.I18N && window.I18N.getLang() === 'en' ? 'Manual profiles exported' : '已导出手动标记方案');
+        });
+      }
+      var btnImp = $('setMpImport'), impFile = $('setMpImportFile');
+      if (btnImp && impFile) {
+        btnImp.addEventListener('click', function () { impFile.click(); });
+        impFile.addEventListener('change', function () {
+          var f = impFile.files && impFile.files[0];
+          impFile.value = '';
+          if (!f) return;
+          var reader = new FileReader();
+          reader.onload = function () {
+            try {
+              var parsed = JSON.parse(reader.result);
+              if (!parsed || typeof parsed !== 'object' || !parsed.profiles || typeof parsed.profiles !== 'object') {
+                throw new Error('invalid');
+              }
+              state.manualProfiles = {
+                active: (parsed.active && parsed.profiles[parsed.active]) ? parsed.active : 'default',
+                updatedAt: Date.now(),
+                profiles: parsed.profiles
+              };
+              getActiveManualProfile();
+              refreshAfterDoneChange(true);
+              renderManualProfileUI();
+              toast(window.I18N && window.I18N.getLang() === 'en' ? 'Manual profiles imported' : '已导入手动标记方案');
+            } catch (err) {
+              toast(window.I18N && window.I18N.getLang() === 'en' ? 'Invalid profile file' : '导入失败：文件格式无效');
+            }
+          };
+          reader.readAsText(f);
+        });
+      }
+    })();
 
     function redrawAllMarkers() {
       iconCache = {};
@@ -2585,7 +2884,7 @@
   var PROGRESS_TOTALS = {
     '神庙': 152, '树根': 120, '鸟望台': 15, '龙之泪': 12, '地洞入口': 36, '洞穴入口': 197, '井': 58,
     '图鉴': 509,
-    '克洛格': 1000, '宝箱': 1324, '魔犹伊遗失物': 147, '贤者的遗志': 20, '卡邦达立牌': 81,
+    '克洛格': 1000, '宝箱': 1299, '魔犹伊遗失物': 147, '贤者的遗志': 20, '卡邦达立牌': 81,
     '残旧的地图': 31, '设计图石板': 46, '左纳乌制造机': 30,
     '独眼巨人': 68, '岩石巨人': 90, '巨霸伽马': 40, '方块魔像': 34, '古栗欧克': 14, '莫尔德拉吉克': 4,
     '主线任务': 23, '情节挑战': 66, '神庙挑战': 31, '迷你挑战': 165
@@ -2639,7 +2938,7 @@
         }
       }
       done = Math.max(saveChest, mkChest);
-      var totalChest = (window.TOTK_CHESTS_OFFICIAL && window.TOTK_CHESTS_OFFICIAL.length) || 1324;
+      var totalChest = (window.TOTK_CHESTS_OFFICIAL && window.TOTK_CHESTS_OFFICIAL.length) || 1299;
       return [done, totalChest];
     }
 
@@ -3079,6 +3378,7 @@
   if (window.innerWidth <= 720) {
     $('panel').classList.add('collapsed');
   }
+  syncPanelToggleIcon();
 
   // 多语言 I18N 联动监听
   if (window.I18N) {
@@ -3158,62 +3458,44 @@
   /* ============================================================
      V1.8.0 M3：独立探索卡片 + 探索队列桥接（材料卡片体系保持原样）
      ============================================================ */
-  /* 统一设置单个标点的完成状态（含克洛格起点与目的地营地双向同步） */
+  /* 统一设置单个标点的完成状态（写入当前激活手动方案，再与存档层合并） */
   function setMarkerDoneState(doneId, isDone) {
-    if (isDone) state.done[doneId] = true;
-    else delete state.done[doneId];
+    var cur = getActiveManualProfile();
+    if (isDone) {
+      cur.done[doneId] = true;
+      delete cur.undone[doneId];
+    } else {
+      delete cur.done[doneId];
+      if (state.saveDone && state.saveDone[doneId]) cur.undone[doneId] = true;
+      else delete cur.undone[doneId];
+    }
+    rebuildMergedDone();
     if (Array.isArray(MARKERS)) {
       for (var i = 0; i < MARKERS.length; i++) {
         var mk = MARKERS[i];
         if (mk && String(mk.korokStartId) === String(doneId)) {
-          if (isDone) state.done[mk.id] = true;
-          else delete state.done[mk.id];
           applyDoneToMarker(mk.id);
         }
       }
     }
-    // 宝箱与装备联动：若操作宝箱则同步联动内部装备标点
     if (window.TOTK_CHEST_TO_EQUIP && window.TOTK_CHEST_TO_EQUIP[doneId]) {
       var equips = window.TOTK_CHEST_TO_EQUIP[doneId];
       for (var ei = 0; ei < equips.length; ei++) {
-        var eqId = equips[ei];
-        if (isDone) state.done[eqId] = true;
-        else delete state.done[eqId];
-        applyDoneToMarker(eqId);
+        applyDoneToMarker(equips[ei]);
       }
     }
     applyDoneToMarker(doneId);
+    if (typeof window._syncManualProfileUI === 'function') window._syncManualProfileUI();
   }
 
-  /* 存档完成态全量覆盖（方案 A：每次存档加载/自动保存时 100% 以存档状态为准覆盖 state.done） */
+  /* 存档完成态更新：仅更新 saveDone 层，不覆盖手动标记方案 */
   function applyProgressDone(doneIds) {
     var set = {};
     (doneIds || []).forEach(function (id) { set[id] = true; });
-
-    // 运送营地与起点联动：起点完成则目的地营地同步完成
-    if (Array.isArray(MARKERS)) {
-      for (var mi = 0; mi < MARKERS.length; mi++) {
-        var mk = MARKERS[mi];
-        if (mk && mk.korokStartId && set[mk.korokStartId]) {
-          set[mk.id] = true;
-        }
-      }
-    }
-
-    // 宝箱完成联动装备标点：若宝箱已开则内部装备同步标记完成
-    if (window.TOTK_CHEST_TO_EQUIP) {
-      for (var cId in window.TOTK_CHEST_TO_EQUIP) {
-        if (set[cId]) {
-          var eqList = window.TOTK_CHEST_TO_EQUIP[cId];
-          for (var eki = 0; eki < eqList.length; eki++) {
-            set[eqList[eki]] = true;
-          }
-        }
-      }
-    }
-
-    state.done = set;
-    saveDone();
+    state.saveDone = set;
+    dedupeManualAgainstSave();
+    rebuildMergedDone();
+    saveDone(false);
     renderMarkers();
     if (window.KorokLayer && window.KorokLayer.render) window.KorokLayer.render();
     buildCatalogPanel();
@@ -3502,33 +3784,38 @@
     }
   }
 
-  /* 探索卡片拖拽（独立实现，不与材料卡共用） */
+  /* 探索卡片拖拽（支持 PC + 手机触摸） */
   function initExploreCardDrag() {
     var card = $('exploreCard');
     var head = $('ecHead');
     if (!head) return;
     var dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
-    function down(e) {
-      if (e.target.closest && e.target.closest('.detail-close')) return;
+    function down(e, rawEv) {
+      var tgt = (rawEv && rawEv.target) || e.target;
+      if (tgt && tgt.closest && tgt.closest('.detail-close, .ec-expand-btn, .ec-nav')) return;
       dragging = true;
       exploreCardDragging = true;
       sx = e.clientX; sy = e.clientY;
-      ox = card.offsetLeft; oy = card.offsetTop;
+      var rect = card.getBoundingClientRect();
+      ox = rect.left; oy = rect.top;
     }
     function move(e) {
       if (!dragging) return;
+      card.classList.add('mob-dragged');
+      card.style.bottom = 'auto';
+      card.style.right = 'auto';
       card.style.left = Math.max(0, Math.min(ox + e.clientX - sx, window.innerWidth - card.offsetWidth)) + 'px';
       card.style.top = Math.max(0, Math.min(oy + e.clientY - sy, window.innerHeight - 60)) + 'px';
     }
     function up() { dragging = false; exploreCardDragging = false; }
-    head.addEventListener('mousedown', down);
+    head.addEventListener('mousedown', function (e) { down(e, e); });
     head.addEventListener('touchstart', function (e) {
-      if (e.touches && e.touches[0]) down(e.touches[0]);
+      if (e.touches && e.touches[0]) down(e.touches[0], e);
     }, { passive: true });
     document.addEventListener('mousemove', move);
     document.addEventListener('touchmove', function (e) {
-      if (e.touches && e.touches[0]) move(e.touches[0]);
-    }, { passive: true });
+      if (dragging && e.touches && e.touches[0]) { e.preventDefault(); move(e.touches[0]); }
+    }, { passive: false });
     document.addEventListener('mouseup', up);
     document.addEventListener('touchend', up);
   }
@@ -3868,7 +4155,7 @@
           return;
         }
         setMarkerDoneState(doneId, !wasDone);
-        saveDone();
+        saveDone(true);
         buildCatalogPanel();
         updateCount();
         if (state.filter !== 'all') renderMarkers();
@@ -3914,7 +4201,15 @@
     var card = $('exploreCard');
     var wasHidden = card.classList.contains('hidden');
     card.classList.remove('hidden');
-    if (!opts.keepPos && (wasHidden || opts.evt || opts.reposition)) positionExploreCard(opts.evt && (opts.evt.originalEvent || opts.evt) || null);
+    if (!opts.keepPos && (wasHidden || opts.evt || opts.reposition)) {
+      card.classList.remove('mob-expanded');
+      card.classList.remove('mob-dragged');
+      card.style.bottom = '';
+      if ($('ecExpand')) $('ecExpand').textContent = '⤢';
+      var es = card.querySelector('.ec-scroll');
+      if (es) es.scrollTop = 0;
+      positionExploreCard(opts.evt && (opts.evt.originalEvent || opts.evt) || null);
+    }
   }
 
   var _korokSeqCache = null;
@@ -4038,6 +4333,19 @@
     copyText(txt, this, '已复制', 'done');
   });
   initExploreCardDrag();
+  (function initMobileCardExpand() {
+    function bindExpand(btnId, cardId) {
+      var btn = $(btnId), card = $(cardId);
+      if (!btn || !card) return;
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var exp = card.classList.toggle('mob-expanded');
+        btn.textContent = exp ? '⤡' : '⤢';
+      });
+    }
+    bindExpand('ecExpand', 'exploreCard');
+    bindExpand('detailExpand', 'detail');
+  })();
 
   // V1.8.0 M3 返工：探索自动导航桥接（explore-auto.js 依赖）
   window.TOTK_APP = {
@@ -4055,6 +4363,8 @@
       return window.I18N ? window.I18N.t('layer.' + key, nm) : nm;
     },
     saveDone: saveDone,
+    getManualProfiles: function () { return state.manualProfiles || defaultManualProfiles(); },
+    applyRemoteManualProfiles: applyRemoteManualProfiles,
     renderMarkers: renderMarkers,
     /* V2.1 M6.6：跳到某件防具的地图标点（任务卡片的防具图标点它） */
     gotoArmor: gotoArmor,

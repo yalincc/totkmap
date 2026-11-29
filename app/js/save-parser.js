@@ -274,10 +274,10 @@ var TOTKSaveParser = (function () {
       }
       if (chestGuids.length) {
         chestDone = countGuids(gs, chestGuids);
-        chestTotal = Math.max(1324, chestGuids.length);
+        chestTotal = Math.max(1299, chestGuids.length);
       } else {
         chestDone = 0;
-        chestTotal = 1324;
+        chestTotal = 1299;
       }
     }
     out['宝箱'] = { done: chestDone, total: chestTotal };

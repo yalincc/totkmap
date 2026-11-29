@@ -194,6 +194,8 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		s.handleProgress(w, r)
 	case "/save":
 		s.handleSave(w, r)
+	case "/manual-marks":
+		s.handleManualMarks(w, r)
 	case "/set-coords":
 		if r.Method == http.MethodPost {
 			s.handleSetCoords(w, r)
@@ -294,6 +296,7 @@ func (s *server) handlePos(w http.ResponseWriter, r *http.Request) {
 		payload["save_mtime"] = mt
 		payload["save_updated"] = updated
 	}
+	payload["manualMarksGen"] = getManualMarksGen()
 	writeJSON(w, payload)
 }
 

@@ -623,9 +623,11 @@
     h += '<span class="tk-grip-acts">';
     h += '<button type="button" class="tk-icon-btn tk-nav" id="tkPrev" title="' + (isEn ? 'Previous quest' : '上一个（本档序号前一个）') + '">‹</button>';
     h += '<button type="button" class="tk-icon-btn tk-nav" id="tkNext" title="' + (isEn ? 'Next quest' : '下一个（本档序号后一个）') + '">›</button>';
+    h += '<button type="button" class="tk-icon-btn tk-expand-btn mob-only" id="tkExpand" title="' + (isEn ? 'Expand/Collapse' : '展开/收起') + '">⤢</button>';
     h += '<button type="button" class="tk-close" id="tkClose" title="' + (isEn ? 'Close' : '关闭') + '">×</button>';
     h += '</span>';
     h += '</div>';
+    h += '<div class="tk-scroll">';
     /* 标题行（★ V2.5.0 v4 定稿；老大 2026-10-11：复制按钮**紧跟任务名后面**，
        内联在名字行内，文字小、暗金色与「前置条件」小标题一致） */
     var qg = (window.TOTK_QUESTS_GUIDE && window.TOTK_QUESTS_GUIDE[t.key]) || {};
@@ -720,6 +722,7 @@
       flow = '<span class="tk-flow-hint">' + (window.I18N ? window.I18N.t('task.noLoc') : '这个任务没有可定位的地点') + '</span>';
     }
     h += '<div class="tk-flow-row">' + flow + '</div>';
+    h += '</div>';
 
     /* ---------- 底部操作：任务点 / 任务连线 / 标记完成 ----------
        ★ V2.5.0（老大 2026-10-11）：按钮功能重定义——
@@ -842,6 +845,8 @@
         if (Math.abs(dx) < DRAG_THRESHOLD && Math.abs(dy) < DRAG_THRESHOLD) return;
         st.moved = true;
         card.classList.add('tk-dragging');   /* 抓握光标 + 禁止选中文本 */
+        card.classList.add('mob-dragged');
+        card.style.bottom = 'auto';
       }
       /* 视口内夹取：卡片宽高用实际渲染值，不写死 350/420 */
       var r = card.getBoundingClientRect();
@@ -887,6 +892,18 @@
 
     body.innerHTML = renderCard(t);
     card.classList.remove('hidden');
+    card.classList.remove('mob-expanded');
+    card.classList.remove('mob-dragged');
+    card.style.bottom = '';
+    var expBtn = $('tkExpand');
+    if (expBtn) expBtn.textContent = '⤢';
+    if (global.innerWidth <= 720) {
+      card.style.left = '';
+      card.style.top = '';
+      makeDraggable(card);
+      bind(t);
+      return;
+    }
 
     /* 定位规则：
        - 从卡片内部跳转过来（点在#taskCard 里）→ 保持原位不动，
@@ -984,6 +1001,13 @@
 
     var x = $('tkClose');
     if (x) x.addEventListener('click', function (e) { e.stopPropagation(); close(); });
+
+    var exp = $('tkExpand');
+    if (exp) exp.addEventListener('click', function (e) {
+      stopAll(e);
+      var on = card.classList.toggle('mob-expanded');
+      exp.textContent = on ? '⤡' : '⤢';
+    });
 
     /* 导航：交给 app.js 的实时导航/自动导航。
        ★ V2.5.0（老大 2026-10-11）：改用 liveToggleNav —— 同一目标再点一次 =
@@ -1724,5 +1748,35 @@
     '@keyframes tk-spot-pulse {',
     '  0% { transform:scale(.6); opacity:.95; }',
     '  100% { transform:scale(4.5); opacity:0; } }',
+    '.tk-scroll { display:contents; }',
+    '.tk-expand-btn.mob-only { display:none; }',
+    '@media (max-width: 720px) {',
+    '  #taskCard {',
+    '    left:50%; right:auto; top:12px; bottom:auto;',
+    '    transform:translateX(-50%);',
+    '    width:min(var(--mob-card-vw, 86vw), var(--mob-card-maxw, 310px));',
+    '    max-height:var(--mob-half-vh, 44vh);',
+    '    z-index:1060; overflow:hidden;',
+    '    display:flex; flex-direction:column;',
+    '    transition:max-height .2s ease;',
+    '  }',
+    '  #taskCard.mob-dragged { transform:none; }',
+    '  #taskCard.mob-expanded { max-height:var(--mob-full-vh, 74vh); }',
+    '  #taskCardBody { display:flex; flex-direction:column; flex:1 1 auto; min-height:0; }',
+    '  .tk-grip, .tk-actions { flex:none; }',
+    '  .tk-scroll { display:block; flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding-right:2px; }',
+    '  .tk-expand-btn.mob-only { display:inline-flex; width:22px; height:22px; align-items:center; justify-content:center; padding:0; font-size:12px; }',
+    '  body[data-mob-density="compact"] #taskCard { padding:10px 12px 11px; }',
+    '  body[data-mob-density="compact"] #taskCard .tk-actions { margin-top:8px; }',
+    '  body[data-mob-density="compact"] #taskCard .tk-actions .btn { min-height:36px; font-size:12px; }',
+    '  body[data-mob-density="tight"] #taskCard { padding:8px 10px 9px; font-size:12px; }',
+    '  body[data-mob-density="tight"] #taskCard .tk-actions { margin-top:6px; }',
+    '  body[data-mob-density="tight"] #taskCard .tk-actions .btn { min-height:34px; font-size:11.5px; }',
+    '  body[data-mob-task-compact="1"] #taskCard:not(.mob-expanded) .tk-reqs,',
+    '  body[data-mob-task-compact="1"] #taskCard:not(.mob-expanded) .tk-unlock,',
+    '  body[data-mob-task-compact="1"] #taskCard:not(.mob-expanded) .tk-series,',
+    '  body[data-mob-task-compact="1"] #taskCard:not(.mob-expanded) .tk-chain,',
+    '  body[data-mob-task-compact="1"] #taskCard:not(.mob-expanded) .tk-fold { display:none; }',
+    '}',
   ].join('\n'));
 })(window);

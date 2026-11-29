@@ -39,6 +39,20 @@ window.TOTK_ADV = (function () {
       areaSizeScale: 1.0,// 0.7 ~ 1.5
       areaAlpha: 100,    // 20 ~ 100 (%)
       areaColor: '#bfae68'
+    },
+    mobileUI: {
+      cardWidthPct: 86,     // 70 ~ 96 (%)
+      cardMaxWidth: 310,    // 260 ~ 360 (px)
+      panelWidthPct: 82,    // 68 ~ 92 (%)
+      halfMaxVh: 44,        // 32 ~ 56 (vh)
+      fullMaxVh: 74,        // 60 ~ 84 (vh)
+      density: 'compact',   // 'normal' | 'compact' | 'tight'
+      zoomPos: 'bottom-right', // 'bottom-right' | 'top-right'
+      hideMirror: true,     // 手机端隐藏镜像按钮
+      armorMode: 'compact', // 'full' | 'compact' | 'minimal'
+      noteClamp: 2,         // 0 (不折叠) | 2 | 3
+      hideTower: false,     // 手机端隐藏塔域行
+      taskCompact: true     // 任务卡半屏隐藏次要区块（展开态恢复）
     }
   };
 
@@ -96,6 +110,21 @@ window.TOTK_ADV = (function () {
       d.display.areaAlpha = clamp(raw.display.areaAlpha, 20, 100, d.display.areaAlpha);
       if (typeof raw.display.areaColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(raw.display.areaColor)) d.display.areaColor = raw.display.areaColor;
     }
+    if (raw.mobileUI && typeof raw.mobileUI === 'object') {
+      var mu = raw.mobileUI;
+      d.mobileUI.cardWidthPct = clamp(mu.cardWidthPct, 70, 96, d.mobileUI.cardWidthPct);
+      d.mobileUI.cardMaxWidth = clamp(mu.cardMaxWidth, 260, 360, d.mobileUI.cardMaxWidth);
+      d.mobileUI.panelWidthPct = clamp(mu.panelWidthPct, 68, 92, d.mobileUI.panelWidthPct);
+      d.mobileUI.halfMaxVh = clamp(mu.halfMaxVh, 32, 56, d.mobileUI.halfMaxVh);
+      d.mobileUI.fullMaxVh = clamp(mu.fullMaxVh, 60, 84, d.mobileUI.fullMaxVh);
+      if (['normal', 'compact', 'tight'].indexOf(mu.density) >= 0) d.mobileUI.density = mu.density;
+      if (['top-right', 'bottom-right'].indexOf(mu.zoomPos) >= 0) d.mobileUI.zoomPos = mu.zoomPos;
+      if (typeof mu.hideMirror === 'boolean') d.mobileUI.hideMirror = mu.hideMirror;
+      if (['full', 'compact', 'minimal'].indexOf(mu.armorMode) >= 0) d.mobileUI.armorMode = mu.armorMode;
+      if ([0, 2, 3].indexOf(Number(mu.noteClamp)) >= 0) d.mobileUI.noteClamp = Number(mu.noteClamp);
+      if (typeof mu.hideTower === 'boolean') d.mobileUI.hideTower = mu.hideTower;
+      if (typeof mu.taskCompact === 'boolean') d.mobileUI.taskCompact = mu.taskCompact;
+    }
     return d;
   }
 
@@ -104,6 +133,50 @@ window.TOTK_ADV = (function () {
     var saved = localStorage.getItem(STORAGE_KEY);
     if (saved) state = mergeDefaults(JSON.parse(saved));
   } catch (e) {}
+
+  function applyMobileUI(targetRoot, targetBody) {
+    if (typeof document === 'undefined') return;
+    var rootEl = targetRoot || document.documentElement;
+    var bodyEl = targetBody || document.body;
+    var mu = (state && state.mobileUI) || DEFAULT_ADV.mobileUI;
+    if (rootEl && rootEl.style) {
+      rootEl.style.setProperty('--mob-card-vw', mu.cardWidthPct + 'vw');
+      rootEl.style.setProperty('--mob-card-maxw', mu.cardMaxWidth + 'px');
+      rootEl.style.setProperty('--mob-pop-vw', mu.panelWidthPct + 'vw');
+      rootEl.style.setProperty('--mob-half-vh', mu.halfMaxVh + 'vh');
+      rootEl.style.setProperty('--mob-full-vh', mu.fullMaxVh + 'vh');
+    }
+    if (bodyEl && bodyEl.dataset) {
+      bodyEl.dataset.mobDensity = mu.density;
+      bodyEl.dataset.mobZoom = mu.zoomPos;
+      bodyEl.dataset.mobHideMirror = mu.hideMirror ? '1' : '0';
+      bodyEl.dataset.mobArmor = mu.armorMode;
+      bodyEl.dataset.mobNoteClamp = String(mu.noteClamp);
+      bodyEl.dataset.mobHideTower = mu.hideTower ? '1' : '0';
+      bodyEl.dataset.mobTaskCompact = mu.taskCompact ? '1' : '0';
+    }
+  }
+  if (typeof document !== 'undefined') {
+    if (document.body) applyMobileUI();
+    else document.addEventListener('DOMContentLoaded', function () { applyMobileUI(); });
+    window.addEventListener('storage', function (e) {
+      if (e && e.key === STORAGE_KEY) {
+        try {
+          state = mergeDefaults(e.newValue ? JSON.parse(e.newValue) : null);
+        } catch (err) {
+          state = clone(DEFAULT_ADV);
+        }
+        applyMobileUI();
+        getCustomImage();
+        var m = getMap();
+        if (m) {
+          if (typeof m._resize === 'function') m._resize();
+          if (m._invalidateStatic) m._invalidateStatic();
+          if (m._schedDraw) m._schedDraw();
+        }
+      }
+    });
+  }
 
   function getMap() {
     return (window.TOTK && window.TOTK.map) || null;
@@ -279,6 +352,7 @@ window.TOTK_ADV = (function () {
   function applyChange(mode) {
     // mode: 'dynamic' | 'static' | 'resize'
     save();
+    applyMobileUI();
     syncModalUI();
     renderPreview();
     var m = getMap();
@@ -871,6 +945,19 @@ window.TOTK_ADV = (function () {
     measureDisplayHz(function () { syncModalUI(); renderPreview(); });
   }
 
+  function openSettingsPage(tabHash) {
+    var sm = document.getElementById('settingsModal');
+    if (sm) sm.classList.add('hidden');
+    var hash = tabHash || (isMobileDevice() ? '#mobile' : '#perf');
+    var url = 'settings.html' + (hash.charAt(0) === '#' ? hash : ('#' + hash));
+    if (isMobileDevice()) {
+      location.href = url;
+      return;
+    }
+    var win = window.open(url, '_blank');
+    if (!win) location.href = url;
+  }
+
   function bindEntryButton() {
     var btn = document.getElementById('btnAdvSettings');
     if (btn && !btn._advBound) {
@@ -880,7 +967,7 @@ window.TOTK_ADV = (function () {
     try {
       var sp = new URLSearchParams(location.search);
       if (sp.get('debug') === '1') {
-        setTimeout(open, 350);
+        setTimeout(function () { openSettingsPage('#mobile'); }, 350);
       }
     } catch (e) {}
   }
@@ -891,15 +978,51 @@ window.TOTK_ADV = (function () {
     bindEntryButton();
   }
 
+  function exportJson(onDone) {
+    var jsonStr = JSON.stringify(state, null, 2);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(jsonStr).then(function () {
+        showToast(L('已复制当前高级配置 JSON', 'Advanced config JSON copied'));
+        if (onDone) onDone(jsonStr, true);
+      }).catch(function () {
+        window.prompt(L('复制配置 JSON：', 'Copy config JSON:'), jsonStr);
+        if (onDone) onDone(jsonStr, false);
+      });
+    } else {
+      window.prompt(L('复制配置 JSON：', 'Copy config JSON:'), jsonStr);
+      if (onDone) onDone(jsonStr, false);
+    }
+    return jsonStr;
+  }
+
   return {
+    STORAGE_KEY: STORAGE_KEY,
     get s() { return state; },
     D: DEFAULT_ADV,
     open: open,
+    openPage: openSettingsPage,
     undo: undo,
     reset: resetToDefault,
+    save: save,
+    pushUndo: pushUndo,
+    getUndoCount: function () { return undoStack.length; },
+    getState: function () { return state; },
+    setState: function (next) {
+      state = mergeDefaults(next);
+      getCustomImage();
+      save();
+      applyMobileUI();
+    },
+    mergeDefaults: mergeDefaults,
+    applyMobileUI: applyMobileUI,
+    measureDisplayHz: measureDisplayHz,
+    exportJson: exportJson,
     getFpsCap: getFpsCap,
     getEffectiveDpr: getEffectiveDpr,
     isMobileDevice: isMobileDevice,
-    drawPlayer: drawPlayer
+    drawPlayer: drawPlayer,
+    clone: clone,
+    isEn: isEn,
+    showToast: showToast
   };
 })();

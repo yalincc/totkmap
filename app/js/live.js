@@ -69,8 +69,9 @@
   var pos = { online: false, mx: null, my: null, gx: 0, gy: 0, gz: 0,
               layer: 18, verified: false, source: '-' };
   var target = null;                  // {x,y,name,type,layer} 服务端目标
-  var follow = false, autoLayer = true, arriveM = ARRIVE_DEF, holdSec = HOLD_DEF, paused = false;
+  var follow = false, followDrifted = false, driftPos = null, autoLayer = true, arriveM = ARRIVE_DEF, holdSec = HOLD_DEF, paused = false;
   var lastProgGen = null, lastProgFetch = 0;   // 存档进度代次（服务端 /pos.progressGen）
+  var lastManualGen = -1, lastManualFetch = 0, manualSyncInit = false; // 手动标记代次（/pos.manualMarksGen）
   var mirrorShown = false, lastLanUrl = '';      // V2.4.0 手机镜像面板状态 / 服务端 lanUrl
   var arrivedShown = false;
   var singleCardArrived = false;                 // 单点导航 100m 自动弹卡状态
@@ -330,11 +331,11 @@
 
     /* 平滑视图跟随（在 rAF 中同帧平移 view，彻底消灭 panTo 300ms 拉扯） */
     var followMoving = false;
-    if (follow && !paused && !map._isDragging && !map._flyRaf && smooth.followActive) {
+    if (follow && !followDrifted && !paused && !map._isDragging && !map._flyRaf && smooth.followActive) {
       var view = map.view;
       var px = view.x + smooth.my * view.scale;
       var py = view.y + smooth.mx * view.scale;
-      var cx = map._w / 2, cy = map._h / 2;
+      var cx = map._w / 2, cy = getFollowAnchorY();
       var dx = cx - px, dy = cy - py;
       if (Math.abs(dx) > 0.35 || Math.abs(dy) > 0.35) {
         view.x += dx * alpha;
@@ -611,7 +612,19 @@
         lastPosKey = key;
         trail.push([p.mx, p.my]);
         if (trail.length > 600) trail.shift();
-        if (follow && !paused) followCenter();
+        if (follow && !paused) {
+          if (followDrifted) {
+            var movedDist = driftPos ? Math.hypot(p.mx - driftPos.mx, p.my - driftPos.my) : Infinity;
+            if (movedDist >= 2.5) {
+              followDrifted = false;
+              driftPos = null;
+              setLocateBtns();
+              followCenter();
+            }
+          } else {
+            followCenter();
+          }
+        }
       }
       if (!autoLayer && !autoLayerWarned) {
         autoLayerWarned = true;
@@ -638,6 +651,30 @@
         lastLanUrl = '';
         renderMirror('', true);
       }
+    }
+    if (p && typeof p.manualMarksGen === 'number') {
+      var _appMM = window.TOTK_APP || {};
+      var localMp = (typeof _appMM.getManualProfiles === 'function') ? _appMM.getManualProfiles() : null;
+      var localTs = (localMp && Number(localMp.updatedAt)) || 0;
+      var srvGen = p.manualMarksGen;
+      var nowMM = Date.now();
+      if (srvGen > localTs && srvGen !== lastManualGen && nowMM - lastManualFetch > 800) {
+        lastManualGen = srvGen;
+        lastManualFetch = nowMM;
+        fetch(LIVE_API + '/manual-marks?t=' + nowMM, { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (res) {
+            if (res && res.ok && res.data && typeof _appMM.applyRemoteManualProfiles === 'function') {
+              res.data.updatedAt = res.updatedAt || srvGen;
+              _appMM.applyRemoteManualProfiles(res.data);
+            }
+          })
+          .catch(function () {});
+      } else if (!manualSyncInit && localMp && localTs > srvGen) {
+        manualSyncInit = true;
+        pushManualMarks(localMp);
+      }
+      manualSyncInit = true;
     }
     /* 进度代次变化（游戏内保存 → 存档更新）→ 立即重新拉取存档进度（回归 BOTWmap 方式） */
     if (p && typeof p.progressGen === 'string' && p.progressGen && p.progressGen !== lastProgGen) {
@@ -845,23 +882,52 @@
   }
 
   /* ---------------- 视图跟随（60Hz rAF 丝滑跟随，无 panTo 拉扯） ---------------- */
+  function hasVisibleMobileCard() {
+    var ids = ['exploreCard', 'detail', 'taskCard', 'vmCard'];
+    for (var i = 0; i < ids.length; i++) {
+      var el = $(ids[i]);
+      if (el && !el.classList.contains('hidden') && !el.classList.contains('vm-hidden')) return true;
+    }
+    return false;
+  }
+  function getFollowAnchorY() {
+    var h = (map && map._h) || window.innerHeight || 600;
+    if (window.innerWidth <= 720) {
+      return Math.round(h * (hasVisibleMobileCard() ? 0.70 : 0.60));
+    }
+    return h / 2;
+  }
   function centerOnPlayer() {
-    if (pos.mx == null) return;
-    map.flyTo([pos.mx, pos.my], Math.max(map.getZoom(), 6), { duration: 0.45 });
+    if (pos.mx == null || !map) return;
+    var z = Math.max(map.getZoom(), 6);
+    var anchorY = getFollowAnchorY();
+    var h = map._h || window.innerHeight || 600;
+    if (window.innerWidth <= 720 && Math.abs(anchorY - h / 2) > 4 && map.view) {
+      var curZoom = (typeof map.getZoom === 'function') ? map.getZoom() : z;
+      var targetScale = (map.view.scale || 1) * Math.pow(2, z - curZoom);
+      var dyPx = (h / 2) - anchorY;
+      var targetLat = pos.mx + dyPx / targetScale;
+      map.flyTo([targetLat, pos.my], z, { duration: 0.45 });
+      return;
+    }
+    map.flyTo([pos.mx, pos.my], z, { duration: 0.45 });
   }
   function followCenter() {
     if (pos.mx == null || !map || map._isDragging) return;
+    if (follow && followDrifted) return;
     var cp = map.latLngToContainerPoint([pos.mx, pos.my]);
-    var cc = map.latLngToContainerPoint(map.getCenter());
+    var cx = (map._w || window.innerWidth) / 2;
+    var cy = getFollowAnchorY();
     var lim = Math.min(map.getSize().x, map.getSize().y) * 0.08;
-    if (Math.abs(cp.x - cc.x) > lim || Math.abs(cp.y - cc.y) > lim) {
+    if (Math.abs(cp.x - cx) > lim || Math.abs(cp.y - cy) > lim) {
       smooth.followActive = true;
       wakeRenderLoop();
     }
   }
   function setLocateBtns() {
-    if ($('npLocate')) $('npLocate').classList.toggle('active', follow);
-    if ($('zoomLocate')) $('zoomLocate').classList.toggle('active', follow);
+    var active = !!(follow && !followDrifted);
+    if ($('npLocate')) $('npLocate').classList.toggle('active', active);
+    if ($('zoomLocate')) $('zoomLocate').classList.toggle('active', active);
   }
   function toggleFollow() {
     if (pos.mx == null) { toast('尚未获取玩家位置'); return false; }
@@ -869,14 +935,26 @@
       follow = true;
       lsSet(LS_FOLLOW, '1');
       if ($('npFollow')) $('npFollow').checked = true;
-      setLocateBtns();
       toast('已开启：视图跟随玩家（拖动可暂离，移动自动回中）');
     }
+    followDrifted = false;
+    driftPos = null;
+    setLocateBtns();
     centerOnPlayer();
     return follow;
   }
-  /* 拖动地图时不再关闭跟随：静止看图保持当前位置，角色再次移动时自动回中 */
-  function bindFollowDrag() {}
+  /* 拖动地图时暂时熄灭定位按钮高亮，后台保持待命，角色真实移动(>=2.5m)自动复亮并回中 */
+  function bindFollowDrag() {
+    if (!map || !map.on) return;
+    map.on('dragstart', function () {
+      if (follow && !followDrifted) {
+        followDrifted = true;
+        driftPos = (pos.mx != null && pos.my != null) ? { mx: pos.mx, my: pos.my } : null;
+        smooth.followActive = false;
+        setLocateBtns();
+      }
+    });
+  }
   /* 导航结束广播：材料/探索队列同步停止（防队列状态残留，防重入：队列 stop 先置 running=false） */
   function notifyQueueEnd() {
     if (window.MAT_AUTO && window.MAT_AUTO.onNavEnd) window.MAT_AUTO.onNavEnd();
@@ -1112,6 +1190,8 @@
       cFol.checked = follow;
       cFol.addEventListener('change', function () {
         follow = this.checked;
+        followDrifted = false;
+        driftPos = null;
         lsSet(LS_FOLLOW, follow ? '1' : '0');
         if (follow && pos.mx != null) centerOnPlayer();
         setLocateBtns();
@@ -1230,6 +1310,21 @@
       if (!document.hidden) poll();
     });
     poll();
+    function pushManualMarks(mp) {
+      if (!mp || typeof mp !== 'object') return;
+      var ts = Number(mp.updatedAt) || Date.now();
+      fetch(LIVE_API + '/manual-marks', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ updatedAt: ts, data: mp })
+      }).then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (res) {
+          if (res && res.ok && typeof res.updatedAt === 'number') {
+            lastManualGen = res.updatedAt;
+            mp.updatedAt = res.updatedAt;
+          }
+        }).catch(function () {});
+    }
     window.LIVENAV = {
       online: function () { return pos.online; },
       navigate: navigate,
@@ -1257,7 +1352,8 @@
       },
       refreshTrail: function () {
         if (map && map.draw) map.draw({ dynamicOnly: true });
-      }
+      },
+      pushManualMarks: pushManualMarks
     };
   }
 

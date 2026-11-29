@@ -70,8 +70,10 @@ html, body {
 #zoomControls button:hover { background: rgba(48,52,58,.95); color: #fff; border-color: #eac27e; }
 #zoomControls button:active { transform: scale(.94); }
 @media (max-width: 720px) {
-  #zoomControls { right: 10px; bottom: 56px; gap: 5px; }
+  #zoomControls { top: auto; right: 10px; bottom: 56px; gap: 5px; z-index: 900; }
   #zoomControls button { width: 34px; height: 34px; }
+  body[data-mob-zoom="top-right"] #zoomControls { top: 10px; bottom: auto; }
+  body[data-mob-hide-mirror="1"] #btnMirror { display: none !important; }
 }
 
 /* ---------- 手机镜像面板（V2.4.0，BOTW V1.5.0 同款） ---------- */
@@ -1019,12 +1021,11 @@ html[lang="en"] .progress-section.collapsed .progress-more::after { content: 'Ex
 
 /* ---------- 移动端适配 ---------- */
 @media (max-width: 720px) {
-  .panel { width: min(88vw, 352px); }
-  .panel-toggle { left: min(88vw, 352px); }
+  .panel { width: min(88vw, 352px); z-index: 950; }
+  .panel-toggle { left: min(88vw, 352px); z-index: 951; }
   .panel.collapsed + .panel-toggle { left: 0; }
   .bottom-bar { left: 0; padding: 0 8px; gap: 6px; }
   .bar-btn { min-width: 0; padding: 4px 10px; font-size: 12px; }
-  .detail { left: 8px; right: 8px; bottom: 62px; top: auto; width: auto; max-width: none; max-height: 55vh; overflow-y: auto; }
   .cat-item .cat-name { max-width: 104px; }
 }
 
@@ -1284,7 +1285,15 @@ html[lang="en"] .progress-section.collapsed .progress-more::after { content: 'Ex
 .lv-dist { font: 600 12px "PingFang SC","Microsoft YaHei",sans-serif; color: #ffd166;
   text-shadow: 0 1px 2px #000, 0 0 3px #000; white-space: nowrap; text-align: center; }
 @media (max-width: 720px) {
-  .nav-panel { left: 8px; right: 8px; width: auto; bottom: 52px; top: auto; }
+  .nav-panel {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: min(var(--mob-pop-vw, 82vw), 300px);
+    bottom: 52px;
+    top: auto;
+    z-index: 1080;
+  }
 }
 
 
@@ -1459,14 +1468,164 @@ html[lang="en"] .progress-section.collapsed .progress-more::after { content: 'Ex
 .card-actions { display: flex; gap: 8px; margin-top: 10px; }
 .card-actions .btn { flex: 1; font-size: 12px; padding: 7px 0; }
 
-/* 移动端：探索卡片底部通栏 */
+/* 移动端：探索卡片与详情卡片统一为方案 A 居中紧凑浮卡 + 展开切换 + 半屏精简 */
+.mob-only { display: none; }
+.ec-scroll, .detail-scroll { display: contents; }
+.ec-expand-btn {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid rgba(255,255,255,.12);
+  background: rgba(255,255,255,.04);
+  color: #aeb6c2;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+}
+.ec-expand-btn:hover { background: rgba(255,255,255,.12); color: #fff; }
+
 @media (max-width: 720px) {
-  .explore-card {
-    left: 8px !important;
-    right: 8px;
-    top: auto !important;
-    bottom: 64px;
-    width: auto;
+  .mob-only { display: inline-flex; }
+
+  .explore-card,
+  .detail {
+    left: 50%;
+    right: auto;
+    top: 12px;
+    bottom: auto;
+    transform: translateX(-50%);
+    width: min(var(--mob-card-vw, 86vw), var(--mob-card-maxw, 310px));
+    z-index: 1060;
+  }
+  .explore-card.mob-dragged,
+  .detail.mob-dragged {
+    transform: none;
+  }
+
+  .explore-card .ec-card,
+  .detail .detail-card {
+    display: flex;
+    flex-direction: column;
+    max-height: var(--mob-half-vh, 44vh);
+    overflow: hidden;
+    transition: max-height .2s ease;
+  }
+
+  .explore-card.mob-expanded .ec-card,
+  .detail.mob-expanded .detail-card {
+    max-height: var(--mob-full-vh, 74vh);
+  }
+
+  .ec-scroll,
+  .detail-scroll {
+    display: block;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-right: 2px;
+  }
+
+  .ec-head,
+  .detail .card-head,
+  .explore-card .card-actions,
+  .detail .card-actions {
+    flex: none;
+  }
+
+  /* 排版密度 */
+  body[data-mob-density="compact"] .explore-card .ec-card,
+  body[data-mob-density="compact"] .detail .detail-card {
+    padding: 9px 11px 10px;
+    font-size: 12.5px;
+  }
+  body[data-mob-density="compact"] .explore-card #ecName,
+  body[data-mob-density="compact"] .detail .card-name {
+    font-size: 15px;
+    margin: 2px 0 5px;
+  }
+  body[data-mob-density="compact"] .explore-card .ec-row,
+  body[data-mob-density="compact"] .detail .meta-row {
+    line-height: 1.5;
+  }
+  body[data-mob-density="compact"] .explore-card .card-actions,
+  body[data-mob-density="compact"] .detail .card-actions {
+    margin-top: 8px;
+    gap: 6px;
+  }
+  body[data-mob-density="compact"] .explore-card .card-actions .btn,
+  body[data-mob-density="compact"] .detail .card-actions .btn {
+    padding: 6px 0;
+    font-size: 12px;
+  }
+
+  body[data-mob-density="tight"] .explore-card .ec-card,
+  body[data-mob-density="tight"] .detail .detail-card {
+    padding: 7px 10px 8px;
+    font-size: 12px;
+  }
+  body[data-mob-density="tight"] .explore-card #ecName,
+  body[data-mob-density="tight"] .detail .card-name {
+    font-size: 14px;
+    margin: 2px 0 4px;
+  }
+  body[data-mob-density="tight"] .explore-card .ec-row,
+  body[data-mob-density="tight"] .detail .meta-row {
+    line-height: 1.38;
+  }
+  body[data-mob-density="tight"] .explore-card .card-actions,
+  body[data-mob-density="tight"] .detail .card-actions {
+    margin-top: 6px;
+    gap: 5px;
+  }
+  body[data-mob-density="tight"] .explore-card .card-actions .btn,
+  body[data-mob-density="tight"] .detail .card-actions .btn {
+    padding: 5px 0;
+    font-size: 11.5px;
+  }
+
+  /* 长卡片精简（半屏态生效，展开态恢复） */
+  body[data-mob-hide-tower="1"] #ecTowerRow { display: none; }
+
+  body[data-mob-armor="compact"] #exploreCard:not(.mob-expanded) .ae {
+    margin: 6px 0 2px;
+    padding: 7px 9px;
+  }
+  body[data-mob-armor="compact"] #exploreCard:not(.mob-expanded) .ae-top,
+  body[data-mob-armor="compact"] #exploreCard:not(.mob-expanded) .ae-desc {
+    display: none;
+  }
+
+  body[data-mob-armor="minimal"] #exploreCard:not(.mob-expanded) .ae {
+    margin: 6px 0 2px;
+    padding: 6px 8px;
+  }
+  body[data-mob-armor="minimal"] #exploreCard:not(.mob-expanded) .ae-top,
+  body[data-mob-armor="minimal"] #exploreCard:not(.mob-expanded) .ae-desc,
+  body[data-mob-armor="minimal"] #exploreCard:not(.mob-expanded) .ae-sibs,
+  body[data-mob-armor="minimal"] #exploreCard:not(.mob-expanded) .ae-tasks {
+    display: none;
+  }
+  body[data-mob-armor="minimal"] #exploreCard:not(.mob-expanded) .ae-rows .ae-row:nth-child(n+2) {
+    display: none;
+  }
+
+  body[data-mob-note-clamp="2"] #exploreCard:not(.mob-expanded) #ecNoteText,
+  body[data-mob-note-clamp="2"] #detail:not(.mob-expanded) #detailDesc {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  body[data-mob-note-clamp="3"] #exploreCard:not(.mob-expanded) #ecNoteText,
+  body[data-mob-note-clamp="3"] #detail:not(.mob-expanded) #detailDesc {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 }
 

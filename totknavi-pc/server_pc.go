@@ -156,6 +156,7 @@ func serveRun(p Platform, plat *totkpcPlatform, anchor *[3]float32, addr uintptr
 	mux.HandleFunc("/save", handleSavePC)
 	mux.HandleFunc("/logs", handleLogsPC)
 	mux.HandleFunc("/save-info", handleSaveInfoPC)
+	mux.HandleFunc("/manual-marks", handleManualMarksPC)
 	mux.HandleFunc("/gui", handleGuiPC)
 
 	initLanURL(port)
@@ -291,6 +292,7 @@ func handlePosPC(w http.ResponseWriter, r *http.Request) {
 	if lanURL != "" {
 		payload["lanUrl"] = lanURL
 	}
+	payload["manualMarksGen"] = getManualMarksGenPC()
 	writeJSONPC(w, payload)
 }
 

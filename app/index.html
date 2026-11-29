@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>塞尔达传说：王国之泪 · 互动地图</title>
-<link rel="stylesheet" href="css/style.css?v=251">
-<link rel="stylesheet" href="voice-memories/vm-style.css?v=3">
+<link rel="stylesheet" href="css/style.css?v=254">
+<link rel="stylesheet" href="voice-memories/vm-style.css?v=5">
 </head>
 <body>
 
@@ -117,7 +117,7 @@
   </div>
 
   <footer class="side-foot">
-    <p class="foot-version">TOTKMAP V2.9.3 © 2026 yalincc</p>
+    <p class="foot-version">TOTKMAP V2.9.4 © 2026 yalincc</p>
     <p>GitHub <a href="https://github.com/yalincc/totkmap" target="_blank" rel="noopener">https://github.com/yalincc/totkmap</a></p>
   </footer>
 </aside>
@@ -130,18 +130,23 @@
   <div class="detail-card">
     <div class="card-head" id="detailHead">
       <span class="chip" id="detailChip"></span>
-      <button class="detail-close" id="detailClose">×</button>
+      <span class="ec-head-acts">
+        <button type="button" class="ec-expand-btn mob-only" id="detailExpand" title="展开/收起" aria-label="展开/收起">⤢</button>
+        <button class="detail-close" id="detailClose">×</button>
+      </span>
     </div>
-    <h3 class="card-name" id="detailName"></h3>
-    <div class="card-meta" id="detailMeta">
-      <div class="meta-row"><span class="meta-label" data-i18n="card.region">区域</span><span class="meta-val" id="detailRegion"></span></div>
-      <div class="meta-row"><span class="meta-label" data-i18n="card.coord">坐标</span><span class="meta-val" id="detailCoord"></span></div>
-      <div class="meta-row"><span class="meta-label" data-i18n="card.place">位置</span><span class="meta-val" id="detailPos"></span></div>
-    </div>
-    <img id="detailImg" class="card-img" src="" alt="">
-    <div class="card-usage" id="detailUsageRow"><span class="usage-label" data-i18n="card.usage">用途</span><span id="detailUsage"></span></div>
-    <div class="card-body">
-      <div class="row" id="detailDesc"></div>
+    <div class="detail-scroll">
+      <h3 class="card-name" id="detailName"></h3>
+      <div class="card-meta" id="detailMeta">
+        <div class="meta-row"><span class="meta-label" data-i18n="card.region">区域</span><span class="meta-val" id="detailRegion"></span></div>
+        <div class="meta-row"><span class="meta-label" data-i18n="card.coord">坐标</span><span class="meta-val" id="detailCoord"></span></div>
+        <div class="meta-row"><span class="meta-label" data-i18n="card.place">位置</span><span class="meta-val" id="detailPos"></span></div>
+      </div>
+      <img id="detailImg" class="card-img" src="" alt="">
+      <div class="card-usage" id="detailUsageRow"><span class="usage-label" data-i18n="card.usage">用途</span><span id="detailUsage"></span></div>
+      <div class="card-body">
+        <div class="row" id="detailDesc"></div>
+      </div>
     </div>
     <div class="card-actions">
       <button id="detailNav" class="btn act" data-i18n="card.nav">导航</button>
@@ -163,9 +168,11 @@
       <span class="ec-head-acts">
         <button type="button" class="ec-nav" id="ecPrev" style="display:none" title="上一个">‹</button>
         <button type="button" class="ec-nav" id="ecNext" style="display:none" title="下一个">›</button>
+        <button type="button" class="ec-expand-btn mob-only" id="ecExpand" title="展开/收起" aria-label="展开/收起">⤢</button>
         <button type="button" class="detail-close" id="ecClose">×</button>
       </span>
     </div>
+    <div class="ec-scroll">
     <!-- V2.0.3 名字后挂复制按钮（查攻略用：复制名字去搜） -->
     <div class="ec-name-row">
       <h3 class="card-name" id="ecName"></h3>
@@ -221,6 +228,7 @@
     <!-- V2.1 M6.6：防具专属区块。只在点的是防具标点时填充，
          非防具标点保持空（CSS :empty 隐藏），不影响其他卡片外观。 -->
     <div id="ecArmor"></div>
+    </div>
     <div class="card-actions">
       <button id="ecNav" type="button" class="btn act" data-i18n="card.nav">导航</button>
       <button id="ecAuto" type="button" class="btn act" data-i18n="card.autoNav">自动导航</button>
@@ -343,6 +351,25 @@
         <button type="button" class="set-pill" id="setPillArea" data-i18n="app.areaOutline">地形轮廓</button>
       </div>
     </div>
+
+    <div class="set-sec" id="setManualProfileSec">
+      <div class="set-sec-title">
+        <span data-i18n="settings.manualProfiles">手动标记方案</span>
+        <span class="set-title-hint" data-i18n="settings.manualProfilesHint">（读档不覆盖，局域网自动同步）</span>
+      </div>
+      <div class="set-mp-stats" id="setMpStats"></div>
+      <div class="set-mp-row">
+        <select id="setManualProfileSel" class="set-mp-sel" aria-label="手动标记方案"></select>
+      </div>
+      <div class="set-mp-btns">
+        <button type="button" class="set-pill" id="setMpNew" data-i18n="settings.mpNew">新建</button>
+        <button type="button" class="set-pill" id="setMpClear" data-i18n="settings.mpClear">清空</button>
+        <button type="button" class="set-pill" id="setMpDel" data-i18n="settings.mpDel">删除</button>
+        <button type="button" class="set-pill" id="setMpExport" data-i18n="settings.mpExport">导出</button>
+        <button type="button" class="set-pill" id="setMpImport" data-i18n="settings.mpImport">导入</button>
+        <input type="file" id="setMpImportFile" accept=".json" hidden>
+      </div>
+    </div>
   </div>
 
   <div class="set-actions">
@@ -382,12 +409,17 @@
   @media (max-width: 720px) {
     #settingsModal.set-pop,
     #vmSettingsModal.set-pop {
-      left: 8px !important;
-      right: 8px !important;
-      width: auto !important;
+      left: 50% !important;
+      right: auto !important;
+      transform: translateX(-50%);
+      width: min(var(--mob-pop-vw, 82vw), 300px) !important;
       bottom: 52px !important;
       top: auto !important;
+      z-index: 1080 !important;
       max-height: calc(100vh - 68px);
+    }
+    #vmSettingsModal.set-pop {
+      width: min(var(--mob-pop-vw, 82vw), 270px) !important;
     }
   }
   .set-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin: 9px 0 8px; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,.10); }
@@ -515,6 +547,18 @@
     border-color: #eac27e !important; outline: none; background: rgba(234,194,126,.18) !important;
   }
   .set-matrix-actions { display: flex; justify-content: flex-end; margin-top: 4px; padding-right: 6px; }
+  .set-mp-stats { font-size: 11.5px; color: #9aa3ad; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+  .set-mp-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .set-mp-sel {
+    width: 100%; padding: 5px 8px; border-radius: 7px;
+    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.16);
+    color: #e8ecf1; font-size: 12px; outline: none;
+  }
+  .set-mp-sel:focus { border-color: #eac27e; }
+  .set-mp-sel option { background: #181b20; color: #e8ecf1; }
+  .set-mp-btns { display: flex; flex-wrap: nowrap; gap: 4px; }
+  .set-mp-btns .set-pill { flex: 1; text-align: center; padding: 3px 4px; white-space: nowrap; }
+  .set-mp-btns .set-pill:disabled { opacity: .38; cursor: not-allowed; }
 </style>
 
 <!-- 自定义标点表单 -->
@@ -622,14 +666,14 @@
 <script src="data/i18n/zh.js"></script>
 <script src="data/i18n/en.js"></script>
 <script src="js/i18n.js"></script>
-<script src="js/adv-settings.js?v=1"></script>
-<script src="js/totk-map-engine.js?v=17"></script>
+<script src="js/adv-settings.js?v=4"></script>
+<script src="js/totk-map-engine.js?v=18"></script>
 <script src="vendor/murmurhash3js.min.js"></script>
 <script src="vendor/supercluster.min.js?v=188"></script>
 <script src="data/totk_save_hashes.js"></script>
 <script src="data/world_xp_data.js?v=2"></script>
-<script src="data/explore_save_map.js?v=192"></script>
-<script src="data/chests_official.js?v=288"></script>
+<script src="data/explore_save_map.js?v=194"></script>
+<script src="data/chests_official.js?v=289"></script>
 <script src="data/korok_info.js?v=291"></script>
 <script src="data/dispenser_info.js"></script>
 <script src="data/layers.js"></script>
@@ -657,17 +701,17 @@
 <script src="js/task/task-panel.js?v=262"></script>
 <!-- 图鉴站地址（联动「查看图鉴」按钮 / 对站跳转）：正式图鉴站地址配置后填写，留空则按钮不显示 -->
 <script>window.TOTK_COMPENDIUM_URL = '';</script>
-<script src="js/save-parser.js?v=2"></script>
+<script src="js/save-parser.js?v=3"></script>
 <script src="js/card-layout.js?v=302"></script>
-<script src="data/changelog.js?v=7"></script>
-<script src="js/app.js?v=341"></script>
+<script src="data/changelog.js?v=8"></script>
+<script src="js/app.js?v=348"></script>
 <script src="voice/voice-nav.js?v=13"></script>
 <!-- 声之记忆（240 条）独立可插拔模块：独立文件夹与进度隔离，不进入左侧栏 -->
 <script src="voice-memories/vm-data.js?v=2"></script>
 <script src="voice-memories/vm-player.js?v=14"></script>
 <!-- 多点克洛格独立导航模块（搬运/飞圈圈/树桩/追小花），与单点导航解耦 -->
 <script src="js/korok-nav.js?v=291"></script>
-<script src="js/live.js?v=303"></script>
+<script src="js/live.js?v=307"></script>
 <script src="js/explore-auto.js?v=201"></script>
 <script src="js/mat-auto.js?v=196"></script>
 <!-- 手机防息屏降级（V2.4.1）：wakeLock 不可用（局域网 http / iOS 旧版）时播放静音视频保持屏幕常亮；
@@ -679,7 +723,7 @@
 <script src="js/dragon-layer.js?v=255"></script>
 <!-- V2.5：克洛格运输轨迹图层（独立模块，参考 BOTWmap 轨迹设计） -->
 <script src="js/korok-layer.js?v=257"></script>
-<script src="js/task/task-card.js?v=283"></script>
+<script src="js/task/task-card.js?v=286"></script>
 <script src="js/task/task-flow.js?v=273"></script>
 <!-- M6.5：防具面板 + 数据合并层。必须在 data/armors.js / data/armor-upgrade.js
      之后加载（ArmorData 依赖它们），且在 ArmorCard 之前。 -->

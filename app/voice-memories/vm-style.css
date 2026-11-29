@@ -266,9 +266,11 @@
 /* ---------- 手机端响应式适配 ---------- */
 @media (max-width: 768px) {
   #vmCard {
-    bottom: 58px;
-    width: calc(100vw - 16px);
-    max-height: 52vh;
+    top: 12px;
+    bottom: auto;
+    width: min(var(--mob-card-vw, 86vw), var(--mob-card-maxw, 310px));
+    max-height: var(--mob-half-vh, 44vh);
+    z-index: 1065;
   }
   .vm-c-status {
     display: none;
