@@ -370,6 +370,7 @@ window.TOTK_I18N.en = {
   "cat.盾牌": "Shields",
   "cat.防具": "Armor",
   "cat.特殊NPC": "Special NPCs",
+  "cat.樱花树": "Cherry Blossom Trees",
   "cat.卡邦达立牌": "Addison's Signs",
   "cat.杂货店": "General Stores",
   "cat.旅馆": "Inns",

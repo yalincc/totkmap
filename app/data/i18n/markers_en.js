@@ -3557,5 +3557,9 @@ window.TOTK_MARKERS_EN = {
   "8709": "Crusher",
   "8710": "Forest Dweller's Sword",
   "8711": "飞燕剑（腐朽）",
-  "8714": "Isle of Rabac Gallery"
+  "8714": "Isle of Rabac Gallery",
+  "8715": "Cherry Blossom Tree",
+  "8716": "Cherry Blossom Tree",
+  "8717": "Cherry Blossom Tree",
+  "8718": "Cherry Blossom Tree"
 };

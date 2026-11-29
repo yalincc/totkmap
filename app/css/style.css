@@ -614,7 +614,18 @@ html, body {
 .progress-section.collapsed .progress-more::after { content: '点击展开'; }
 html[lang="en"] .progress-more::after { content: 'Collapse'; }
 html[lang="en"] .progress-section.collapsed .progress-more::after { content: 'Expand'; }
-.progress-list { display: flex; flex-direction: column; gap: 2px; }
+.progress-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 40vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,.14) transparent;
+}
+.progress-list::-webkit-scrollbar { width: 3px; }
+.progress-list::-webkit-scrollbar-track { background: transparent; }
+.progress-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,.14); border-radius: 3px; }
 .progress-section.collapsed .progress-list { display: none; }
 .progress-item {
   display: flex;
@@ -1027,6 +1038,7 @@ html[lang="en"] .progress-section.collapsed .progress-more::after { content: 'Ex
   .bottom-bar { left: 0; padding: 0 8px; gap: 6px; }
   .bar-btn { min-width: 0; padding: 4px 10px; font-size: 12px; }
   .cat-item .cat-name { max-width: 104px; }
+  .progress-list { max-height: 36vh; }
 }
 
 @media (max-width: 420px) {
