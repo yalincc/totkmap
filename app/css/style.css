@@ -1625,14 +1625,14 @@ html[lang="en"] .progress-section.collapsed .progress-more::after { content: 'Ex
     display: none;
   }
 
-  body[data-mob-note-clamp="2"] #exploreCard:not(.mob-expanded) #ecNoteRow:not(.expanded) #ecNoteText,
+  body[data-mob-note-clamp="2"] #exploreCard:not(.mob-expanded) #ecNoteText,
   body[data-mob-note-clamp="2"] #detail:not(.mob-expanded) #detailDesc {
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
-  body[data-mob-note-clamp="3"] #exploreCard:not(.mob-expanded) #ecNoteRow:not(.expanded) #ecNoteText,
+  body[data-mob-note-clamp="3"] #exploreCard:not(.mob-expanded) #ecNoteText,
   body[data-mob-note-clamp="3"] #detail:not(.mob-expanded) #detailDesc {
     display: -webkit-box;
     -webkit-line-clamp: 3;
