@@ -431,8 +431,24 @@
     return !!doneMap[id];
   }
 
+  function onLayerChange(layerId) {
+    var targetLayer = (layerId != null) ? layerId : getCurrentLayer();
+    if (ui.card && !ui.card.classList.contains('vm-hidden') && currentItem && currentItem.layer !== targetLayer) {
+      if (isPlayingNow && !doneMap[currentItem.id]) {
+        setDone(currentItem.id, true);
+      }
+      closeCard();
+    }
+    if (cfg.layerVisible && targetLayer !== lastRenderedLayer) {
+      renderMapLayer();
+    }
+  }
+
   /* ---------------- 实机跑图 20m 自动共鸣触发器 ---------------- */
   function feedPos(pos) {
+    if (cfg.layerVisible && getCurrentLayer() !== lastRenderedLayer) {
+      renderMapLayer();
+    }
     if (!cfg.autoTrigger || !pos || !pos.located) return null;
     if (pos.x == null || pos.y == null) return null;
     var layerId = pos.layer != null ? pos.layer : getCurrentLayer();
@@ -949,6 +965,7 @@
       if (it) openCard(it, !!autoPlay);
     },
     closeCard: closeCard,
+    onLayerChange: onLayerChange,
     setLayerVisible: setLayerVisible,
     setDone: setDone,
     isDone: isDone,

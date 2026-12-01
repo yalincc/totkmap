@@ -1851,6 +1851,9 @@
     if (window.TaskPanel && window.TaskPanel.render) {
       window.TaskPanel.render(id);
     }
+    if (window.VoiceMemories && typeof window.VoiceMemories.onLayerChange === 'function') {
+      window.VoiceMemories.onLayerChange(id);
+    }
     /* 默认保留当前视野（坐标与缩放），切层不再重置回 100% 全图 */
     if (keepView === false) map.setView(CENTER, 3);
   }
