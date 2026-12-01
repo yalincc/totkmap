@@ -270,7 +270,7 @@ func handlePosPC(w http.ResponseWriter, r *http.Request) {
 		"source":       s.source,
 		"locks":        s.locks,
 		"rescans":      s.rescans,
-		"game":         "totk-pc",
+		"game":         "totk",
 		"game_running": s.gameRunning,
 		"pid":          s.pid,
 		"locked_addr":  fmt.Sprintf("0x%X", s.lockedAddr),

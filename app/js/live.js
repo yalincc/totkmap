@@ -519,12 +519,6 @@
       }
     } catch (e) { p = null; reachable = false; }
 
-    /* 若本机 8766 运行的是其他游戏（如 BOTW 的 xnavi），忽略其坐标避免把地图拉飞黑屏 */
-    if (p && p.game && p.game !== 'totk') {
-      p = null;
-      reachable = false;
-    }
-
     if (reachable) {
       if (!sawOnline) { sawOnline = true; offlineSince = 0; }
       probeFail = 0;
