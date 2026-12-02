@@ -71,32 +71,52 @@ var TOTKSaveParser = (function () {
     var fileSize = buffer.byteLength;
 
     if (dv.getUint32(0, true) !== 0x01020304) return { ok: false, error: '文件头校验失败，不是《王国之泪》存档' };
-    if (fileSize < 2307552 || fileSize >= 4194304) return { ok: false, error: '存档大小异常（不是 progress.sav？）' };
+    if (fileSize < 1048576 || fileSize > 16777216) return { ok: false, error: '存档大小异常（不是 progress.sav？）' };
 
     var header = dv.getUint32(4, true);
     var metaDataStart = dv.getUint32(8, true);
     var version = null;
+    var isModded = false;
     for (var i = 0; i < GAME_VERSIONS.length; i++) {
       if (fileSize === GAME_VERSIONS[i].fileSize && header === GAME_VERSIONS[i].header && metaDataStart === GAME_VERSIONS[i].metaDataStart) {
         version = GAME_VERSIONS[i].v;
         break;
       }
     }
-    if (!version) return { ok: false, error: '暂不支持该存档版本（可能是修改过的存档）' };
+    if (!version) {
+      /* MOD 存档结构自适配兜底（仅用于只读进度同步；改档器仍严禁 MOD 写回） */
+      if (metaDataStart < 0x1000 || metaDataStart >= fileSize) {
+        return { ok: false, error: '暂不支持该存档版本（文件头结构异常）' };
+      }
+      isModded = true;
+      version = 'MOD (自适配)';
+    }
 
     /* 1. 扫描 32位 Murmur3 GameData hash 表：0x28 起每 8 字节 [hash][value]，直到 guidsArray 哨兵 0xA3DB7114 */
     var valueByHash = {};
     var hashes = {};
     var guidsOffset = null;
-    var end = Math.min(HASH_TABLE_END, fileSize);
+    var hashScanStop = HASH_TABLE_END;
+    var end = isModded
+      ? Math.min(fileSize - 7, Math.max(HASH_TABLE_END, metaDataStart + 0x40000))
+      : Math.min(HASH_TABLE_END, fileSize - 7);
     for (var j = 0x28; j < end; j += 8) {
       var h = dv.getUint32(j, true);
       var val = dv.getUint32(j + 4, true);
-      if (h === 0xa3db7114) { guidsOffset = val; break; }
+      if (h === 0xa3db7114) { guidsOffset = val; hashScanStop = j + 8; break; }
       valueByHash[h] = j + 4;
       hashes[h] = val;
     }
     if (guidsOffset === null || guidsOffset <= 0 || guidsOffset >= fileSize) return { ok: false, error: '存档数据表解析失败' };
+    if (isModded) {
+      /* 健全性指纹校验：至少命中 3 个原版固定 GameData 哈希，防止误识别损坏或非 TOTK 文件 */
+      var SANITY_HASHES = [0x3c07217a, 0xec38c3be, 0x6ee7a9b4, 0xc1b1272e, 0x3eb899d5, 0xaba78c20, 0x71f66c0a, 0x188708f8];
+      var sanityHits = 0;
+      for (var si = 0; si < SANITY_HASHES.length; si++) {
+        if (valueByHash[SANITY_HASHES[si]] !== undefined) sanityHits++;
+      }
+      if (sanityHits < 3) return { ok: false, error: '暂不支持该存档版本（未通过结构校验）' };
+    }
 
     /* 2. 扫描 64位 GUID 稀疏数组：从 guidsOffset 每 8 字节一个 uint64，直到全 0 */
     var guids = [];
@@ -117,9 +137,10 @@ var TOTKSaveParser = (function () {
     var pouches = [];
     var pouchSet = new Set();
     var scannedOffsets = {};
+    var dataRegionStart = isModded ? Math.max(hashScanStop, metaDataStart) : HASH_TABLE_END;
     for (var hKey in hashes) {
       var offVal = hashes[hKey];
-      if (offVal >= HASH_TABLE_END && offVal < fileSize - 4 && !scannedOffsets[offVal]) {
+      if (offVal >= dataRegionStart && offVal < fileSize - 4 && !scannedOffsets[offVal]) {
         scannedOffsets[offVal] = true;
         var itmCount = dv.getUint32(offVal, true);
         if (itmCount >= 1 && itmCount <= 1000) {

@@ -14,8 +14,12 @@ window.TOTK_I18N.zh = {
   // 侧边栏与 Tab
   "tab.explore": "探索",
   "tab.material": "材料",
-  "search.placeholder": "搜索神庙/地名/任务/物品...",
+  "search.placeholder": "搜索神庙/地名/任务/物品或坐标...",
   "search.empty": "未找到相关标点或任务",
+  "search.coordGo": "定位到坐标",
+  "search.coordToast": "已定位至坐标",
+  "search.historyTitle": "最近搜索",
+  "search.historyClear": "清空",
   "matsearch.placeholder": "搜索材料…",
   "btn.selectAll": "全选图层",
   "btn.clearAll": "清空图层",

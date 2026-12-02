@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated": "2026-12-02T16:52:21+0800",
+  "generated": "2026-12-02T17:14:19+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
     "version": "v4.0.0-rc1",
-    "build": "cb9d0b2c",
+    "build": "cbc40ae7",
     "notes": [
       "合并 PC 重编译版、Ryujinx、Eden 为单一程序，自动识别运行中的游戏",
       "全新双模式「王国暗金」界面，支持三层坐标标识、24 项探索度一屏展示与 4 套主题",
@@ -30,8 +30,8 @@
       },
       {
         "p": "totknavi-core.exe",
-        "h": "b1e6bd8089dc9761a65c56e6ccc6afd46f712a93bce5ed4f47611866e4234196",
-        "s": 8207360
+        "h": "be32ffd2e296da9c84c089a2084de72ac42c842d98f5a363b6f411c5e1164069",
+        "s": 8207872
       },
       {
         "p": "totknavi.exe",
@@ -45,11 +45,11 @@
       }
     ],
     "count": 6,
-    "bytes": 21222848
+    "bytes": 21223360
   },
   "map": {
     "version": "V2.9.5",
-    "build": "e7b1fb6c",
+    "build": "eed55069",
     "notes": [
       "修复「隐藏已完成」模式下大妖精之泉、魔人像、左纳乌制造机、驿站等常驻功能设施被误隐藏的问题",
       "按 ROMFS 3D 坐标 1:1 重建全部 6 类 249 只 Boss 标点与存档映射，修复西诺克斯/岩石巨人上下层哈希互换、#02 莫尔德拉吉克漏绑与地下古栗欧克错层",
@@ -1925,8 +1925,8 @@
       },
       {
         "p": "css/style.css",
-        "h": "1e4d4c48d5a6ce5acaa723bbb06eea9ce87140619bee42302edd6a343b92fe77",
-        "s": 84171
+        "h": "8c9916b3d90d9a681aa7da43d13310f77f3f8fb491e92628038c3ade1577d911",
+        "s": 85070
       },
       {
         "p": "data/area_cave.js",
@@ -2060,8 +2060,8 @@
       },
       {
         "p": "data/i18n/en.js",
-        "h": "211cda55dad7303d4168413e4332fc7d6f907a628cad442278a3b36f98679048",
-        "s": 24892
+        "h": "2ad0c6292538e3c78b86be8af008e76209ae81bc8842b3052894dbafa4e2a979",
+        "s": 25052
       },
       {
         "p": "data/i18n/markers_en.js",
@@ -2080,8 +2080,8 @@
       },
       {
         "p": "data/i18n/zh.js",
-        "h": "1a8de4579ceb23021774af81cf1f9d82ace7bbebe29bc7ddab778668e31cad8a",
-        "s": 25793
+        "h": "6a4a53e6f6d413b0fb83b0864ad5e130742698711ad2050c55a81d07ed753547",
+        "s": 25966
       },
       {
         "p": "data/korok_challenge_paths.js",
@@ -2205,8 +2205,8 @@
       },
       {
         "p": "js/app.js",
-        "h": "684b369f0594c06f02b36f543a56d16bd88d1887da642746a881637029a9b7c2",
-        "s": 235319
+        "h": "88efed2844d5d38f8d3d2ba83adf4ff296ad0073d1ea79ff56c7a8efc0934062",
+        "s": 242103
       },
       {
         "p": "js/armor/armor-enhance.js",
@@ -2260,8 +2260,8 @@
       },
       {
         "p": "js/save-parser.js",
-        "h": "6a3909926a294bc3b408ad14ea7fe62680ae0f224db1f0f24ed09ee0ff13fece",
-        "s": 23924
+        "h": "7248452a7c868334281502bf163fdb231a51023dc733d7603eca571b94599ab3",
+        "s": 25010
       },
       {
         "p": "js/save-writer.js",
@@ -2340,7 +2340,7 @@
       },
       {
         "p": "sw.js",
-        "h": "591f077e0c17a32dcada38749a9e93ae9733c3d6b6300d2795ddb01e8631ebae",
+        "h": "614affad84abd1cd5ad7cec8ad641695a8112851b1ad6468d8eb3d72787248b5",
         "s": 4394
       },
       {
@@ -5330,7 +5330,7 @@
       }
     ],
     "count": 1054,
-    "bytes": 40645811,
+    "bytes": 40654913,
     "filesUrl": "https://totk.yalin.site/",
     "urlMode": "path"
   }

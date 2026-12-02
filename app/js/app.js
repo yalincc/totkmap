@@ -1480,17 +1480,155 @@
     this.classList.add('hidden');
   });
 
-  /* ---------------- 搜索 ---------------- */
+  /* ---------------- 搜索（含宽松坐标定位 + 最近搜索历史） ---------------- */
+  var SEARCH_HIST_KEY = 'totkmap_search_history_v1';
+  var SEARCH_HIST_MAX = 10;
+
+  function loadSearchHistory() {
+    try {
+      var arr = JSON.parse(localStorage.getItem(SEARCH_HIST_KEY) || '[]');
+      return Array.isArray(arr) ? arr.filter(function (s) { return typeof s === 'string' && s.trim(); }) : [];
+    } catch (e) { return []; }
+  }
+  function saveSearchHistory(arr) {
+    try { localStorage.setItem(SEARCH_HIST_KEY, JSON.stringify(arr.slice(0, SEARCH_HIST_MAX))); } catch (e) {}
+  }
+  function addSearchHistory(q) {
+    var s = String(q || '').trim();
+    if (!s) return;
+    var arr = loadSearchHistory().filter(function (item) { return item !== s; });
+    arr.unshift(s);
+    saveSearchHistory(arr);
+  }
+  function removeSearchHistory(q) {
+    var arr = loadSearchHistory().filter(function (item) { return item !== q; });
+    saveSearchHistory(arr);
+    return arr;
+  }
+
+  /* 宽松解析游戏小地图坐标（支持 x,y,z / x y z / (x, y, z) / X1619 Z2888 H518 / 复制卡片坐标等）
+   * 游戏 HUD 顺序：uiX(东+) , uiY(北+, 即 map.x = -uiY) , [可选 uiH(高度)] */
+  function parseCoordQuery(raw) {
+    if (!raw) return null;
+    var s = String(raw).trim();
+    if (!s) return null;
+    // 去掉常见前缀词、轴字母、括号、中英文分隔符后，剩下的必须只是数字
+    var stripped = s
+      .replace(/高度|海拔|坐标|alt(?:itude)?/gi, ' ')
+      .replace(/[()（）\[\]【】]/g, ' ')
+      .replace(/[xXyYzZhH]\s*[:：=]?/g, ' ')
+      .replace(/[,，、;；·\/\\|]+/g, ' ')
+      .trim();
+    if (!stripped) return null;
+    var parts = stripped.split(/\s+/);
+    if (parts.length < 2 || parts.length > 3) return null;
+    var nums = [];
+    for (var i = 0; i < parts.length; i++) {
+      if (!/^[+-]?\d+(?:\.\d+)?$/.test(parts[i])) return null;
+      var v = parseFloat(parts[i]);
+      if (!isFinite(v)) return null;
+      nums.push(v);
+    }
+    var uiX = nums[0], uiY = nums[1], hasH = nums.length === 3, uiH = hasH ? nums[2] : null;
+    if (uiX < -6000 || uiX > 6000 || uiY < -5000 || uiY > 5000) return null;
+    if (hasH && (uiH < -3000 || uiH > 4000)) return null;
+    var targetLayer = state.layer;
+    if (hasH) {
+      targetLayer = uiH >= 600 ? 20 : (uiH <= -200 ? 19 : 18);
+    }
+    return {
+      uiX: uiX, uiY: uiY, uiH: uiH, hasH: hasH,
+      mapX: -uiY, mapY: uiX, layer: targetLayer
+    };
+  }
+  window.TOTK_PARSE_COORD = parseCoordQuery;
+
+  function jumpToParsedCoord(c, rawQuery) {
+    if (!c) return;
+    addSearchHistory(rawQuery || (c.hasH ? (c.uiX + ', ' + c.uiY + ', ' + c.uiH) : (c.uiX + ', ' + c.uiY)));
+    var box = $('searchResult');
+    if (box) box.classList.add('hidden');
+    var label = Math.round(c.uiX) + ', ' + Math.round(c.uiY) + (c.hasH ? ', ' + Math.round(c.uiH) : '');
+    gotoMarker({ x: c.mapX, y: c.mapY, layer: c.layer, cat: null, name: label });
+    var prefix = window.I18N ? window.I18N.t('search.coordToast', '已定位至坐标') : '已定位至坐标';
+    toast(prefix + ' (' + label + ')');
+  }
+
+  function renderSearchHistory() {
+    var box = $('searchResult');
+    if (!box) return;
+    var hist = loadSearchHistory();
+    if (!hist.length) { box.classList.add('hidden'); return; }
+    var titleTxt = window.I18N ? window.I18N.t('search.historyTitle', '最近搜索') : '最近搜索';
+    var clearTxt = window.I18N ? window.I18N.t('search.historyClear', '清空') : '清空';
+    var html = '<div class="sr-hist-head"><span>' + esc(titleTxt) + '</span>' +
+      '<button type="button" class="sr-hist-clear" id="srHistClear">' + esc(clearTxt) + '</button></div>';
+    hist.forEach(function (item) {
+      html += '<div class="sr-item sr-hist-item" data-hist="' + esc(item) + '">' +
+        '<span class="sr-hist-ic">🕘</span>' +
+        '<span class="sr-name">' + esc(item) + '</span>' +
+        '<button type="button" class="sr-hist-del" data-hist-del="' + esc(item) + '" title="删除">×</button>' +
+        '</div>';
+    });
+    box.innerHTML = html;
+    box.classList.remove('hidden');
+
+    var clearBtn = $('srHistClear');
+    if (clearBtn) {
+      clearBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        saveSearchHistory([]);
+        box.classList.add('hidden');
+      });
+    }
+    Array.prototype.forEach.call(box.querySelectorAll('[data-hist-del]'), function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        removeSearchHistory(btn.getAttribute('data-hist-del'));
+        renderSearchHistory();
+      });
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('.sr-hist-item'), function (el) {
+      el.addEventListener('click', function () {
+        var val = el.getAttribute('data-hist') || '';
+        var inp = $('searchInput');
+        if (inp) { inp.value = val; inp.focus(); }
+        doSearch(val);
+      });
+    });
+  }
+
   var searchTimer = null;
+  $('searchInput').addEventListener('focus', function () {
+    if (!this.value.trim()) renderSearchHistory();
+  });
+  $('searchInput').addEventListener('click', function () {
+    if (!this.value.trim()) renderSearchHistory();
+  });
+  $('searchInput').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      var q = this.value.trim();
+      if (!q) return;
+      var parsed = parseCoordQuery(q);
+      if (parsed) {
+        e.preventDefault();
+        jumpToParsedCoord(parsed, q);
+      } else {
+        if (searchTimer) clearTimeout(searchTimer);
+        doSearch(q);
+      }
+    }
+  });
   $('searchInput').addEventListener('input', function () {
     var q = this.value.trim();
     if (searchTimer) clearTimeout(searchTimer);
-    if (!q) { $('searchResult').classList.add('hidden'); return; }
+    if (!q) { renderSearchHistory(); return; }
     searchTimer = setTimeout(function () { doSearch(q); }, 220);
   });
 
   function doSearch(q) {
     var ql = q.toLowerCase();
+    var coordHit = parseCoordQuery(q);
     var nameHits = [];
     var descHits = [];
     var KI = window.TOTK_KOROK_INFO || {};
@@ -1598,12 +1736,24 @@
       if (bn.length) taskHits = bn;
     }
     var box = $('searchResult');
-    if (!hits.length && !taskHits.length && !chestHits.length) {
+    if (!coordHit && !hits.length && !taskHits.length && !chestHits.length) {
       box.innerHTML = '<div class="sr-empty">' + (window.I18N ? window.I18N.t('search.empty') : '未找到相关标点或任务') + '</div>';
       box.classList.remove('hidden');
       return;
     }
     var html = '';
+    if (coordHit) {
+      var cGoTxt = window.I18N ? window.I18N.t('search.coordGo', '定位到坐标') : '定位到坐标';
+      var cLabel = Math.round(coordHit.uiX) + ', ' + Math.round(coordHit.uiY) + (coordHit.hasH ? ', ' + Math.round(coordHit.uiH) : '');
+      var cLayerTxt = window.I18N
+        ? window.I18N.t('layer.' + (coordHit.layer === 20 ? 'sky' : coordHit.layer === 19 ? 'depths' : 'surface'))
+        : (coordHit.layer === 20 ? '天空' : coordHit.layer === 19 ? '地底' : '地上');
+      html += '<div class="sr-item" id="srCoordGo">' +
+        '<span class="sr-hist-ic">📍</span>' +
+        '<span class="sr-name">' + esc(cGoTxt + ' (' + cLabel + ')') + '</span>' +
+        '<span class="sr-cat sr-cat-coord">' + esc(cLayerTxt) + '</span>' +
+        '</div>';
+    }
     hits.forEach(function (m) {
       var cat = catById(m.layer, m.cat);
       var catName = cat ? (window.I18N ? window.I18N.catOf(cat.name) : cat.name) : '';
@@ -1649,9 +1799,18 @@
     box.innerHTML = html;
     box.classList.remove('hidden');
 
+    /* 坐标直达结果 */
+    var coordEl = $('srCoordGo');
+    if (coordEl && coordHit) {
+      coordEl.addEventListener('click', function () {
+        jumpToParsedCoord(coordHit, q);
+      });
+    }
+
     /* 宝箱结果：切层 → 勾宝箱分类 → 飞行 + 光圈 → 开卡片 */
     Array.prototype.forEach.call(box.querySelectorAll('[data-chest-id]'), function (el) {
       el.addEventListener('click', function () {
+        addSearchHistory(q);
         var cid = el.getAttribute('data-chest-id');
         var ch = null;
         if (window.TOTK_CHESTS_OFFICIAL) {
@@ -1673,6 +1832,7 @@
     /* 任务结果：切层 → 勾分类 → 飞行 + 光圈 → 开卡片 */
     Array.prototype.forEach.call(box.querySelectorAll('[data-tk-search]'), function (el) {
       el.addEventListener('click', function () {
+        addSearchHistory(q);
         var key = el.getAttribute('data-tk-search');
         var t = window.TaskData.byKey ? window.TaskData.byKey(key) : null;
         if (!t) return;
@@ -1709,6 +1869,7 @@
 
     Array.prototype.forEach.call(box.querySelectorAll('.sr-item[data-id]'), function (el) {
       el.addEventListener('click', function () {
+        addSearchHistory(q);
         var id = Number(el.getAttribute('data-id'));
         var m = null;
         for (var i = 0; i < MARKERS.length; i++) {

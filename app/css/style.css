@@ -461,6 +461,23 @@ html, body {
 .search-result .sr-cat-task { color: #c4b0f0; background: rgba(184,160,232,.14);
   padding: 1px 6px; border-radius: 4px; }
 .search-result .sr-empty { padding: 10px 12px; color: #7c8591; font-size: 13px; text-align: center; }
+.search-result .sr-cat-coord { color: #eac27e; background: rgba(234,194,126,.14); padding: 1px 6px; border-radius: 4px; }
+.search-result .sr-hist-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 6px 12px 4px; font-size: 11.5px; color: #8c95a3;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+.search-result .sr-hist-clear {
+  background: none; border: none; color: #8c95a3; font-size: 11.5px;
+  cursor: pointer; padding: 0 2px;
+}
+.search-result .sr-hist-clear:hover { color: #eac27e; }
+.search-result .sr-hist-ic { opacity: .65; font-size: 12px; flex: 0 0 auto; }
+.search-result .sr-hist-del {
+  background: none; border: none; color: #7c8591; font-size: 14px; line-height: 1;
+  cursor: pointer; padding: 0 4px; flex: 0 0 auto; border-radius: 3px;
+}
+.search-result .sr-hist-del:hover { color: #ff8a8a; background: rgba(255,255,255,.08); }
 
 /* 分类列表 */
 .catalog-body {

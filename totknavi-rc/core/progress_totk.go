@@ -106,12 +106,16 @@ func parseProgressSave(path string) *parsedSave {
 	if err != nil {
 		return &parsedSave{Ok: false, Error: "read: " + err.Error()}
 	}
-	if len(data) < 8 || binary.LittleEndian.Uint32(data[0:4]) != 0x01020304 {
+	if len(data) < 12 || binary.LittleEndian.Uint32(data[0:4]) != 0x01020304 {
 		return &parsedSave{Ok: false, Error: "bad header"}
+	}
+	if len(data) < 1048576 || len(data) > 16777216 {
+		return &parsedSave{Ok: false, Error: "invalid size"}
 	}
 	header := binary.LittleEndian.Uint32(data[4:8])
 	meta := binary.LittleEndian.Uint32(data[8:12])
 	version := ""
+	isModded := false
 	for _, v := range saveGameVersions {
 		if len(data) == v.Size && header == v.Header && meta == v.Meta {
 			version = v.Version
@@ -119,11 +123,22 @@ func parseProgressSave(path string) *parsedSave {
 		}
 	}
 	if version == "" {
-		return &parsedSave{Ok: false, Error: "unsupported version"}
+		// MOD 存档结构自适配兜底（仅只读解析）
+		if int(meta) < 0x1000 || int(meta) >= len(data) {
+			return &parsedSave{Ok: false, Error: "unsupported version"}
+		}
+		isModded = true
+		version = "MOD"
 	}
 	offByHash := map[uint32]int{}
 	guidsOffset := -1
+	hashScanStop := hashTableEnd
 	end := hashTableEnd
+	if isModded {
+		if int(meta)+0x40000 > end {
+			end = int(meta) + 0x40000
+		}
+	}
 	if end > len(data) {
 		end = len(data)
 	}
@@ -131,12 +146,25 @@ func parseProgressSave(path string) *parsedSave {
 		h := binary.LittleEndian.Uint32(data[j:])
 		if h == guidSentinel {
 			guidsOffset = int(binary.LittleEndian.Uint32(data[j+4:]))
+			hashScanStop = j + 8
 			break
 		}
 		offByHash[h] = j + 4
 	}
 	if guidsOffset <= 0 || guidsOffset >= len(data) {
 		return &parsedSave{Ok: false, Error: "no guid table"}
+	}
+	if isModded {
+		sanityHashes := []uint32{0x3c07217a, 0xec38c3be, 0x6ee7a9b4, 0xc1b1272e, 0x3eb899d5, 0xaba78c20, 0x71f66c0a, 0x188708f8}
+		hits := 0
+		for _, sh := range sanityHashes {
+			if _, ok := offByHash[sh]; ok {
+				hits++
+			}
+		}
+		if hits < 3 {
+			return &parsedSave{Ok: false, Error: "unsupported version"}
+		}
 	}
 	guids := []string{}
 	k := guidsOffset
@@ -149,7 +177,14 @@ func parseProgressSave(path string) *parsedSave {
 		guids = append(guids, fmt.Sprintf("0x%08x%08x", up, lo))
 		k += 8
 	}
-	pouchArmors := scanPouchArmors(data, offByHash)
+	dataStart := hashTableEnd
+	if isModded {
+		dataStart = hashScanStop
+		if int(meta) > dataStart {
+			dataStart = int(meta)
+		}
+	}
+	pouchArmors := scanPouchArmors(data, offByHash, dataStart)
 	return &parsedSave{Ok: true, Version: version, OffByHash: offByHash,
 		Guids: guids, PouchArmors: pouchArmors, Data: data}
 }
@@ -173,13 +208,13 @@ func readAscii64(data []byte, off int) (string, bool) {
 }
 
 // scanPouchArmors 扫描背包 PouchItem 数据区中的 Armor_* 键名（与前端 save-parser.js 同口径）。
-func scanPouchArmors(data []byte, offByHash map[uint32]int) []string {
+func scanPouchArmors(data []byte, offByHash map[uint32]int, dataStart int) []string {
 	seenOff := make(map[int]struct{}, 64)
 	armorSet := make(map[string]struct{}, 64)
 	fileSize := len(data)
 	for _, valOff := range offByHash {
 		ptr := int(binary.LittleEndian.Uint32(data[valOff:]))
-		if ptr < hashTableEnd || ptr >= fileSize-4 {
+		if ptr < dataStart || ptr >= fileSize-4 {
 			continue
 		}
 		if _, dup := seenOff[ptr]; dup {

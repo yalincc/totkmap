@@ -14,8 +14,12 @@ window.TOTK_I18N.en = {
   // Sidebar & Tabs
   "tab.explore": "Explore",
   "tab.material": "Materials",
-  "search.placeholder": "Search shrines, locations, quests, items...",
+  "search.placeholder": "Search shrines, quests, items, or coords...",
   "search.empty": "No markers or quests found",
+  "search.coordGo": "Go to coordinates",
+  "search.coordToast": "Located at",
+  "search.historyTitle": "Recent Searches",
+  "search.historyClear": "Clear",
   "matsearch.placeholder": "Search materials...",
   "btn.selectAll": "Select All",
   "btn.clearAll": "Clear All",
