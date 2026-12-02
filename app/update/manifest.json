@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-02T17:14:19+0800",
+  "generated": "2026-12-02T21:29:30+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
     "version": "v4.0.0-rc1",
@@ -49,7 +49,7 @@
   },
   "map": {
     "version": "V2.9.5",
-    "build": "eed55069",
+    "build": "5b6de8f3",
     "notes": [
       "修复「隐藏已完成」模式下大妖精之泉、魔人像、左纳乌制造机、驿站等常驻功能设施被误隐藏的问题",
       "按 ROMFS 3D 坐标 1:1 重建全部 6 类 249 只 Boss 标点与存档映射，修复西诺克斯/岩石巨人上下层哈希互换、#02 莫尔德拉吉克漏绑与地下古栗欧克错层",
@@ -737,81 +737,6 @@
         "p": "assets/armor/Armor_230_Upper.png",
         "h": "400cd45490f829dbf29dd7a18bc51430d73ac22faee2ecc1df046bf09a590523",
         "s": 25234
-      },
-      {
-        "p": "assets/icons/_bak_20261018/origin_3845393_70484.png",
-        "h": "f23a33a9f242b8aa845fe7acc7fc9c4ee3986ac3c25fe27787e5fb4db039b8b1",
-        "s": 3517
-      },
-      {
-        "p": "assets/icons/_bak_20261018/origin_3845393_70486.png",
-        "h": "fe2b989501357a5963b3439a4d8b32ab7bbc83c1ef744cfe765f096f9416d784",
-        "s": 3882
-      },
-      {
-        "p": "assets/icons/_bak_20261018/origin_3845393_70488.png",
-        "h": "0a75ba391f6ecd30de9a708a381c7b9065dec0e8c564b26ff9e5c36ed8e496b9",
-        "s": 3822
-      },
-      {
-        "p": "assets/icons/_bak_20261018/origin_3845393_70490.png",
-        "h": "5248939e4ebef1ebb79a99678a6f5c4919482ebae7b0fdc5c358c5f358303fe4",
-        "s": 3948
-      },
-      {
-        "p": "assets/icons/_bak_20261018/origin_3845393_77488.png",
-        "h": "0f98fbb52c33d3fe0b267e9910982f8bba583449e5aab302d35834b41e81cf18",
-        "s": 5516
-      },
-      {
-        "p": "assets/icons/_bak_20261018/origin_3845393_77489.png",
-        "h": "0f98fbb52c33d3fe0b267e9910982f8bba583449e5aab302d35834b41e81cf18",
-        "s": 5516
-      },
-      {
-        "p": "assets/icons/_bak_20261018/origin_3845393_77490.png",
-        "h": "0f98fbb52c33d3fe0b267e9910982f8bba583449e5aab302d35834b41e81cf18",
-        "s": 5516
-      },
-      {
-        "p": "assets/icons/_bak_20261018/origin_3845393_77491.png",
-        "h": "0f98fbb52c33d3fe0b267e9910982f8bba583449e5aab302d35834b41e81cf18",
-        "s": 5516
-      },
-      {
-        "p": "assets/icons/_bak_20261018/origin_3845393_77492.png",
-        "h": "0f98fbb52c33d3fe0b267e9910982f8bba583449e5aab302d35834b41e81cf18",
-        "s": 5516
-      },
-      {
-        "p": "assets/icons/_bak_20261018/origin_3845393_77493.png",
-        "h": "0f98fbb52c33d3fe0b267e9910982f8bba583449e5aab302d35834b41e81cf18",
-        "s": 5516
-      },
-      {
-        "p": "assets/icons/_bak_20261018/origin_3845393_80603.png",
-        "h": "0f98fbb52c33d3fe0b267e9910982f8bba583449e5aab302d35834b41e81cf18",
-        "s": 5516
-      },
-      {
-        "p": "assets/icons/_bak_20261018/origin_3845393_80604.png",
-        "h": "0f98fbb52c33d3fe0b267e9910982f8bba583449e5aab302d35834b41e81cf18",
-        "s": 5516
-      },
-      {
-        "p": "assets/icons/_bak_20261018/origin_3845393_80607.png",
-        "h": "7b85985d26b13215e806c456f4c0f952de59614d0c396059e4890c0e89c669ec",
-        "s": 7710
-      },
-      {
-        "p": "assets/icons/_bak_20261018/origin_3845393_80608.png",
-        "h": "0f98fbb52c33d3fe0b267e9910982f8bba583449e5aab302d35834b41e81cf18",
-        "s": 5516
-      },
-      {
-        "p": "assets/icons/_bak_20261018/origin_6095400_77364.png",
-        "h": "ace40b9728582baf6af1c2e894f30b5e6dc91620633292e4892fd2604e7cf7c2",
-        "s": 5530
       },
       {
         "p": "assets/icons/cherry_blossom.png",
@@ -1925,13 +1850,13 @@
       },
       {
         "p": "css/style.css",
-        "h": "8c9916b3d90d9a681aa7da43d13310f77f3f8fb491e92628038c3ade1577d911",
-        "s": 85070
+        "h": "9e4bd39b9a5f15013a56df05dbc77ccda3dbf84270dd71a277941f42202e20ec",
+        "s": 82346
       },
       {
         "p": "data/area_cave.js",
-        "h": "7a108d071f8526d1f00f1de699ea4f8c82b2cd57297023c58a9575fb090339af",
-        "s": 222824
+        "h": "f36a3ae113bf0e7ce2c85fd7edb07cdf01e01fd5d75097a72d61867bde4c6482",
+        "s": 222821
       },
       {
         "p": "data/area_depths.js",
@@ -1950,13 +1875,13 @@
       },
       {
         "p": "data/armor-upgrade.js",
-        "h": "f987e296c15810363334118e642f0b289838d1fbe4cfbe8b071f88a4dc3bfce6",
-        "s": 85820
+        "h": "9291421dffe5753c24869b8a03f1347437a9d6190306dec5cbb08a78ab868876",
+        "s": 85813
       },
       {
         "p": "data/armors.js",
-        "h": "b9da8b4269d3806b856749a4b43d3f4fe42528c1a382b3c4f2cf907c498db2c1",
-        "s": 129422
+        "h": "4ec781c464c22201e91b90a31435167cd6b390929fc73815d95fe44580448a4e",
+        "s": 129416
       },
       {
         "p": "data/blueprints-preset.js",
@@ -1967,11 +1892,6 @@
         "p": "data/catalogs.js",
         "h": "8d61e0bf871333c43a4f30aa821e155a6e54dded836be2751ff6fa567b187251",
         "s": 25200
-      },
-      {
-        "p": "data/catalogs.js.bak-20261107",
-        "h": "08ffdd9f483023356dab96625253fc3b65b7e2104530901919ee7b72c2b35abe",
-        "s": 22959
       },
       {
         "p": "data/changelog.js",
@@ -1990,18 +1910,18 @@
       },
       {
         "p": "data/dragon_paths_rom.js",
-        "h": "ff54c5225aced5ac9c555d8fa62f7871072fb5e56060455fe73541c496800402",
-        "s": 59035
+        "h": "0fb734aed8f9db1453899b615dd9544f6a677b2b3530d96fce92d5bc9d0715b6",
+        "s": 59027
       },
       {
         "p": "data/equip-durability.js",
-        "h": "f213cd104bae81bcefac8c5d196aa9861e23d289d33fbfbf43b30c20d84ca130",
-        "s": 5270
+        "h": "4b501f6cd10317bb6bdc17b582654fb88e2ad6545fcec79043b0dddf4a5f5d05",
+        "s": 5268
       },
       {
         "p": "data/equip-names.js",
-        "h": "b8ceaa3152e3cfb244dd54b0f37d78dd199d78e2983ab576bf208aa78d9f053f",
-        "s": 8087
+        "h": "ac0940c4c856eb9ff23bc8ecb5c16ecc794e79215e1217f8a284f1cc3a77340a",
+        "s": 7896
       },
       {
         "p": "data/explore_save_map.js",
@@ -2015,38 +1935,38 @@
       },
       {
         "p": "data/guides/quests_adventure.json",
-        "h": "bdb846ab430e8042619497ef3e183b3885272959f270ab6dde902084f5fbf8d6",
-        "s": 60176
+        "h": "827c5f2161a00341d6c34a5161173e0bdc26eec0087d79d8eef97f7babce49f2",
+        "s": 58591
       },
       {
         "p": "data/guides/quests_guide.js",
-        "h": "e088aa3b76d19f568f5dd070365b961e4587741f4f9e4e2e4ac56eda42d7d1a8",
-        "s": 274162
+        "h": "cd4f19bddf210212d7b9c4a8971d2fd54f1f18e945b4c28d9757fb311e930e09",
+        "s": 267801
       },
       {
         "p": "data/guides/quests_main.json",
-        "h": "5b8d501e26c7dfdfd1bf0208cb5b3cdb68bd7fb2b901fd2c732294c569e869b0",
-        "s": 29759
+        "h": "f210534cb4ffb440e479c5df81f9402aeea668f3f1544bf1777ee3d058d8b790",
+        "s": 29321
       },
       {
         "p": "data/guides/quests_shrine.json",
-        "h": "1011c96b8cc0fdae5c1e9f03e966f75dbd826f9daed48c84b4937ad8b7d931a3",
-        "s": 41726
+        "h": "1ecce592d83620644d7c049bb5183d511c5b5e49439cfaa637637c02985dfff5",
+        "s": 41138
       },
       {
         "p": "data/guides/quests_side.json",
-        "h": "aa79193a22a5a94f5fe85ed14db4d6b6ef99e47d06aaed77e462317e4de63184",
-        "s": 142442
+        "h": "fbc22b219e8287303e18d58c235fbcdbad485a480a80da79fdfa00b51922370a",
+        "s": 138687
       },
       {
         "p": "data/guides/shrines_guide.js",
-        "h": "c5991e2186835f6bf71a915a6dcaefdf2b88c91f9897d6b15ec12a0eaf5b74f5",
-        "s": 141972
+        "h": "fd46d25abe7048d6bb3995e4117f3edd63b3ec2ed2352763dd7004864fab3617",
+        "s": 139967
       },
       {
         "p": "data/guides/shrines_guide.json",
-        "h": "5f764e8c410a1ae47293379f22d6ea290941b47929dab4028af29ee6feaff1c3",
-        "s": 141896
+        "h": "0c1b8873485efab6517bad2493d73b6da2407884417d19c1ba7e45e354ee8d6b",
+        "s": 139892
       },
       {
         "p": "data/heightmap_downsampled.bin",
@@ -2055,13 +1975,13 @@
       },
       {
         "p": "data/i18n/armors_desc_en.js",
-        "h": "53fd27ca4fe2780678f45f65349473ce1d19b5b481495614ab05486ed6b417b6",
-        "s": 22753
+        "h": "d194862ec031d587bb61d384cde9ca3d9cc8f7bfe45ae520e7a15fd99620c267",
+        "s": 22615
       },
       {
         "p": "data/i18n/en.js",
-        "h": "2ad0c6292538e3c78b86be8af008e76209ae81bc8842b3052894dbafa4e2a979",
-        "s": 25052
+        "h": "8d942045741f37445f75e99245690e77baea9374a22ab1a9712cbe19cdfe7234",
+        "s": 24584
       },
       {
         "p": "data/i18n/markers_en.js",
@@ -2070,33 +1990,33 @@
       },
       {
         "p": "data/i18n/names_en.js",
-        "h": "655723bd6e47075d3d23a58993e6d482fa6eff939f5234367b4bddb2648e117e",
-        "s": 141913
+        "h": "39a911fb463d7aa239b918379f0c38f9b4b5063787029141d2b73f1b26cfeee9",
+        "s": 138789
       },
       {
         "p": "data/i18n/shrines_guide_en.js",
-        "h": "fd99b5e3a235bf6df1b9583ccb1ac029e989d9630bbb2d4af31ef7242ee624b2",
-        "s": 120482
+        "h": "17a88cc657b2b5b0618661470a8303db62c1ee365c5855c35cb1bab2f4c70a16",
+        "s": 118920
       },
       {
         "p": "data/i18n/zh.js",
-        "h": "6a4a53e6f6d413b0fb83b0864ad5e130742698711ad2050c55a81d07ed753547",
-        "s": 25966
+        "h": "7b0e20627e4e556b85039cfa0eaf1dd8a50324a33c422bc8e9161360cd88ffbe",
+        "s": 25499
       },
       {
         "p": "data/korok_challenge_paths.js",
-        "h": "adb23b055e9adbf830bfc0f3a7e359bd4dc8c4a885ce7d0015fc8f41f0461e96",
-        "s": 23027
+        "h": "fed1a21a5bac5be6dae9d4c919c3bdaba434b4e99a1f14de6bc9e96ac4697da0",
+        "s": 23025
       },
       {
         "p": "data/korok_info.js",
-        "h": "c02abf24f224fb433c2d44cebb4a040f3d7c41550a2c32cc793417721021070d",
-        "s": 41847
+        "h": "f14e30773dae859d6add1cd455970d9cb1e30dd8c6b078299468f649b3e8d6f1",
+        "s": 41846
       },
       {
         "p": "data/korok_paths.js",
-        "h": "c864d4d01724d97bca87e7972849563a44cd99cff3589cc99d47d26327eeeb90",
-        "s": 40575
+        "h": "f25be2860c74d988f3e7387664255776974a49af9cd222b6ccdad83e4efcb1a8",
+        "s": 37962
       },
       {
         "p": "data/layers.js",
@@ -2105,8 +2025,8 @@
       },
       {
         "p": "data/map_data.js",
-        "h": "1f293f2ad49a108d88b54ce06831afeb813dfbec31ceb38746816160e66db71b",
-        "s": 171824
+        "h": "586a59533539bb1498a6a31a1c3c0c71f4be3679bfc08a83e4bcb5ee434671b8",
+        "s": 171823
       },
       {
         "p": "data/markers.js",
@@ -2114,44 +2034,24 @@
         "s": 764604
       },
       {
-        "p": "data/markers.js.bak",
-        "h": "40a9a78ea1d5401192f903de5da4b38750500d98191add581b03aff7b1204a67",
-        "s": 555618
-      },
-      {
-        "p": "data/markers.js.bak-20261107",
-        "h": "dafeb6f8962ec613c6325cc7c2da65315041d03b280b58767dfdae4478f93ac8",
-        "s": 577212
-      },
-      {
         "p": "data/mat-names.js",
-        "h": "45ec7b0cb3527d3d6dc3f2ee2a2463389be0ea68dd08c8d4bed9abc925f1af42",
-        "s": 23958
-      },
-      {
-        "p": "data/mat-names.zh-TW.js.bak-20261119",
-        "h": "38d0a1939646837992c3c9247e1fcd2b93ee8b13d0fb388bd16ce06b1f6322da",
-        "s": 23902
+        "h": "903dd0494b8af0734ca14cf471a3822ff90e32e68bb80e7847a10524ce6c96ee",
+        "s": 23956
       },
       {
         "p": "data/materials.js",
-        "h": "0399c964786ec701b108a759256a2c4b8de6daae2be74ba59aab3719e9ea5f29",
-        "s": 1356871
-      },
-      {
-        "p": "data/materials.js.bak",
-        "h": "cde9e0ed093137fda42c33abf55a98f055952d9ab25b3492c2b57b3237e15d1c",
-        "s": 913240
+        "h": "6764ae2fde33ca9c181bc7b6bb0dc8636256ec4e67b888b6cf98ba610dd43ff6",
+        "s": 1356870
       },
       {
         "p": "data/materials_sky.json",
-        "h": "a65cd76bead986588416c2a1e20475098a8939cb43677f16d41128f8e78e2467",
-        "s": 126887
+        "h": "b8af2fb5e91975a46cd5800288fcedb509fe5a2c669278806e8880af28d32020",
+        "s": 115673
       },
       {
         "p": "data/pois.js",
-        "h": "5d4567101f57b2510cf866f1fec2ac3a14feabb98ad6f175176f1d899d6aad05",
-        "s": 155391
+        "h": "a4b5551951f03525c3d12eef4ddf9108993928db71790f59d0e38a806cad005f",
+        "s": 155385
       },
       {
         "p": "data/shadow-weapons.js",
@@ -2160,28 +2060,23 @@
       },
       {
         "p": "data/shrine_entrances.json",
-        "h": "88db700ccb6e6d96941a17275727e50c23318200872f598ca4ca948912455883",
-        "s": 33170
+        "h": "389010cc329dcd9ecaf512b79d60c308fb04d9548a47d6924267bf76bd9bf7c6",
+        "s": 31332
       },
       {
         "p": "data/task-plan.js",
-        "h": "2aa28ea4c54fac48668292e3c9bd138219e157117063b7accee722659a058af7",
-        "s": 593978
+        "h": "656dde5e867ca4430365eaf0f0f678a7b2b4995d637f6839f4ac0bbb64b6c0d5",
+        "s": 593972
       },
       {
         "p": "data/task-save.js",
-        "h": "13adf6ccd941cad533ffdf358222cece860c78a8ecc5eeeda3b4a37c6f2d1268",
-        "s": 44449
-      },
-      {
-        "p": "data/task-save.json",
-        "h": "e30cffe9de61d21fcfba51aede803925f43319c141fcfde277dcd34166d7515a",
-        "s": 35506
+        "h": "403ad0a7aa231cb3e93ecc49eb89ddf0e8a447ea3762a2251cdb4a1d1bbf2c81",
+        "s": 44155
       },
       {
         "p": "data/tasks.js",
-        "h": "6180869d97a7b77a544d987833b193b204d0c46f3a5495b35deaedc75f4a9ac7",
-        "s": 408357
+        "h": "90bb7204d6c851c7efaabbc9d012b532ff269bf53d25f9ca5eba5351c03b15f5",
+        "s": 408351
       },
       {
         "p": "data/totk_save_hashes.js",
@@ -2190,13 +2085,13 @@
       },
       {
         "p": "data/world_xp_data.js",
-        "h": "7522d6b18826162b9b6cd8b86fdfba4de52532a3ef0d64a3953126811aaf7fdd",
-        "s": 2551
+        "h": "6382badeb1904c8131a370995daf36983de2efe289b37ed2a997590f37d50ed3",
+        "s": 2549
       },
       {
         "p": "index.html",
-        "h": "c3163769cd3fedd5a3c8c5875bd017f03c2d1b94d0ec2637942ce1b55229ce3a",
-        "s": 44044
+        "h": "51ace972ff668ee4c487ca3bf9addb6c3161778b2f0a59addeebd5a55f31d77f",
+        "s": 43285
       },
       {
         "p": "js/adv-settings.js",
@@ -2205,13 +2100,13 @@
       },
       {
         "p": "js/app.js",
-        "h": "88efed2844d5d38f8d3d2ba83adf4ff296ad0073d1ea79ff56c7a8efc0934062",
-        "s": 242103
+        "h": "92706051262fce64fa4bd571ec0595a0ab5c49c952f942b228fe6c1a37076f3c",
+        "s": 236761
       },
       {
         "p": "js/armor/armor-enhance.js",
-        "h": "57b797a385fa7b323639824efee147ebe37303b691310b0feb8b72fbba9b051b",
-        "s": 18598
+        "h": "9da384910c0bec2aa8711e8c5d57c76264a55703980a629ebbdd0cefa8383838",
+        "s": 18206
       },
       {
         "p": "js/blueprint.js",
@@ -2225,8 +2120,8 @@
       },
       {
         "p": "js/dragon-layer.js",
-        "h": "f183333bd6da61b84c891c1eb765d8cde894d4a8efd3a5fb7d1425d0bc804cbf",
-        "s": 13362
+        "h": "8cfa93a7e5f8ff06fcc19003cf8c91905339c72dd5a617f971ea61a1b64d8c7b",
+        "s": 13036
       },
       {
         "p": "js/explore-auto.js",
@@ -2240,8 +2135,8 @@
       },
       {
         "p": "js/korok-layer.js",
-        "h": "2c2efa3750313e0d0217d185f577c1f479a49f309e0774a7b9e39bb605204af4",
-        "s": 12056
+        "h": "23537dd645da9aad833862b41703d3129a5087589ff4e666a93915d7b71dd716",
+        "s": 11723
       },
       {
         "p": "js/korok-nav.js",
@@ -2250,13 +2145,13 @@
       },
       {
         "p": "js/live.js",
-        "h": "6ed6d481b298c48e97b3d6a4976530b0336f2341d97a8d204680787b373d41b3",
-        "s": 59770
+        "h": "c67c37555194595cd6eb486367228838da30704819c3d4613def78cc6f4c8974",
+        "s": 58405
       },
       {
         "p": "js/mat-auto.js",
-        "h": "2ec14a1524051d775771a9a4bba5cda53155570648ac35c5ba108029a84ac124",
-        "s": 10528
+        "h": "8ba510939121cd0ce25a990549158e88a1e2a866eeb8440181a4f2d941fa96e4",
+        "s": 10296
       },
       {
         "p": "js/save-parser.js",
@@ -2275,8 +2170,8 @@
       },
       {
         "p": "js/task/task-card.js",
-        "h": "bc105e442bb31704cebeeb0f40627162a3d76d6fb97f3e86b8a1f19e00e23278",
-        "s": 98823
+        "h": "4054e7ff8dec6cab135aff74a5f7c74f90b373e7d5ffcf560aed43d0e49732bc",
+        "s": 97042
       },
       {
         "p": "js/task/task-data.js",
@@ -2290,13 +2185,13 @@
       },
       {
         "p": "js/task/task-flow.js",
-        "h": "19ac75a4896bce65822859f7673fdf3cb5d2587b9d52b88f48ab9b8d8f1ebc36",
-        "s": 37652
+        "h": "48a43eb7ccb7b4db7b03964d954dc774323e0764efcd954ddb7424e0f294ca0d",
+        "s": 36927
       },
       {
         "p": "js/task/task-panel.js",
-        "h": "8e689201536f162ebbc1c7ccbae11b01574a7592acabc22a499982d74435113a",
-        "s": 36982
+        "h": "7b1dacde27079d6350436f093d5ddcdfc628e961bc81123fea6b271546117d60",
+        "s": 36193
       },
       {
         "p": "js/totk-canvas-layer.js",
@@ -2345,8 +2240,8 @@
       },
       {
         "p": "vendor/leaflet.css",
-        "h": "a7837102824184820dfa198d1ebcd109ff6d0ff9a2672a074b9a1b4d147d04c6",
-        "s": 14806
+        "h": "337bfca5cabd03b39815b2700febe2b3b7edf55921c59cd49f88ecb328212303",
+        "s": 14145
       },
       {
         "p": "vendor/leaflet.js",
@@ -2355,8 +2250,8 @@
       },
       {
         "p": "vendor/murmurhash3js.min.js",
-        "h": "bd36de38c5677b88a97b4c6482c4ff5d4b666cb7fddc0e2e2c738de20f9586d4",
-        "s": 6032
+        "h": "e285ab0c13a08b8874830ea7c407c58daa0f151a4b06b7b6e1ea02628a9f2af2",
+        "s": 6029
       },
       {
         "p": "vendor/supercluster.min.js",
@@ -4775,13 +4670,13 @@
       },
       {
         "p": "voice-memories/vm-data.js",
-        "h": "1e08bbc888d1d36ae57525cba96b72e0d3c3bc3bc57b1b95febc872279054bcd",
-        "s": 207861
+        "h": "25aff4aaa6b1e908db0dd2f361cda50449257be477e5f2593c5b302588bba916",
+        "s": 207855
       },
       {
         "p": "voice-memories/vm-player.js",
-        "h": "25ca4be1377880b646268261952455be780695e1c9ad6a02039bbc037decc59f",
-        "s": 41284
+        "h": "47265abfe59d201eb7f590392a79dfed28cc435a37fb864f07b56b2c3e9e7d74",
+        "s": 40287
       },
       {
         "p": "voice-memories/vm-style.css",
@@ -5329,8 +5224,8 @@
         "s": 4422
       }
     ],
-    "count": 1054,
-    "bytes": 40654913,
+    "count": 1033,
+    "bytes": 38393290,
     "filesUrl": "https://totk.yalin.site/",
     "urlMode": "path"
   }
