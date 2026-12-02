@@ -60,7 +60,7 @@
   var AREA_SKY = window.TOTK_AREA_SKY || [];
   var AREA_DEPTHS = window.TOTK_AREA_DEPTHS || [];
 
-  var VERSION = 'TOTKMAP V2.9.4';
+  var VERSION = 'TOTKMAP V2.9.5';
   /* V2.8 克洛格谜题类型中文名（兜底；正式文案走 i18n 的 korok.type.*）
    * 由 tools/build_korok_info.py 依据 ROMFS 克洛格 actor 自动标注，
    * 分类参考游民星空「呀哈哈机关解密方法汇总」。 */
@@ -702,11 +702,14 @@
     // 官方格廉斯勋章 6 类 BOSS（明确排除日常刷取的人马/莱尼尔）
     if (catName === '独眼巨人' || catName === '岩石巨人' || catName === '方块魔像' ||
         catName === '莫尔德拉吉克' || catName === '巨霸伽马' || catName === '古栗欧克') return 'boss';
+    // 常驻功能设施：解锁后玩家仍需反复访问（强化防具/换装备/扭蛋/住宿），绝不随「隐藏已完成」隐藏
+    if (catName === '大妖精之泉' || catName === '魔人像' || catName === '左纳乌制造机' || catName === '驿站') return 'never';
     return null;
   }
 
   function isDoneHidden(hideType) {
     if (SETTINGS.doneMode !== 'hide') return false;
+    if (hideType === 'never') return false;
     if (!hideType) return true;
     if (!SETTINGS.hideDoneTypes) return true;
     return !!SETTINGS.hideDoneTypes[hideType];

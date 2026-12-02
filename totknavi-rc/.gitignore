@@ -1,0 +1,12 @@
+frontend/node_modules/
+frontend/dist/
+build/bin/
+*.exe
+*.log
+status.json
+save_dirs.json
+manual_marks.json
+map_dir.txt
+.shared_l1_hash
+.update/
+profiles/local-*.json

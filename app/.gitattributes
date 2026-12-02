@@ -1,0 +1,2 @@
+# 强制 app/ 下所有文本文件统一使用 LF（保证 Windows 本地、整合包、清单与 Linux/EdgeOne 线上字节 100% 一致）
+* text=auto eol=lf

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "totknavi-rc",
+  "outputfilename": "totknavi",
+  "frontend:dir": "frontend",
+  "frontend:install": "npm install",
+  "frontend:build": "npm run build",
+  "frontend:dev:watcher": "",
+  "frontend:dist": "frontend/dist",
+  "author": {
+    "name": "yalincc",
+    "email": "22169292@qq.com"
+  }
+}

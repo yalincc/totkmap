@@ -1,0 +1,5334 @@
+{
+  "schema": 1,
+  "generated": "2026-12-02T16:09:19+0800",
+  "filesUrl": "https://totk.yalin.site/update/files/",
+  "nav": {
+    "version": "v4.0.0-rc1",
+    "build": "58d804ea",
+    "notes": [
+      "合并 PC 重编译版、Ryujinx、Eden 为单一程序，自动识别运行中的游戏",
+      "全新双模式「王国暗金」界面，支持三层坐标标识、24 项探索度一屏展示与 4 套主题",
+      "PC 版按存档自动识别 1.2.1/1.4.3 游戏版本并自带两份 L1 配置单，开箱即锁",
+      "新增两阶段文件级增量更新引擎，支持程序本体与离线地图数据按需增量升级",
+      "完整保留相机视野朝向、电脑/手机手动标记双向同步与自定义离线地图目录"
+    ],
+    "files": [
+      {
+        "p": "README.txt",
+        "h": "6f36edb621b57899388c01b5e59f4ca2bd1431e2d2e2fac627b13cd0914a17a8",
+        "s": 1887
+      },
+      {
+        "p": "TROUBLESHOOTING.md",
+        "h": "2065aabb80479c305fe879e1ff81c25e0a9b0f07f2564ec00cb56fed03054e30",
+        "s": 6684
+      },
+      {
+        "p": "data/shrine_entrances.json",
+        "h": "a879c6c6e770a5f6a9f52c7a85352fbbc1b43797b57c4a8b1a7464de64d92ee2",
+        "s": 33170
+      },
+      {
+        "p": "totknavi-core.exe",
+        "h": "c74042d7c996e6ebc2d2dc906992f6accb2bcbc93614262a2e071e3c4cd0a6e4",
+        "s": 8203776
+      },
+      {
+        "p": "totknavi.exe",
+        "h": "35cf2fce8c66d7035a016ba4144a413f1532ebdad9924733dab4b342012fe021",
+        "s": 12955136
+      },
+      {
+        "p": "xnavi-mirror.apk",
+        "h": "22d4335daa35dcb407b4e59b666f965a5ae57ebd252f748352b2fdaa9f73c0c4",
+        "s": 18611
+      }
+    ],
+    "count": 6,
+    "bytes": 21219264
+  },
+  "map": {
+    "version": "V2.9.5",
+    "build": "c0e51f78",
+    "notes": [
+      "修复「隐藏已完成」模式下大妖精之泉、魔人像、左纳乌制造机、驿站等常驻功能设施被误隐藏的问题",
+      "上线 `app/update/` 在线增量更新源与 LF 换行符规范，配套 TOTKnavi v4.0.0-rc1 实现离线地图数据按需增量更新"
+    ],
+    "files": [
+      {
+        "p": "assets/armor/Armor_001_Head.png",
+        "h": "79d14a30f6b0074440c1d2c1780a2b88f93d9a44dbfcc012d4674ca5c253c47c",
+        "s": 22822
+      },
+      {
+        "p": "assets/armor/Armor_001_Lower.png",
+        "h": "baba741df1e5e7b9a01b6ea88236e5a2ad0179bf01c4199da996072858f12d08",
+        "s": 16360
+      },
+      {
+        "p": "assets/armor/Armor_001_Upper.png",
+        "h": "e92bb80cc44aa2b4bd11cdbe75041f0dfaea4f5e44725afde8de8422d84814e4",
+        "s": 34396
+      },
+      {
+        "p": "assets/armor/Armor_005_Head.png",
+        "h": "f1989915663bde9b281520aa07c80f4845138095cb3961280985afbbaa282d8e",
+        "s": 21140
+      },
+      {
+        "p": "assets/armor/Armor_005_Lower.png",
+        "h": "5708fc27612958e7f6dee3054f369d789d18d41a54b242cc22a1e27e2ff76d70",
+        "s": 16421
+      },
+      {
+        "p": "assets/armor/Armor_005_Upper.png",
+        "h": "a5a5010ed8f79c4f7e7cb64ca510f4897e1ae331a13b7cd01217220c62d6de8f",
+        "s": 26037
+      },
+      {
+        "p": "assets/armor/Armor_006_Head.png",
+        "h": "b9ca374b3c5cb23efabaa65a2002d297474bdb0e51bb8e3bd58feb574f19a641",
+        "s": 17168
+      },
+      {
+        "p": "assets/armor/Armor_006_Lower.png",
+        "h": "c00817dd9b876178a8a2aa6e09f806538903ccd08649ac8be1ea8f56de6e5e31",
+        "s": 22115
+      },
+      {
+        "p": "assets/armor/Armor_006_Upper.png",
+        "h": "84f3bc5155cce2822dcbefeac60e3872abc64ede7fd5e1d3236d4381ba8d4793",
+        "s": 34207
+      },
+      {
+        "p": "assets/armor/Armor_008_Head.png",
+        "h": "e4f0755af23065be418b1ffbdb16b715a4f243ae763500d18753c5cb4337e3ca",
+        "s": 22985
+      },
+      {
+        "p": "assets/armor/Armor_008_Lower.png",
+        "h": "acb6b993ed3de5173917b6d528409e1c93b42291ec0cba61145ca620ff2e958f",
+        "s": 19987
+      },
+      {
+        "p": "assets/armor/Armor_008_Upper.png",
+        "h": "0e3af1eee55239b11db785c7bceb4645b277918fb05584d30ac55aa3c99aede8",
+        "s": 33266
+      },
+      {
+        "p": "assets/armor/Armor_009_Head.png",
+        "h": "af4b25562eb85efc7f2f400e733128b36aaf4d1e8e43566f61118ae88602d69a",
+        "s": 23103
+      },
+      {
+        "p": "assets/armor/Armor_009_Lower.png",
+        "h": "c32ce723f7373bbbb143b973c530bcaf91d5f405ce9e929caa2a17cb4734d24a",
+        "s": 20223
+      },
+      {
+        "p": "assets/armor/Armor_009_Upper.png",
+        "h": "17a9af1de0ac0e32da71ae42cc7bc20041f9a614b4a70810a4da7a87ab8bd448",
+        "s": 33916
+      },
+      {
+        "p": "assets/armor/Armor_011_Head.png",
+        "h": "5212f2d4ce92091d1da38c2a6e14ec0dddb8d2504d268644168cde56dba3b2b3",
+        "s": 23977
+      },
+      {
+        "p": "assets/armor/Armor_011_Lower.png",
+        "h": "d77b1841afa8b9a66f7cea14e6658757fe086c5634642cc960ee553e054a9443",
+        "s": 23751
+      },
+      {
+        "p": "assets/armor/Armor_011_Upper.png",
+        "h": "6b57457479aac3df614ee4dc16b98b1f0f76560739ffda6600a49d2698ff20a1",
+        "s": 35096
+      },
+      {
+        "p": "assets/armor/Armor_012_Head.png",
+        "h": "79f5f91cd048f5ebe10698676d41ae57622afa433bad68ea579e5c3fa71de234",
+        "s": 25705
+      },
+      {
+        "p": "assets/armor/Armor_012_Lower.png",
+        "h": "2f471584d8b4ac21298436e013543c8fe47cc309e4e4a1301166a88f222991d9",
+        "s": 17763
+      },
+      {
+        "p": "assets/armor/Armor_012_Upper.png",
+        "h": "b34f8397bb2729c1e16ee82f8e45de1510fd012d41798e8170f78924ee53254e",
+        "s": 29364
+      },
+      {
+        "p": "assets/armor/Armor_014_Head.png",
+        "h": "2ad29c71d5b4eca9c4982769987583eb88b486f146bf6cbb4c00b1fdbe155d01",
+        "s": 19811
+      },
+      {
+        "p": "assets/armor/Armor_014_Lower.png",
+        "h": "71f8fe721dfa9b332d84bf17a65ba56d8f649cd915ae7c61f5ed776de7a15554",
+        "s": 18445
+      },
+      {
+        "p": "assets/armor/Armor_014_Upper.png",
+        "h": "b9d1ec0e658c92274cf2090840cb2719ac792c0326144454f775abd4aa59e871",
+        "s": 29019
+      },
+      {
+        "p": "assets/armor/Armor_017_Head.png",
+        "h": "aad22d6248154bdb4f633519c95afd1751e75609c37b84333d8ac52d11631fd2",
+        "s": 19635
+      },
+      {
+        "p": "assets/armor/Armor_017_Lower.png",
+        "h": "e7c713fa537aa644955258441073f9831338a60deb1b36624a204a2ae98b5c4d",
+        "s": 17667
+      },
+      {
+        "p": "assets/armor/Armor_017_Upper.png",
+        "h": "c351ed01bbb21a2e11cddec18d30c5a958a686a73dcfe0ef42d987fa6f7d5293",
+        "s": 26405
+      },
+      {
+        "p": "assets/armor/Armor_020_Head.png",
+        "h": "8da60b80dd17d33fdc19690f1628f0ac4f7ad37dcbd242a4f2ed66d97de9a65b",
+        "s": 22866
+      },
+      {
+        "p": "assets/armor/Armor_020_Lower.png",
+        "h": "bb390a045b461468d48c1920de299ef9826f7fbd1bb5efda079325072c2d21f6",
+        "s": 22759
+      },
+      {
+        "p": "assets/armor/Armor_020_Upper.png",
+        "h": "514095b3f86a2c0bd48a5c970589717e8ea8e396e1edccfbf01ab028feebdc43",
+        "s": 39019
+      },
+      {
+        "p": "assets/armor/Armor_022_Head.png",
+        "h": "263ee13027bae0927acf5060bb5aa0f4d6e0d8781f615cabcd9e96d67675a8e7",
+        "s": 27623
+      },
+      {
+        "p": "assets/armor/Armor_024_Head.png",
+        "h": "642986eabea9591acf5e48558a31a8b893d8fc2f052ba4d0abf9e3d7336f11b0",
+        "s": 25043
+      },
+      {
+        "p": "assets/armor/Armor_025_Head.png",
+        "h": "be7924c50fef8e4f550d9956ff0a332c6820942a27d27e0d52ece80f70101479",
+        "s": 15807
+      },
+      {
+        "p": "assets/armor/Armor_026_Head.png",
+        "h": "03e9c353adeefdbfe88157e383e7182d3141788624f5c68e999a8ae4b454230e",
+        "s": 18789
+      },
+      {
+        "p": "assets/armor/Armor_027_Head.png",
+        "h": "93d0941e12463201676de8c43e6f694daef340eabadb72bb845822d261b01e1e",
+        "s": 17506
+      },
+      {
+        "p": "assets/armor/Armor_028_Head.png",
+        "h": "cec741ef312bc5d2ef05a28190767c70538d993c53a6fc649946a7358920a8c4",
+        "s": 18422
+      },
+      {
+        "p": "assets/armor/Armor_029_Head.png",
+        "h": "21ca6498d5bbbc1e3a845f4aa2f22f750ecd3350e239c8da3794d6a52d3420a6",
+        "s": 19532
+      },
+      {
+        "p": "assets/armor/Armor_045_Head.png",
+        "h": "1d4c39162d3e82fb35902a989e71ba98aa5bbe6f9feca4ea36a68e8d650e0901",
+        "s": 26677
+      },
+      {
+        "p": "assets/armor/Armor_046_Head.png",
+        "h": "ae957465453235112ba08cb489b502fc0e687744c1869b49b7b3fa17abb7f2e0",
+        "s": 24328
+      },
+      {
+        "p": "assets/armor/Armor_046_Lower.png",
+        "h": "ff7fdfa720a7139f7dfc27254016be2ac57f43c5f8a976fce6ebfd0157bda504",
+        "s": 20376
+      },
+      {
+        "p": "assets/armor/Armor_046_Upper.png",
+        "h": "d326ad3cba05d1b388c3ff21a50ef964a0e5c185a0521f1088a31d5813dddddf",
+        "s": 29186
+      },
+      {
+        "p": "assets/armor/Armor_048_Head.png",
+        "h": "9af4d17603770cd8a5b4b1a197d6d88cc6fa3a588757c23aaa90ba8f5fd22c6b",
+        "s": 32912
+      },
+      {
+        "p": "assets/armor/Armor_048_Lower.png",
+        "h": "e768851031bc905c9e57be81bb310ef12b042c367bb343b7f6d8a633fd80a9ba",
+        "s": 22546
+      },
+      {
+        "p": "assets/armor/Armor_048_Upper.png",
+        "h": "8002810c906e97e960cac059386d02dea36159d0f73746c6d45028fe38073060",
+        "s": 35575
+      },
+      {
+        "p": "assets/armor/Armor_049_Lower.png",
+        "h": "920789b9dec23107157ac8983a2f3866e4333040465a972cacf0cd57ed9e73b0",
+        "s": 18479
+      },
+      {
+        "p": "assets/armor/Armor_055_Head.png",
+        "h": "3abdd9ce9b634d26807787e05d017378b90a93d378444373ec1fcd18ad3b9a6d",
+        "s": 27642
+      },
+      {
+        "p": "assets/armor/Armor_056_Head.png",
+        "h": "e8416f3d6657968085289d9a6787df73ab2572a25d28e2bbe3a08fa8a38fb0e3",
+        "s": 32906
+      },
+      {
+        "p": "assets/armor/Armor_1006_Head.png",
+        "h": "46352bb871d26a81369adf3b56247a44c8d9314093994b512bb42e9022c8a938",
+        "s": 28625
+      },
+      {
+        "p": "assets/armor/Armor_1006_Lower.png",
+        "h": "d8ccc53ee643889c32054090a5196304e1da6c7a8e41eb9d84bfabc229e2961a",
+        "s": 21849
+      },
+      {
+        "p": "assets/armor/Armor_1006_Upper.png",
+        "h": "722e70663fdd6f5e1cb6325cac2056ef6bcae127ff998212068ff86236b19891",
+        "s": 32845
+      },
+      {
+        "p": "assets/armor/Armor_1036_Head.png",
+        "h": "445a8b7a690960c34661dd40db8cfdfc8799c65c8014182365f9eb2be6920b6a",
+        "s": 40193
+      },
+      {
+        "p": "assets/armor/Armor_1043_Lower.png",
+        "h": "c60d8b434a6d50fb7d69d9828890908280d1164c0ebd298e5e027b8936879636",
+        "s": 17831
+      },
+      {
+        "p": "assets/armor/Armor_1043_Upper.png",
+        "h": "d1a48b5175d0d1ff5f052c072a6b8ebfe73fe458a02614bdfb982cbe7d5bc447",
+        "s": 26189
+      },
+      {
+        "p": "assets/armor/Armor_1044_Lower.png",
+        "h": "3b4c277d38d98d272636cbc7017abe782b14334f6d8acd10763ee1456892a779",
+        "s": 20479
+      },
+      {
+        "p": "assets/armor/Armor_1046_Head.png",
+        "h": "6610174bd8cbd0a5ff619d64de6e1391bf5f156d71c5ef4563c8cc1b0528f0cb",
+        "s": 20584
+      },
+      {
+        "p": "assets/armor/Armor_1046_Lower.png",
+        "h": "991140493d58d50cdf8fe2ef61e6972d93f2626957befba804fe57c053aae1c7",
+        "s": 20167
+      },
+      {
+        "p": "assets/armor/Armor_1046_Upper.png",
+        "h": "feaccd248c38cd525471be29407c1b980f3954504fcbb7a2769e824fbabe581d",
+        "s": 24387
+      },
+      {
+        "p": "assets/armor/Armor_1051_Head.png",
+        "h": "701e21ecc8a096b5a3e1acee0d608421b37873c06a80c5fb80608ecb1446bda0",
+        "s": 31112
+      },
+      {
+        "p": "assets/armor/Armor_1051_Lower.png",
+        "h": "981b1a559bc3b1f74a83ac8aaae9887ff3aa9a23360e2201ccbfe948fa0cd284",
+        "s": 28228
+      },
+      {
+        "p": "assets/armor/Armor_1051_Upper.png",
+        "h": "98867f125a6164243260d864c27ff4bf7da47ce0917934d1b032c14b8c330405",
+        "s": 34369
+      },
+      {
+        "p": "assets/armor/Armor_1061_Head.png",
+        "h": "ac1452ccdf428068ac5d57e1e2bb7e7dba5f7dd3e11f1e49156f9944a44061d2",
+        "s": 32062
+      },
+      {
+        "p": "assets/armor/Armor_1061_Lower.png",
+        "h": "5d9d4bf2fa600fad416e6de4acd2ba5cfa171122512efcdfe103472c00c3355b",
+        "s": 18348
+      },
+      {
+        "p": "assets/armor/Armor_1061_Upper.png",
+        "h": "9c256a766d8cf075721e6aef592827e2b47a6685d962e5efb1fcd2d9ff7ffea9",
+        "s": 26071
+      },
+      {
+        "p": "assets/armor/Armor_1066_Head.png",
+        "h": "d376041204e17483ac5d17c93146494097e0e32f3f8ef66ec69bd6f9a97b8961",
+        "s": 20721
+      },
+      {
+        "p": "assets/armor/Armor_1066_Lower.png",
+        "h": "725da182d4e278212bc1b66a1b6e71ee55f1a0258fca3e20d62b94853705b875",
+        "s": 16310
+      },
+      {
+        "p": "assets/armor/Armor_1066_Upper.png",
+        "h": "1af8100d7a322cfd9b705548730190fa027bd3cf2b74714f42eaa6cfc826a97c",
+        "s": 28835
+      },
+      {
+        "p": "assets/armor/Armor_1071_Head.png",
+        "h": "d411c8b18b4c76093dcf8013699c3ab650a1ddd8656abe6468caaedabccc478e",
+        "s": 26616
+      },
+      {
+        "p": "assets/armor/Armor_1071_Lower.png",
+        "h": "896bb5b58007ab9080bff8ee60d6848050fddf714cf1e03a99c09a9ba39fa4e5",
+        "s": 15588
+      },
+      {
+        "p": "assets/armor/Armor_1071_Upper.png",
+        "h": "b0628900084776e0f984a27c0d2b0f328f035753fb16dd203e388a0142808114",
+        "s": 26857
+      },
+      {
+        "p": "assets/armor/Armor_1076_Head.png",
+        "h": "e606a31d31ca094a0f84ba02b8b4350dc9c395efc2367154470b97f21b31ca3c",
+        "s": 30037
+      },
+      {
+        "p": "assets/armor/Armor_1086_Head.png",
+        "h": "5c05b602219a375e6c390618da129c1a7696f13cd68b0be010a0a4add9191035",
+        "s": 33331
+      },
+      {
+        "p": "assets/armor/Armor_1086_Lower.png",
+        "h": "e9707b9daec3837c0863208b8a72b4ac8549a06dcf775a2e8e8a2e5250d53888",
+        "s": 20026
+      },
+      {
+        "p": "assets/armor/Armor_1086_Upper.png",
+        "h": "900d6ada1040140611413901471344dc9a1fbc274a952aec913bb1491431121d",
+        "s": 32792
+      },
+      {
+        "p": "assets/armor/Armor_1091_Head.png",
+        "h": "10979db5a4c014bd94bea3bac2f77a8892e59eb208d61c707c7d39ad9d190879",
+        "s": 36802
+      },
+      {
+        "p": "assets/armor/Armor_1091_Lower.png",
+        "h": "8660d32373259929f5ba9c93146ead558734b6ef08b16922b9e3bce9c8560779",
+        "s": 19055
+      },
+      {
+        "p": "assets/armor/Armor_1091_Upper.png",
+        "h": "dd7b4729dd5c35ba223f15bc2b07cb8f49c14f8e9a19f2a29c9c9c89edbdb81d",
+        "s": 32743
+      },
+      {
+        "p": "assets/armor/Armor_1096_Head.png",
+        "h": "c59233f0a231f25841e08d8cdcb7cc1651bda02ffd5dc0fa310b5f9a5d494afe",
+        "s": 23534
+      },
+      {
+        "p": "assets/armor/Armor_1096_Lower.png",
+        "h": "3ca637286f31d94ee9bba891ddc26bae4644ebd652707120ad7cedb407322a47",
+        "s": 15510
+      },
+      {
+        "p": "assets/armor/Armor_1096_Upper.png",
+        "h": "456b2e1554fa679a9c9d396d862ac30264963f33bb7f87196e26dd390fb765ee",
+        "s": 19232
+      },
+      {
+        "p": "assets/armor/Armor_1106_Upper.png",
+        "h": "d0c8cf3a491a816fafb1e46e9a56944a8b4a5e03975a81aa620944b16269215d",
+        "s": 35504
+      },
+      {
+        "p": "assets/armor/Armor_1125_Head.png",
+        "h": "1c5e44f4dfa47dc4c6437c64d94e0d6df10adfa00a40afdfb7bae97a0be60183",
+        "s": 35285
+      },
+      {
+        "p": "assets/armor/Armor_1141_Head.png",
+        "h": "034744e2abf141c22660bb843beb45e14a83e35333a7062a353d72b1ccd07e6e",
+        "s": 19903
+      },
+      {
+        "p": "assets/armor/Armor_1141_Lower.png",
+        "h": "0d8b096b5bb4dd6d20ba2ca16521047903cd70daee32151ea6c519baf93d3554",
+        "s": 19814
+      },
+      {
+        "p": "assets/armor/Armor_1141_Upper.png",
+        "h": "d510f093cbf27b9ff803b31d7af1a28af159e7559f12747c2866aee13b9f956c",
+        "s": 29615
+      },
+      {
+        "p": "assets/armor/Armor_1151_Head.png",
+        "h": "e44f0cd02906aa52d34f59d195ef45860830e768ea4169261c2d3c2c4955676b",
+        "s": 6534
+      },
+      {
+        "p": "assets/armor/Armor_1152_Head.png",
+        "h": "20bed0d92b3611e4683de2119a2772556fc7ba64e8390eaabf8694395751ff06",
+        "s": 24932
+      },
+      {
+        "p": "assets/armor/Armor_115_Head.png",
+        "h": "ce02a48e963d88514b1d07f1371aeada291b847441ae08ce081949280bcaaaba",
+        "s": 26126
+      },
+      {
+        "p": "assets/armor/Armor_116_Upper.png",
+        "h": "009fd8934c1c4555510725b4638b8f2b2b3692b453d91674e566a152b33622e1",
+        "s": 30908
+      },
+      {
+        "p": "assets/armor/Armor_1300_Head.png",
+        "h": "652a624c6b3fbc974f8cd1443b50a90c85026a7441f54818c2263ca038fd25d5",
+        "s": 21470
+      },
+      {
+        "p": "assets/armor/Armor_1300_Lower.png",
+        "h": "2d7b8fe6d24fa863bb410813a9708f79ddce1a9e6326c452f3de6f29c0503dc6",
+        "s": 16232
+      },
+      {
+        "p": "assets/armor/Armor_1300_Upper.png",
+        "h": "f1623bca9928f6b13789020066e0c4e63bc1cc02b0e3648b976490c9b80d775e",
+        "s": 25573
+      },
+      {
+        "p": "assets/armor/Armor_141_Lower.png",
+        "h": "29f9ab5a5a47bd5d47c5e45a705e413f40ef0a96d0d5d76ce4a06cc60164afba",
+        "s": 22241
+      },
+      {
+        "p": "assets/armor/Armor_160_Head.png",
+        "h": "297f716f77d61380fc6ae468cf0ba3fe3a21bd23f9d950321435ed5269238e8d",
+        "s": 19557
+      },
+      {
+        "p": "assets/armor/Armor_160_Lower.png",
+        "h": "3a962004d838aed06dc06f4c08400218304e4b233abd2e4df67f9928477f89b8",
+        "s": 15908
+      },
+      {
+        "p": "assets/armor/Armor_160_Upper.png",
+        "h": "867abe8fcbb7d05ca18288f11a84f48128c18610c1cd67a76057cb8d708e51d4",
+        "s": 25878
+      },
+      {
+        "p": "assets/armor/Armor_171_Head.png",
+        "h": "cf64cc31c4b14af1b8e24b60297a41ae0c56f184e5de055f76e1fa59a6ec2a09",
+        "s": 25897
+      },
+      {
+        "p": "assets/armor/Armor_171_Lower.png",
+        "h": "812d618e320e34789c6fc199469cb57ddd57bfd552b11900e4445f29f7b9c5a7",
+        "s": 17958
+      },
+      {
+        "p": "assets/armor/Armor_171_Upper.png",
+        "h": "5a1018bcfb3ab2ab408654a74452384f76ca76089f27f79de8987071f75c68f1",
+        "s": 33767
+      },
+      {
+        "p": "assets/armor/Armor_172_Head.png",
+        "h": "987bf662f815daec19e27f1d5261f2637b38953a67e1dba7a5bb10ddd8088d74",
+        "s": 34722
+      },
+      {
+        "p": "assets/armor/Armor_173_Head.png",
+        "h": "b636ae4909b725c09f16840ed1a71d5c6a1b847b9d91336ce22b566a5b21ce44",
+        "s": 29491
+      },
+      {
+        "p": "assets/armor/Armor_174_Head.png",
+        "h": "1effc6f0ca4c8337b86c85f12eb1e00f865d6bb27081e8cb07bcb85089d8f870",
+        "s": 17308
+      },
+      {
+        "p": "assets/armor/Armor_174_Lower.png",
+        "h": "af92f4be454efc979d9bd46ff966fd55f5114cf937bed4d959ae63e243175265",
+        "s": 14824
+      },
+      {
+        "p": "assets/armor/Armor_174_Upper.png",
+        "h": "466032d6d657020ace605dbaeabe1c686239c77ec0bcc2ba68de80b0dd8219ea",
+        "s": 22317
+      },
+      {
+        "p": "assets/armor/Armor_175_Upper.png",
+        "h": "58df2e61ada24ef86cdaffc6ab58e9f2e216c6e02d38eb2929730ad6c9714b4a",
+        "s": 24450
+      },
+      {
+        "p": "assets/armor/Armor_176_Head.png",
+        "h": "9496d976b32e0fbf133043bb0aa562eb696f6e1696776faa1bca32b555797548",
+        "s": 30128
+      },
+      {
+        "p": "assets/armor/Armor_177_Head.png",
+        "h": "3c2dac87984fd0559eabdfe894d891744c212e145722ac9da07a015e5da481b1",
+        "s": 20175
+      },
+      {
+        "p": "assets/armor/Armor_178_Head.png",
+        "h": "8cbc397006f06143f6b40de19790e550d75f4d8a2ca4a80687401a4363c365db",
+        "s": 20089
+      },
+      {
+        "p": "assets/armor/Armor_179_Head.png",
+        "h": "b3a25d4fa673beb0b061bbadf954f24d5e9cc66ffaa57f1b27a2f5b127582a19",
+        "s": 20487
+      },
+      {
+        "p": "assets/armor/Armor_179_Lower.png",
+        "h": "9a991741ce4816e21817190a4d114c7e48caed03e39bb463f12ee4aedf5a1126",
+        "s": 17098
+      },
+      {
+        "p": "assets/armor/Armor_179_Upper.png",
+        "h": "9f8c18dabbdef21bc5bb40b752f6dac16bf9fefaa17ab814894dde0827d75bca",
+        "s": 30373
+      },
+      {
+        "p": "assets/armor/Armor_180_Head.png",
+        "h": "a6f698acd49a390b175564ed701f4a51f6a68c0f3612bc6fba7f158e9d0cc46b",
+        "s": 23040
+      },
+      {
+        "p": "assets/armor/Armor_180_Lower.png",
+        "h": "a99dc19ec7cc556e0fc3265c2815a7ef514cc39795bb32640acba7e74d13a745",
+        "s": 22211
+      },
+      {
+        "p": "assets/armor/Armor_180_Upper.png",
+        "h": "9498eca826f354c2936c0cd269f11d0bb67cd94825f3193289019af7713b3e5a",
+        "s": 34041
+      },
+      {
+        "p": "assets/armor/Armor_181_Head.png",
+        "h": "342e6c4880047dc986ffc6be5af07019c56a073d1f73a63fa1305fffb5ad9d7e",
+        "s": 36981
+      },
+      {
+        "p": "assets/armor/Armor_182_Head.png",
+        "h": "b3522871e99efe9876eafd21342caa262e9730815e2bfb003d72e634adfaa582",
+        "s": 32630
+      },
+      {
+        "p": "assets/armor/Armor_183_Head.png",
+        "h": "01c0e0855123cc0b80a97e11e1d781857f6731eace6ad6193b47e8fa8a7d8edc",
+        "s": 32614
+      },
+      {
+        "p": "assets/armor/Armor_184_Head.png",
+        "h": "a8ada9ea512e1d057a0a5657df3424e57665632eed4d4b9c882bf3e78e521747",
+        "s": 30924
+      },
+      {
+        "p": "assets/armor/Armor_200_Head.png",
+        "h": "ad59ca4b59bffce138f2848e0da99bd338b0571bf4055ae0c21e77a8d6f73803",
+        "s": 18395
+      },
+      {
+        "p": "assets/armor/Armor_200_Lower.png",
+        "h": "f33bb1e773fb75c3b47aa82e9accae7359601eb8ac93bc195e3af66eb6ab607b",
+        "s": 16691
+      },
+      {
+        "p": "assets/armor/Armor_200_Upper.png",
+        "h": "f02bab2468718b999b61e1be61126cb3dde8cd19b86ebf9eff71a42ed72f380a",
+        "s": 28534
+      },
+      {
+        "p": "assets/armor/Armor_205_Head.png",
+        "h": "d2cb19228f92a386dfc1e4d71723aa2b3f13992151722835efacdfbbe902ea39",
+        "s": 18850
+      },
+      {
+        "p": "assets/armor/Armor_205_Lower.png",
+        "h": "1e5fc2cc1ad824c9ec3a3b852fbc4ed6d4049f7f85496817d7c29c843ad7a2a4",
+        "s": 15844
+      },
+      {
+        "p": "assets/armor/Armor_205_Upper.png",
+        "h": "79abb76c17fd785515d40519f52cc22205678c45bb28d6250681711b975bf3e0",
+        "s": 23006
+      },
+      {
+        "p": "assets/armor/Armor_210_Head.png",
+        "h": "e380e638751e87762f7d8b747255a410f97e76a7b25c5954295c24219acda99d",
+        "s": 20565
+      },
+      {
+        "p": "assets/armor/Armor_210_Lower.png",
+        "h": "f2e0f3678a6fd51f1bed0ff89f3942c2655010ac3c528c27734cfb280dbe6df7",
+        "s": 16801
+      },
+      {
+        "p": "assets/armor/Armor_210_Upper.png",
+        "h": "6bb3aac78cdd7207cfc5e1f3e3e41ca206109a774ca0a1a93de178dba6d865ec",
+        "s": 29234
+      },
+      {
+        "p": "assets/armor/Armor_215_Head.png",
+        "h": "035ae55a1068f7566aa369aef172e0ed5405206598fb514496e20338397f5175",
+        "s": 20491
+      },
+      {
+        "p": "assets/armor/Armor_215_Lower.png",
+        "h": "8e9d6bf47ffe56ac431e40a76782abfe5cd2f753ebe31579f9eb452fc56c87bc",
+        "s": 16610
+      },
+      {
+        "p": "assets/armor/Armor_215_Upper.png",
+        "h": "bbbaed4c29c00a1f4512ee35ef5d372b01773687d952db5bb50e9d71d2278c6a",
+        "s": 27136
+      },
+      {
+        "p": "assets/armor/Armor_220_Head.png",
+        "h": "11fbc4eb351adf46781c9fb521e52f2d8fd4d5030bc7eb85bf2a2bba3e592455",
+        "s": 23231
+      },
+      {
+        "p": "assets/armor/Armor_225_Head.png",
+        "h": "860cbd0426f6959191aba8fa52dcb0226971f1a07f71d229a19330712e13747d",
+        "s": 23099
+      },
+      {
+        "p": "assets/armor/Armor_225_Lower.png",
+        "h": "9e0899017e30bd6cfe2ba27c22db65f521a1810015a40e91ea3c22a003216aba",
+        "s": 16729
+      },
+      {
+        "p": "assets/armor/Armor_225_Upper.png",
+        "h": "b678fa8b7a58db5ace03e5b6663a2b9d8c6bba7b9067901491392000cc6f6823",
+        "s": 32012
+      },
+      {
+        "p": "assets/armor/Armor_230_Head.png",
+        "h": "7c3febaacce34a5938b6f96e5e3e61f9e93db81a37e05e20008ff64490c71b7c",
+        "s": 21766
+      },
+      {
+        "p": "assets/armor/Armor_230_Lower.png",
+        "h": "5e8a58ff3810e461b4d12232c5131ef6b5d63d6258be268aa56ac88052846a6f",
+        "s": 15425
+      },
+      {
+        "p": "assets/armor/Armor_230_Upper.png",
+        "h": "400cd45490f829dbf29dd7a18bc51430d73ac22faee2ecc1df046bf09a590523",
+        "s": 25234
+      },
+      {
+        "p": "assets/icons/_bak_20261018/origin_3845393_70484.png",
+        "h": "f23a33a9f242b8aa845fe7acc7fc9c4ee3986ac3c25fe27787e5fb4db039b8b1",
+        "s": 3517
+      },
+      {
+        "p": "assets/icons/_bak_20261018/origin_3845393_70486.png",
+        "h": "fe2b989501357a5963b3439a4d8b32ab7bbc83c1ef744cfe765f096f9416d784",
+        "s": 3882
+      },
+      {
+        "p": "assets/icons/_bak_20261018/origin_3845393_70488.png",
+        "h": "0a75ba391f6ecd30de9a708a381c7b9065dec0e8c564b26ff9e5c36ed8e496b9",
+        "s": 3822
+      },
+      {
+        "p": "assets/icons/_bak_20261018/origin_3845393_70490.png",
+        "h": "5248939e4ebef1ebb79a99678a6f5c4919482ebae7b0fdc5c358c5f358303fe4",
+        "s": 3948
+      },
+      {
+        "p": "assets/icons/_bak_20261018/origin_3845393_77488.png",
+        "h": "0f98fbb52c33d3fe0b267e9910982f8bba583449e5aab302d35834b41e81cf18",
+        "s": 5516
+      },
+      {
+        "p": "assets/icons/_bak_20261018/origin_3845393_77489.png",
+        "h": "0f98fbb52c33d3fe0b267e9910982f8bba583449e5aab302d35834b41e81cf18",
+        "s": 5516
+      },
+      {
+        "p": "assets/icons/_bak_20261018/origin_3845393_77490.png",
+        "h": "0f98fbb52c33d3fe0b267e9910982f8bba583449e5aab302d35834b41e81cf18",
+        "s": 5516
+      },
+      {
+        "p": "assets/icons/_bak_20261018/origin_3845393_77491.png",
+        "h": "0f98fbb52c33d3fe0b267e9910982f8bba583449e5aab302d35834b41e81cf18",
+        "s": 5516
+      },
+      {
+        "p": "assets/icons/_bak_20261018/origin_3845393_77492.png",
+        "h": "0f98fbb52c33d3fe0b267e9910982f8bba583449e5aab302d35834b41e81cf18",
+        "s": 5516
+      },
+      {
+        "p": "assets/icons/_bak_20261018/origin_3845393_77493.png",
+        "h": "0f98fbb52c33d3fe0b267e9910982f8bba583449e5aab302d35834b41e81cf18",
+        "s": 5516
+      },
+      {
+        "p": "assets/icons/_bak_20261018/origin_3845393_80603.png",
+        "h": "0f98fbb52c33d3fe0b267e9910982f8bba583449e5aab302d35834b41e81cf18",
+        "s": 5516
+      },
+      {
+        "p": "assets/icons/_bak_20261018/origin_3845393_80604.png",
+        "h": "0f98fbb52c33d3fe0b267e9910982f8bba583449e5aab302d35834b41e81cf18",
+        "s": 5516
+      },
+      {
+        "p": "assets/icons/_bak_20261018/origin_3845393_80607.png",
+        "h": "7b85985d26b13215e806c456f4c0f952de59614d0c396059e4890c0e89c669ec",
+        "s": 7710
+      },
+      {
+        "p": "assets/icons/_bak_20261018/origin_3845393_80608.png",
+        "h": "0f98fbb52c33d3fe0b267e9910982f8bba583449e5aab302d35834b41e81cf18",
+        "s": 5516
+      },
+      {
+        "p": "assets/icons/_bak_20261018/origin_6095400_77364.png",
+        "h": "ace40b9728582baf6af1c2e894f30b5e6dc91620633292e4892fd2604e7cf7c2",
+        "s": 5530
+      },
+      {
+        "p": "assets/icons/cherry_blossom.png",
+        "h": "56782025165b9fc2da90b12f4b2c4471ca6cbdf98d8457184d9432c0254c2ab0",
+        "s": 1037
+      },
+      {
+        "p": "assets/icons/colgera.png",
+        "h": "da34531ed2a5cf67a3c4073bdd69a3233493517bb2e5008b09aded0472f4d039",
+        "s": 20778
+      },
+      {
+        "p": "assets/icons/dragon_electric.png",
+        "h": "74fc84d7f47ddf792e12b7a5a36f7915fb697afe8aa541640740f6f68f058ee5",
+        "s": 17387
+      },
+      {
+        "p": "assets/icons/dragon_fire.png",
+        "h": "202952a8bb3bae73ed5071e96a18f33b83518a1f1b9fb28670f04567a542d275",
+        "s": 21141
+      },
+      {
+        "p": "assets/icons/dragon_ice.png",
+        "h": "0dfa4867c7b590bff987a592025ee4bb823fa2d81ec824cc6b5d423a52e146d0",
+        "s": 22706
+      },
+      {
+        "p": "assets/icons/dragon_light.png",
+        "h": "23eb74044a37bc61c098d134408e3f66e66f8e8295554e78d8fad68e0f8afa4c",
+        "s": 20119
+      },
+      {
+        "p": "assets/icons/korok_camp_target.png",
+        "h": "273c693bf8664c5f85a3dd4c9e6e3e00b68e3366156f7f8a876633306139cc8d",
+        "s": 16937
+      },
+      {
+        "p": "assets/icons/miasma_fixed.png",
+        "h": "2aa0e5db677e9b9898267fa1dd51e6e7ee639db32e49b5eb38e7a955b9ab962e",
+        "s": 12418
+      },
+      {
+        "p": "assets/icons/miasma_random.png",
+        "h": "feeb0bf4a1f1a8c5408a0c05ee3f1ba3092cdee89c0396661e4fde856fea7bd0",
+        "s": 12873
+      },
+      {
+        "p": "assets/icons/origin_1913380_80896.png",
+        "h": "0fde7c2c1c961c6dd4cff2888ff2eb6eee03e15d47ef597181a7349d179e580d",
+        "s": 2794
+      },
+      {
+        "p": "assets/icons/origin_3845393_70484.png",
+        "h": "1b717729dc25ad681f6673485349bd89829bc49433ccf6e623a75568409d833c",
+        "s": 13057
+      },
+      {
+        "p": "assets/icons/origin_3845393_70486.png",
+        "h": "61661d874a1669fa80f944a5af461b62e1251173c50afbe2ca0ebd4bbb74c333",
+        "s": 6479
+      },
+      {
+        "p": "assets/icons/origin_3845393_70488.png",
+        "h": "41c303bb866c09493a9893bc96f9d278d846e57b804105a76e3bf5aab002e8ec",
+        "s": 12344
+      },
+      {
+        "p": "assets/icons/origin_3845393_70490.png",
+        "h": "188a769b9c8b7c95f55ca5d8f0ebf3e108aee85b11545309117567c09322aea4",
+        "s": 10833
+      },
+      {
+        "p": "assets/icons/origin_3845393_70495.png",
+        "h": "b1ad1fe9e61ec5075813904750315125c03110974ee767c80943a5139ae191bd",
+        "s": 3858
+      },
+      {
+        "p": "assets/icons/origin_3845393_70499.png",
+        "h": "415cb39bbffcda6a06497e67b85aed226d48be6af7cfccb1f93aa0afe8213e0b",
+        "s": 3682
+      },
+      {
+        "p": "assets/icons/origin_3845393_70540.png",
+        "h": "f264db4c02d67bf3b04fcca67383494b6dd1597809eef5e7352fc659e6812fd9",
+        "s": 1953
+      },
+      {
+        "p": "assets/icons/origin_3845393_77462.png",
+        "h": "79e8d7958eb64d61faea47283bc599813d58f24fbb7bed78cc074c431b9c6091",
+        "s": 7110
+      },
+      {
+        "p": "assets/icons/origin_3845393_77463.png",
+        "h": "2d3a716dcb8116bd4e86844e480a3ce3714019b1a178c78c1a7c710c5ea29099",
+        "s": 5341
+      },
+      {
+        "p": "assets/icons/origin_3845393_77464.png",
+        "h": "62feaf97e1698c0c082d101b155ac45b784984e5fb2a90bf6d69e151d5994ae6",
+        "s": 4235
+      },
+      {
+        "p": "assets/icons/origin_3845393_77465.png",
+        "h": "38d1ecc00a32adf722ea724f5f70399f7a412d03a1c123aada725efac4cd2bbb",
+        "s": 6150
+      },
+      {
+        "p": "assets/icons/origin_3845393_77466.png",
+        "h": "eb5527a6e4b4ffecf66f161469f2265df25f99fddcd02f14407ff4b855e29b8b",
+        "s": 3149
+      },
+      {
+        "p": "assets/icons/origin_3845393_77467.png",
+        "h": "070c0f6a3f88270df1ec152dfab75f8272096c77a891732efe3c1b70de9860a2",
+        "s": 5756
+      },
+      {
+        "p": "assets/icons/origin_3845393_77468.png",
+        "h": "9d5507d47c2d413e24e79bc6a1978b61612045207909517853ca6004fb8b8854",
+        "s": 3688
+      },
+      {
+        "p": "assets/icons/origin_3845393_77471.png",
+        "h": "6f6f7292b75c9ee24d365df1ccdb65dc07f48ddbfe9250bf52ece77dc1e2940c",
+        "s": 3696
+      },
+      {
+        "p": "assets/icons/origin_3845393_77473.png",
+        "h": "79ae9e94f2dd677a4cf2dc093efffd336480c3347f1c9e4318c04aa8877e48e6",
+        "s": 6294
+      },
+      {
+        "p": "assets/icons/origin_3845393_77474.png",
+        "h": "120b83f86787137246bf5797d61076c7a91667c9f6c214ed61c707695e13793d",
+        "s": 5115
+      },
+      {
+        "p": "assets/icons/origin_3845393_77475.png",
+        "h": "f779200c6b2208c98da801096bdaa1fdcbe4abd151e72b7f9b0ac762332f8bc6",
+        "s": 3739
+      },
+      {
+        "p": "assets/icons/origin_3845393_77476.png",
+        "h": "c59a2d6f9afce38556400da2e262cfaf69c1768c3eb5137355d70ac77b6e472b",
+        "s": 4293
+      },
+      {
+        "p": "assets/icons/origin_3845393_77477.png",
+        "h": "c3f99f6964b8092d0f42cf148babbbde4d1e7d275253da05f126d9c4413210e8",
+        "s": 4218
+      },
+      {
+        "p": "assets/icons/origin_3845393_77478.png",
+        "h": "efcf30fcab28da387b6dcdbcd3aab72a62a8cca26a6b0d874145ff8910c346fb",
+        "s": 2737
+      },
+      {
+        "p": "assets/icons/origin_3845393_77480.png",
+        "h": "2f7a6f1c1490e2ae780a3777f5616e1696574f3982592d2d7afb048316a8ee5f",
+        "s": 3105
+      },
+      {
+        "p": "assets/icons/origin_3845393_77482.png",
+        "h": "7158751ab1820a4fec11b8b3ed222734a9122f87d8c63f7aaa6c33786d0ae175",
+        "s": 3676
+      },
+      {
+        "p": "assets/icons/origin_3845393_77484.png",
+        "h": "5aa0ab161f0865d0136b800167ceedb9b5161ce3ace204e30f5a3335cb2f00b9",
+        "s": 2724
+      },
+      {
+        "p": "assets/icons/origin_3845393_77485.png",
+        "h": "c639cb775a07a7037e897f8677beefbb4c4d378ecd595291a72668292c732b4f",
+        "s": 5569
+      },
+      {
+        "p": "assets/icons/origin_3845393_77486.png",
+        "h": "07d9a94f4cec6022d5f285da1a0fefccc3ecf6308f50a9b149c735ec7ddfc1e8",
+        "s": 6910
+      },
+      {
+        "p": "assets/icons/origin_3845393_77487.png",
+        "h": "7b85985d26b13215e806c456f4c0f952de59614d0c396059e4890c0e89c669ec",
+        "s": 7710
+      },
+      {
+        "p": "assets/icons/origin_3845393_77488.png",
+        "h": "b71e2ac5e07fedcbfcf280d1996f8fe31a003e75ed9c7232380c2b5b1b7e8b5c",
+        "s": 16661
+      },
+      {
+        "p": "assets/icons/origin_3845393_77489.png",
+        "h": "4019ffad4eac44f4863131e5bed1b6e8fc927f29492a5dd7531effc59b518fc9",
+        "s": 14685
+      },
+      {
+        "p": "assets/icons/origin_3845393_77490.png",
+        "h": "bfe51b33473d27f5df912a03a533ef171c3367c3762f4d67f0f4276ad2638b12",
+        "s": 16303
+      },
+      {
+        "p": "assets/icons/origin_3845393_77491.png",
+        "h": "b0d7d91bc2eab61c437801aa2cb756119332e11e126cffbc238068f7a3ecc6f3",
+        "s": 15130
+      },
+      {
+        "p": "assets/icons/origin_3845393_77492.png",
+        "h": "4136b2c065e3418e721527203b951c49666ff880d9cfc6c5920aaa846f74efc8",
+        "s": 19877
+      },
+      {
+        "p": "assets/icons/origin_3845393_77493.png",
+        "h": "f18e26d89b56ea556caaea9f505a6cc76fcc06ce2d2925c1a0d2d9b41a263e90",
+        "s": 10788
+      },
+      {
+        "p": "assets/icons/origin_3845393_77494.png",
+        "h": "c0fbbc91c803e1361249a5497f16bd96939909138afc84ac46fd721c22eef1b0",
+        "s": 3935
+      },
+      {
+        "p": "assets/icons/origin_3845393_77495.png",
+        "h": "aea683d07db22d0bf40790cc0deb4ea4e17a3f4e2537a2f93f24130b73ac0b89",
+        "s": 2574
+      },
+      {
+        "p": "assets/icons/origin_3845393_77497.png",
+        "h": "7add9c698cf5bd94f1189144a0054deb9685c9aa8be606ca544f065e960ea048",
+        "s": 3330
+      },
+      {
+        "p": "assets/icons/origin_3845393_77513.png",
+        "h": "247774d4251afb1b9eb2e039c9944fbd977c08608af277d84c0586d9ff588965",
+        "s": 7215
+      },
+      {
+        "p": "assets/icons/origin_3845393_77514.png",
+        "h": "accaf2a236dc9670ba8adf79929e4df9bbe8f139b56722014b1a671769ff09ba",
+        "s": 2911
+      },
+      {
+        "p": "assets/icons/origin_3845393_77515.png",
+        "h": "a4b4029e06e349a48bdf4c3e4c505a6b3eec64453be22c62e4b20b045cb5d01e",
+        "s": 3830
+      },
+      {
+        "p": "assets/icons/origin_3845393_77516.png",
+        "h": "959bb42bfe79614f8f11273c2d9ddccbdef8b9d66ec2599d602836ea65af3476",
+        "s": 3598
+      },
+      {
+        "p": "assets/icons/origin_3845393_77517.png",
+        "h": "121023ec82a3d87d001f8d3702797c13dab1366995cbb7a9e56bff6892786228",
+        "s": 2275
+      },
+      {
+        "p": "assets/icons/origin_3845393_80603.png",
+        "h": "23eb74044a37bc61c098d134408e3f66e66f8e8295554e78d8fad68e0f8afa4c",
+        "s": 20119
+      },
+      {
+        "p": "assets/icons/origin_3845393_80604.png",
+        "h": "202952a8bb3bae73ed5071e96a18f33b83518a1f1b9fb28670f04567a542d275",
+        "s": 21141
+      },
+      {
+        "p": "assets/icons/origin_3845393_80606.png",
+        "h": "7b85985d26b13215e806c456f4c0f952de59614d0c396059e4890c0e89c669ec",
+        "s": 7710
+      },
+      {
+        "p": "assets/icons/origin_3845393_80607.png",
+        "h": "7b85985d26b13215e806c456f4c0f952de59614d0c396059e4890c0e89c669ec",
+        "s": 7710
+      },
+      {
+        "p": "assets/icons/origin_3845393_80608.png",
+        "h": "0dfa4867c7b590bff987a592025ee4bb823fa2d81ec824cc6b5d423a52e146d0",
+        "s": 22706
+      },
+      {
+        "p": "assets/icons/origin_6095400_77335.png",
+        "h": "b98b8ed40d83d06bad8c983390a429b8a3772305b942e0a92a50746d5b9dbcfe",
+        "s": 2632
+      },
+      {
+        "p": "assets/icons/origin_6095400_77337.png",
+        "h": "f325be20d34ccc7d9a74bcb23b6539a1b79901626089a3aaffaf7d7101929bfd",
+        "s": 3496
+      },
+      {
+        "p": "assets/icons/origin_6095400_77341.png",
+        "h": "53c99ecb3ae44a83c43998c513b19d0581b196f13d7d6dd4856a46979afe8cd4",
+        "s": 6959
+      },
+      {
+        "p": "assets/icons/origin_6095400_77353.png",
+        "h": "db2189d34394a06c187758423030a1d3be1d0e5a1a0fe9765767f18c83bd6b5f",
+        "s": 2760
+      },
+      {
+        "p": "assets/icons/origin_6095400_77362.png",
+        "h": "cea2d4fae746bb3dd6b43c82a0fc51863253eb5f0c76d57c5ae0c4e1c3567186",
+        "s": 4685
+      },
+      {
+        "p": "assets/icons/origin_6095400_77364.png",
+        "h": "08f9dae5f1e9d4d9c0d579b2fd472a09e10bbbf3f56ccce69054369038260b83",
+        "s": 14272
+      },
+      {
+        "p": "assets/icons/origin_6095400_77369.png",
+        "h": "40d8cecd5a6a5eccd08e0c846cad59c0eef9bfd52febdff27751dd9fa8760dc5",
+        "s": 4262
+      },
+      {
+        "p": "assets/icons/origin_6095400_77402.png",
+        "h": "367a85564a727f5b64b0522aa97e7ac843eec563f1076a118eecc6734e2ab16e",
+        "s": 2806
+      },
+      {
+        "p": "assets/icons/origin_6095400_77408.png",
+        "h": "c81305e751960204d40687f9581f16deb40f6b4ca979e56fdb10b4ad6dbd8c72",
+        "s": 2996
+      },
+      {
+        "p": "assets/icons/origin_6095400_77410.png",
+        "h": "7d1a62c42a892af6fa3e3aabb92cae82dbc515ec7a11f512323d5ca17581e062",
+        "s": 2290
+      },
+      {
+        "p": "assets/icons/origin_6095400_77413.png",
+        "h": "115de785c8de35fb528ef8d0534d502232faaad04a25e274d6d45324305b1a8f",
+        "s": 3538
+      },
+      {
+        "p": "assets/icons/origin_6095400_77415.png",
+        "h": "16e717f8640b62fef055e26d3796778bb4173052acd0554e49ff18c79138146a",
+        "s": 3810
+      },
+      {
+        "p": "assets/icons/shadow_cobble.png",
+        "h": "648e15e616b22dd3bbf4ab8ae9059fc8d3d12eb1e0cc656af34e39ed6c8363f7",
+        "s": 4848
+      },
+      {
+        "p": "assets/icons/shadow_feather.png",
+        "h": "4bcd95d8d496d075f89cfbb31d8062815b8bea14c3b7d773af6e29da8b8c30ed",
+        "s": 4147
+      },
+      {
+        "p": "assets/icons/shadow_forest.png",
+        "h": "9f20da8e9667b6b0e2a26c71032d7fde1c6797e7b71a9e32eb79b43b82b24fee",
+        "s": 3468
+      },
+      {
+        "p": "assets/icons/shadow_gerudo.png",
+        "h": "32a325993f5c47ef68fbd9f7a8f9a6dbaaca87cc4bdda2c9e3730e6c9d50617a",
+        "s": 3807
+      },
+      {
+        "p": "assets/icons/shadow_knight.png",
+        "h": "9aac210ec4cff8a0c045d38712011a83b69a1a3ff2ec00382897905ce4cdc56f",
+        "s": 4485
+      },
+      {
+        "p": "assets/icons/shadow_lsword.png",
+        "h": "5401ab7e656b324831e5601510869ad46f093faa9d924f81de03975ad43ab2d4",
+        "s": 4951
+      },
+      {
+        "p": "assets/icons/shadow_royal.png",
+        "h": "70f84d7370dbcc4edf06af8afc97e081307fa2cd770b608d21cf9d052ffdffba",
+        "s": 5152
+      },
+      {
+        "p": "assets/icons/shadow_royal_guard.png",
+        "h": "c6ab7b8a6cbd4168d985fbc77c3257363700d6d3892b14a02c2a567ceb5ff08b",
+        "s": 4620
+      },
+      {
+        "p": "assets/icons/shadow_spear.png",
+        "h": "ee3009206d13228634ae8cc69f4fe5e5fa1f7122326df861d8254f4d5e3d808b",
+        "s": 4991
+      },
+      {
+        "p": "assets/icons/shadow_sword.png",
+        "h": "9360fb6ef10bae8c052d2f9d4a3651ef3bb5b4bf9d096dc2d86c7e4eba9d4c77",
+        "s": 3943
+      },
+      {
+        "p": "assets/icons/shadow_zora.png",
+        "h": "d812829234783aef177f3ab9d18457bc177dce4a40116250042719ccc0ddda00",
+        "s": 3114
+      },
+      {
+        "p": "assets/markers/bargainer_statue.svg",
+        "h": "639dee66c965b71c2c876ec488e29f69bc83aa62ac2783c5315d23b7299231ee",
+        "s": 2084
+      },
+      {
+        "p": "assets/markers/battery.svg",
+        "h": "8f26d6dc3ec306eec6221f63d69fdd40c604760b4e59f669ee901a4a03506b1b",
+        "s": 2248
+      },
+      {
+        "p": "assets/markers/cave.png",
+        "h": "1ef50a10066727373830c69f2dc69b579fcc77975bf08915b8a403ea6e4670e2",
+        "s": 3368
+      },
+      {
+        "p": "assets/markers/chasm.png",
+        "h": "4e8fcceab28d0dc73648b4d7b6bf5ac99f29c49256ba1a402abec8e8e1706030",
+        "s": 4160
+      },
+      {
+        "p": "assets/markers/checkmark.svg",
+        "h": "1d77008bd017d265cf1519ee3cfe65dedffdcc589b594df2000c6b3235d4aa12",
+        "s": 373
+      },
+      {
+        "p": "assets/markers/dispenser.svg",
+        "h": "0b0f7f787a0c751ae052958e29cab74c2de1a703669d21966e699b425d89613a",
+        "s": 3962
+      },
+      {
+        "p": "assets/markers/drink.svg",
+        "h": "04cf121e29c8772c13f1ec2f051c462a810ebe26eebbcc36c7d624ee3c9c9d84",
+        "s": 3941
+      },
+      {
+        "p": "assets/markers/lightroot.svg",
+        "h": "16a91907a17af4fb1b85e0990b92dd5082b1835065c298fe1143acead0889036",
+        "s": 3264
+      },
+      {
+        "p": "assets/markers/mapicon_castle.svg",
+        "h": "995e56971671987cbf66e6c07c6a4dbd85658deb35665189dd67435e0466d88a",
+        "s": 1571
+      },
+      {
+        "p": "assets/markers/mapicon_checkpoint.svg",
+        "h": "beeffce8ee7afca93c1dfee3c848034ac2fa1d46a69c1e6d554c379f43dcb63f",
+        "s": 576
+      },
+      {
+        "p": "assets/markers/mapicon_dungeon.svg",
+        "h": "e13a79626636886124fd34599980f9fbc6e8309277f402c5155ac68d33345fd0",
+        "s": 1236
+      },
+      {
+        "p": "assets/markers/mapicon_dungeon_dlc.svg",
+        "h": "e9164bee1c6841ecde5374a407a0c500204286a29dbba408b8b01b5964da6a8a",
+        "s": 2012
+      },
+      {
+        "p": "assets/markers/mapicon_hatago.svg",
+        "h": "2e6dd59ba72bc5e5eaa43e826432904bdb8bf6284f5b70091de8898425c926ed",
+        "s": 2281
+      },
+      {
+        "p": "assets/markers/mapicon_korok.png",
+        "h": "dda60e6a0117f409067d1f958a614c7bc81a16b9e0833e3942ca289bba4c98a5",
+        "s": 1417
+      },
+      {
+        "p": "assets/markers/mapicon_labo.svg",
+        "h": "4735e5fe18c6b9735d14e6f39c166070d608221ee44a5789b5317a46933eceb1",
+        "s": 2905
+      },
+      {
+        "p": "assets/markers/mapicon_shop_bougu.svg",
+        "h": "a0e00f2886697ad674feea300d3cfa1a840c5cbdd6145d29ff034e54047d39e9",
+        "s": 1311
+      },
+      {
+        "p": "assets/markers/mapicon_shop_color.svg",
+        "h": "f28456fa7e55d9b7ca3af41551865f6dafe983d32d6df3e825d19584a27ad7ce",
+        "s": 813
+      },
+      {
+        "p": "assets/markers/mapicon_shop_jewel.svg",
+        "h": "97014295a9bf077aba5a51a4f849791f785c6be3488f72dfb95a517afed6364c",
+        "s": 963
+      },
+      {
+        "p": "assets/markers/mapicon_shop_yadoya.svg",
+        "h": "ace723cd0e5467f73ebeb3ca130863fb4e458b1a1f77be9249c6b2d02c0747a0",
+        "s": 602
+      },
+      {
+        "p": "assets/markers/mapicon_shop_yorozu.svg",
+        "h": "68071b1eb09b49edc293de17f895d3aa360d918cfb13358699dd4443b7334589",
+        "s": 902
+      },
+      {
+        "p": "assets/markers/mapicon_tower.svg",
+        "h": "02e2d43b506b987b286424927285651004f762e80650878fb5d09209ec79637e",
+        "s": 1376
+      },
+      {
+        "p": "assets/markers/mapicon_village.svg",
+        "h": "e07a35e23809d2b64c833559ded30579e56da6978b270374a310e7b9bf05e654",
+        "s": 714
+      },
+      {
+        "p": "assets/markers/shrine.svg",
+        "h": "5e9d97a2c27ce413f121708fd182b850ecc99e89e7c02ebe767cc4a4a8cfc86a",
+        "s": 2565
+      },
+      {
+        "p": "assets/markers/shrine_cave.svg",
+        "h": "9a5e1136cb1f5854a9378bb2873ec7afaf73c5e33b73ee3ad8ee371e41ae501d",
+        "s": 2986
+      },
+      {
+        "p": "assets/markers/smoke.svg",
+        "h": "64460d78018efda2c8197589a48716af22b97715a151d2811fd8789e37aa713c",
+        "s": 13403
+      },
+      {
+        "p": "assets/markers/star.svg",
+        "h": "7344d699fd6bdd173d7c73c7ef43aa7c8ea455ed7f023d8a1d49ce78793e852d",
+        "s": 3738
+      },
+      {
+        "p": "assets/markers/sword.svg",
+        "h": "a9ced1718287aa97c465e377637eb8f0416b7bd2ab85a82d625dacc08dfe4aba",
+        "s": 2366
+      },
+      {
+        "p": "assets/markers/tear.svg",
+        "h": "367ca45a0ebc6890415cd5b11e420c341f41398c76c2b483a45488fad208618d",
+        "s": 2338
+      },
+      {
+        "p": "assets/markers/tower.svg",
+        "h": "eda6632725d7217e5a305cbc576581f83bc54efe74d1a8cf5095f47e538092b2",
+        "s": 2494
+      },
+      {
+        "p": "assets/materials/Animal_Insect_A.png",
+        "h": "cbdf9cd17462bc0c177716b616943726f417a2c107272a0732b4d0c5cddadce0",
+        "s": 31827
+      },
+      {
+        "p": "assets/materials/Animal_Insect_AA.png",
+        "h": "45f3d63946693a698d3f65de7535317419594e44d208dc7031005199a1ca9155",
+        "s": 27455
+      },
+      {
+        "p": "assets/materials/Animal_Insect_AB.png",
+        "h": "0fdac3ec9762e9d5bc1c7538c4332f5c150c8fb2c5f4548659e4ef00fa70e667",
+        "s": 35974
+      },
+      {
+        "p": "assets/materials/Animal_Insect_AG.png",
+        "h": "3c754a7a3d97a9d4e94762c7cda65e57d68b9b0a50d890a2ef3622465f68c25a",
+        "s": 32441
+      },
+      {
+        "p": "assets/materials/Animal_Insect_AH.png",
+        "h": "cb058b129e13ecdd30f6ff749992996e006ab316a51ebeffdf02250639271a8d",
+        "s": 26720
+      },
+      {
+        "p": "assets/materials/Animal_Insect_AI.png",
+        "h": "ea117438bf1bd16a878daa8de2f3bbb9a9a0e0b00309afc1c34cc660496d7ffb",
+        "s": 49132
+      },
+      {
+        "p": "assets/materials/Animal_Insect_B.png",
+        "h": "6b5dc5508f51dfbaab2d1bcdba08a797a632e703ccc71277e689a0d81d2ae3ca",
+        "s": 33742
+      },
+      {
+        "p": "assets/materials/Animal_Insect_C.png",
+        "h": "71ba179ab566f5a19720ab1e1f1912da7c397f075990006968f855be320ec9be",
+        "s": 25482
+      },
+      {
+        "p": "assets/materials/Animal_Insect_E.png",
+        "h": "4972597bcebc7290f88b38ec49c8e7ec5ae0b9c10444457aebbfea3894decd6e",
+        "s": 29741
+      },
+      {
+        "p": "assets/materials/Animal_Insect_F.png",
+        "h": "a01e2a1b8d27b1d3338fc98d73e1bed3c2f2c4ea80806e34d9c112c82622481e",
+        "s": 36974
+      },
+      {
+        "p": "assets/materials/Animal_Insect_G.png",
+        "h": "d19106b86bc9db3085b259180ed0ce152fcfb674c8e9ed13557b75f8592fd374",
+        "s": 33525
+      },
+      {
+        "p": "assets/materials/Animal_Insect_H.png",
+        "h": "a33e2e6b8c4a2f78a9911901fa3a284810716454cdd2dbfd4a93748e17299cd2",
+        "s": 30187
+      },
+      {
+        "p": "assets/materials/Animal_Insect_I.png",
+        "h": "707a848a783d2bd699f2a39665dd83c2b65f35de2004bd8abe342ef803cc540c",
+        "s": 26027
+      },
+      {
+        "p": "assets/materials/Animal_Insect_K.png",
+        "h": "f19e60708e71e9489f15d5132bc456d19d4ea4cf08bd09fc083352bfc9fc72f0",
+        "s": 13681
+      },
+      {
+        "p": "assets/materials/Animal_Insect_M.png",
+        "h": "92b607c92f74da6f3c81dbb9c03264d9ba373b5108f981159b3bafb5821c5e1e",
+        "s": 22190
+      },
+      {
+        "p": "assets/materials/Animal_Insect_N.png",
+        "h": "8ebae7e76f384e8664abf9c9a8f0065cd7ec36db27dcf54c693a85f2cdb89114",
+        "s": 37988
+      },
+      {
+        "p": "assets/materials/Animal_Insect_O.png",
+        "h": "1f853bfd4c0b49157ef6f16d2df16d47ab49e013382a59fa8ce2bed6b3c87b5f",
+        "s": 13707
+      },
+      {
+        "p": "assets/materials/Animal_Insect_P.png",
+        "h": "60134457f13ffd8f58f813f810d9f84c5f82877d2966cd574a76aa3266440da9",
+        "s": 34898
+      },
+      {
+        "p": "assets/materials/Animal_Insect_Q.png",
+        "h": "b8d4b2cd640d9f1b26aff83341b46a4207653740f055870e2d5dedb5f326acc0",
+        "s": 38213
+      },
+      {
+        "p": "assets/materials/Animal_Insect_R.png",
+        "h": "a9b44d4a2cdca664732ba9c5c7950335ea0829f9e38392f1f439916bbfe17ce4",
+        "s": 39588
+      },
+      {
+        "p": "assets/materials/Animal_Insect_S.png",
+        "h": "85561e5d1064ae75e79824bf16ea253bbf7fcd418773c21095d99addefee45d8",
+        "s": 22084
+      },
+      {
+        "p": "assets/materials/Animal_Insect_T.png",
+        "h": "b74c6700a9180c111fac59346fb8746e82a5a0d37f65c447378f0a05b9c7018b",
+        "s": 26133
+      },
+      {
+        "p": "assets/materials/Animal_Insect_X.png",
+        "h": "11f03bd0d4771254b06d3d9db89b804fba42697d67510dec72569cadd4180150",
+        "s": 21291
+      },
+      {
+        "p": "assets/materials/Animal_Insect_Z.png",
+        "h": "ac16918ab5524d5e80beb7a344cb77f8d1bcef3510362b4c33c06d591ca5bf5c",
+        "s": 13016
+      },
+      {
+        "p": "assets/materials/BombFruit.png",
+        "h": "d9e81b849637ca3c7ceb4d67bb44658f63dee4a785505092e94bde0fa40bee63",
+        "s": 46992
+      },
+      {
+        "p": "assets/materials/ConfusionFruit.png",
+        "h": "e0e082bd02799f926538118220c4672f438092a9f250bd96b11369ed953de2af",
+        "s": 45994
+      },
+      {
+        "p": "assets/materials/ElectricalFruit.png",
+        "h": "64692acfe2f45be092e756d3f929bbf009285640373a07f371426dded62ddd9a",
+        "s": 30895
+      },
+      {
+        "p": "assets/materials/FireFruit.png",
+        "h": "9ee69cedce6e2c9ecc6dffa2805565e5624f58030616a7a0102458779a318507",
+        "s": 47498
+      },
+      {
+        "p": "assets/materials/IceFruit.png",
+        "h": "d25ded3436828694514b38f2460c612c28e67c589e67663b68f0ef89fe8d7c48",
+        "s": 41738
+      },
+      {
+        "p": "assets/materials/Item_FishGet_A.png",
+        "h": "1cdb1f605e6e2d26b3fe93905c114e78646d7ca2cfa9d08beb1f0a7ac2dbb59d",
+        "s": 34783
+      },
+      {
+        "p": "assets/materials/Item_FishGet_AA.png",
+        "h": "15941e853ed036516a6409f03f179e67c8d5345e093d17ef12cb12ee6a19bf29",
+        "s": 39828
+      },
+      {
+        "p": "assets/materials/Item_FishGet_AC.png",
+        "h": "61edf1d9622a009a0defee5d559dbde894dc113501d9fa76b66de4c21b33f8bc",
+        "s": 36805
+      },
+      {
+        "p": "assets/materials/Item_FishGet_B.png",
+        "h": "0f1c214a06ecdc1b2ac84ff04ec25d938d22684b07621565a777c65104ba05ad",
+        "s": 47513
+      },
+      {
+        "p": "assets/materials/Item_FishGet_C.png",
+        "h": "0cef99f4304c8b9efdd3009339b164df097fc044d22f5ff16ca8d8806e494781",
+        "s": 28946
+      },
+      {
+        "p": "assets/materials/Item_FishGet_D.png",
+        "h": "edfc2c16675956dde177438b083d96aad57f375c5949fdea33fca14a6df38266",
+        "s": 28220
+      },
+      {
+        "p": "assets/materials/Item_FishGet_E.png",
+        "h": "2bc469d4998f132619d33d90d80ccc5fc0b1274079c4bf9299b7e22b542ddb3d",
+        "s": 36816
+      },
+      {
+        "p": "assets/materials/Item_FishGet_F.png",
+        "h": "1788d07c61a80a9cda9002882e75cefe0ea1c051844c234aba6282217979e2b4",
+        "s": 39724
+      },
+      {
+        "p": "assets/materials/Item_FishGet_G.png",
+        "h": "1b160f8475aa0b00b2cd688e86f0b83b47b860dd9cc31132a8aa5fce5043e055",
+        "s": 39657
+      },
+      {
+        "p": "assets/materials/Item_FishGet_H.png",
+        "h": "b2f5db0ef276c3a6988d2f7a123908706f58d6d7f984c1f399b3594479ad6ca5",
+        "s": 38862
+      },
+      {
+        "p": "assets/materials/Item_FishGet_I.png",
+        "h": "9ddb1ae12111e609de4b5505d439797200ff46a40166435d7ec95b7734f67483",
+        "s": 39215
+      },
+      {
+        "p": "assets/materials/Item_FishGet_J.png",
+        "h": "1f1f6e4f29e764741dfe971d92357cfd63aacb8b9eb1f5876e950a313351cbdb",
+        "s": 28129
+      },
+      {
+        "p": "assets/materials/Item_FishGet_L.png",
+        "h": "a33624d3e26b8c4cb35a67d6030ca9a0a5d894d786ef3e029d0ff15c081c49ad",
+        "s": 38207
+      },
+      {
+        "p": "assets/materials/Item_FishGet_M.png",
+        "h": "1e0058c51d9563762e448dc3233a6dddc11a08023ba62f7d173a7ba37a11431c",
+        "s": 30324
+      },
+      {
+        "p": "assets/materials/Item_FishGet_X.png",
+        "h": "a75f36a50d10c08670b88645b6282293c2a7268795e4073d1ac8c9d734a5b0db",
+        "s": 27554
+      },
+      {
+        "p": "assets/materials/Item_FishGet_Z.png",
+        "h": "0c656f59413a7153b0809f791e7430bdd29cc70e54d600e33622b2a30e0a7469",
+        "s": 37136
+      },
+      {
+        "p": "assets/materials/Item_Fruit_A.png",
+        "h": "488b0a9caf77a978b9f38844032417c67147b4dbec0667502bc405d1734808f7",
+        "s": 27193
+      },
+      {
+        "p": "assets/materials/Item_Fruit_B.png",
+        "h": "a2d2e132e1b4eb3197393322e009569f2c946962d011ae86b2e3b945c442252a",
+        "s": 35300
+      },
+      {
+        "p": "assets/materials/Item_Fruit_C.png",
+        "h": "5a313edd4ae6ed38e3aed2e9fb5d939d7eafe63597c22cd78caf77bdca6bc2ac",
+        "s": 49484
+      },
+      {
+        "p": "assets/materials/Item_Fruit_E.png",
+        "h": "caf69c9ef12a201f0b02e72d62ad60d4b1fa7c010395b8d3fcfd116401e89c4e",
+        "s": 42127
+      },
+      {
+        "p": "assets/materials/Item_Fruit_F.png",
+        "h": "9d9b2f7ed9c326a9c61f901eda796b59e5f99c8346e971ebcdc011d08a1e6f7c",
+        "s": 63988
+      },
+      {
+        "p": "assets/materials/Item_Fruit_G.png",
+        "h": "9c1f42f75d5d2f987bf300da8d632d898dddc4b6dd0d8bd6f1852555908f5dc0",
+        "s": 46765
+      },
+      {
+        "p": "assets/materials/Item_Fruit_H.png",
+        "h": "e05fab37125b6e506ad4f67e68a19ad64681f7704b88367afa886e4d4deeaa80",
+        "s": 43938
+      },
+      {
+        "p": "assets/materials/Item_Fruit_I.png",
+        "h": "eda9cd1f94d07dc3ac8a69fbc07d0af057be23334138bca52c02e5df0baea60b",
+        "s": 23546
+      },
+      {
+        "p": "assets/materials/Item_Fruit_J.png",
+        "h": "9fbc5426cd5d7f66881f2c870313de909aa7ac1ec4afd32fdf8de49e850a2561",
+        "s": 52497
+      },
+      {
+        "p": "assets/materials/Item_Fruit_K.png",
+        "h": "62f3b5e09ce77927838a445cb02e494b1b70a3f14ccf4e8fc66f63de08ae2eb6",
+        "s": 29299
+      },
+      {
+        "p": "assets/materials/Item_Fruit_L.png",
+        "h": "e6b75a606df3a93ac7688553c6d09d570ed7935dc9541ed9fedb206ff4ccc7bc",
+        "s": 24588
+      },
+      {
+        "p": "assets/materials/Item_Fruit_M.png",
+        "h": "3eee4b575e6da479deef99d35c1c06fa3d24aaad91a8ac5eb0bfe1de07fc5698",
+        "s": 42932
+      },
+      {
+        "p": "assets/materials/Item_Fruit_N.png",
+        "h": "e15563d58074eb30a516d96d71d684ca10dd46f6410bfa7d62445df44aa3d07c",
+        "s": 53138
+      },
+      {
+        "p": "assets/materials/Item_Fruit_P.png",
+        "h": "052e5658b8d9fad10db8068a5c2a4475007415fdb3e8a5ffb4ae065fd09e3e52",
+        "s": 42051
+      },
+      {
+        "p": "assets/materials/Item_MushroomGet_A.png",
+        "h": "83ee876261594362bc0d536b339d76bf34d3ff8f9c3e17d4de01d0b537e08e36",
+        "s": 35568
+      },
+      {
+        "p": "assets/materials/Item_MushroomGet_B.png",
+        "h": "100f626acefb744a06c294bccd7506aaa8c1bd6972555ab6792a3e6e9895c539",
+        "s": 48136
+      },
+      {
+        "p": "assets/materials/Item_MushroomGet_C.png",
+        "h": "ae711c0f2625bcb41ec7a177ca4159986500577634484b163decafb25e07c10c",
+        "s": 48116
+      },
+      {
+        "p": "assets/materials/Item_MushroomGet_D.png",
+        "h": "538dedc5b771a9185deb8e16e5cef0bb437a3e0d7b3ce98e4a4c869ffa7ac3bf",
+        "s": 60284
+      },
+      {
+        "p": "assets/materials/Item_MushroomGet_E.png",
+        "h": "c9d3f392353c83ff42db8f017952ece8db8abc061d1847e1a7803303569cf90c",
+        "s": 45969
+      },
+      {
+        "p": "assets/materials/Item_MushroomGet_F.png",
+        "h": "1b6ec1bf419792d33e616825180a996f76b95d54d7b9c95ee4c781669a80f026",
+        "s": 36719
+      },
+      {
+        "p": "assets/materials/Item_MushroomGet_H.png",
+        "h": "982ecde8f3729c69e8fe0c6e55bcc11ff99f463f551822e8363a9ab4e59476c6",
+        "s": 45949
+      },
+      {
+        "p": "assets/materials/Item_MushroomGet_J.png",
+        "h": "c32c7e7d1ebaa3941345d1f3961eb3f1e56fcf0d9e09a5423a6308cd189245f3",
+        "s": 32286
+      },
+      {
+        "p": "assets/materials/Item_MushroomGet_K.png",
+        "h": "5b371619ceb9b6b170bf0f3d814333f4ac977570c07f2ac6dfc93ad5e0ac3545",
+        "s": 42040
+      },
+      {
+        "p": "assets/materials/Item_MushroomGet_L.png",
+        "h": "062f4c499c039bb18f2203ee227495f3356e4d95f2599c2662bd5e57d894b8aa",
+        "s": 45579
+      },
+      {
+        "p": "assets/materials/Item_MushroomGet_M.png",
+        "h": "2ede285b41bc9003e19d56171c0caa4406c42a679f178768807b6d58d5a1a9ab",
+        "s": 48927
+      },
+      {
+        "p": "assets/materials/Item_MushroomGet_O.png",
+        "h": "7db9847bba4d853d584a103b55549e4539b629ef84cdd0a0ac9bfbec3ffccaa3",
+        "s": 34756
+      },
+      {
+        "p": "assets/materials/Item_MushroomGet_P.png",
+        "h": "4d8c6a54d3b0f177513604407c01d9b1a2d74e659e02b9f563e8b2ff6e320acf",
+        "s": 48902
+      },
+      {
+        "p": "assets/materials/Item_Mushroom_N.png",
+        "h": "0cd0e3226c1357ffcce1837cd987a5869cd139f3f75a05c549c9289338fc6dd7",
+        "s": 60891
+      },
+      {
+        "p": "assets/materials/Item_Ore_A.png",
+        "h": "b05913b9ac3360b980bdacb2ad23e73348bb324ccc666fdc73c1c19864de0777",
+        "s": 28850
+      },
+      {
+        "p": "assets/materials/Item_Ore_B.png",
+        "h": "e4e9dbd86856cf796d5c590cee6e64e218f1da0160d45a870ece29450cb3c332",
+        "s": 44185
+      },
+      {
+        "p": "assets/materials/Item_Ore_C.png",
+        "h": "d0ee25ff9915681bacd7b2cb49c985bc951275ba255b7f4804eb36c887342294",
+        "s": 39898
+      },
+      {
+        "p": "assets/materials/Item_Ore_D.png",
+        "h": "0c81edf9befd31e01424528aebcbd27a28686fc57823b95a63416820c19ae8b2",
+        "s": 36762
+      },
+      {
+        "p": "assets/materials/Item_Ore_E.png",
+        "h": "f00224340ee6d31bf01c6f1427c41589a56c4827a630864362eb65c441d3f8c6",
+        "s": 47689
+      },
+      {
+        "p": "assets/materials/Item_Ore_H.png",
+        "h": "1a031c997d9e8a276f0bee06877a08527a292fc5f44bf81602b386517da32073",
+        "s": 45319
+      },
+      {
+        "p": "assets/materials/Item_Ore_I.png",
+        "h": "7fa5beb390cd79faf8786695994e37eb0720a4d49e3b6254f5232964123b395a",
+        "s": 36257
+      },
+      {
+        "p": "assets/materials/Item_Ore_L.png",
+        "h": "4d5517bf831d888e7bec2ecaec745b3dfcb74c58cef8249d131929e1385d2941",
+        "s": 37299
+      },
+      {
+        "p": "assets/materials/Item_Ore_M.png",
+        "h": "24747a824c4e00dab3b8b072a8de69ad9d14c096339cad88d6f3d9d2d77d87f2",
+        "s": 59003
+      },
+      {
+        "p": "assets/materials/Item_PlantGet_A.png",
+        "h": "68333b5935f0afa25ff5baab8704276311581d2be60b43bd018d592646b84866",
+        "s": 49579
+      },
+      {
+        "p": "assets/materials/Item_PlantGet_B.png",
+        "h": "7b778e84cb24866cda2ea4d908214353407aa2542843d83c267a284f64cd7684",
+        "s": 28980
+      },
+      {
+        "p": "assets/materials/Item_PlantGet_C.png",
+        "h": "ba06ece0814731922d56e6ae23c9b1d78b80819944247626d0760d591e883102",
+        "s": 44363
+      },
+      {
+        "p": "assets/materials/Item_PlantGet_E.png",
+        "h": "a4b700bf4493eb88b36deca2097b4f517130e59a18ed50b3a5909ada50b310ca",
+        "s": 39195
+      },
+      {
+        "p": "assets/materials/Item_PlantGet_F.png",
+        "h": "f9c20f4cae6f31443c6e75bf5a8f17e9d30b8af0783574475aef525921f61e65",
+        "s": 39445
+      },
+      {
+        "p": "assets/materials/Item_PlantGet_G.png",
+        "h": "5f7dd4acbe9890cb7adbe1e2aa09062cc542d40f937f1cb140a9c0853e73e7f0",
+        "s": 32479
+      },
+      {
+        "p": "assets/materials/Item_PlantGet_H.png",
+        "h": "c328f2629a0119dfb7dca72732170e4f4f5b788035b6171dff301c0e16991849",
+        "s": 44704
+      },
+      {
+        "p": "assets/materials/Item_PlantGet_I.png",
+        "h": "c88ca232e290c4807cc4086e20493a3e0c9ebbe13e621e9284a60a5b1570b790",
+        "s": 40304
+      },
+      {
+        "p": "assets/materials/Item_PlantGet_J.png",
+        "h": "ce8584f562705990a1a3ba759ab94c568572d90e62abe45d095d233a6c40f87c",
+        "s": 52523
+      },
+      {
+        "p": "assets/materials/Item_PlantGet_L.png",
+        "h": "299238c4689764cd3562b596b44d6e603f90bdc0b900caf49f3d91c158491ffb",
+        "s": 40054
+      },
+      {
+        "p": "assets/materials/Item_PlantGet_M.png",
+        "h": "0e101dffe3c2867e09094deb617c620a2d55ebf108bf3925277d6c7c4cd5ffb3",
+        "s": 25117
+      },
+      {
+        "p": "assets/materials/Item_PlantGet_O.png",
+        "h": "00672bd6fedbc3e575df9406dd92c2ad7be7b2936a1e31bfb0e66857492df67b",
+        "s": 43664
+      },
+      {
+        "p": "assets/materials/Item_PlantGet_Q.png",
+        "h": "3819a1b9c2f085884839924c577ff71e9d28d26378e82d6b7c6746d651d8b518",
+        "s": 29301
+      },
+      {
+        "p": "assets/materials/Item_PlantGet_R.png",
+        "h": "ddc806e2ee1a26203cbc15ae4cc4033b9a7337263c163ab63ed8f21ff6f197e4",
+        "s": 46016
+      },
+      {
+        "p": "assets/materials/Item_PlantGet_S.png",
+        "h": "6f4620d3d64b28da14d0d0f905acfe41f9a1c6551e4fb35bad73bb282030dadb",
+        "s": 27397
+      },
+      {
+        "p": "assets/materials/Item_PlantGet_U.png",
+        "h": "027c60a39d8bdfc69c0c23e79e8c079c7f9e95c36534bad14a113c948a27de20",
+        "s": 51116
+      },
+      {
+        "p": "assets/materials/LightFruit.png",
+        "h": "d00f9d8a623b69c15f3ecdc47cbf3f308bbc0709bf64ec5c9343e4ca31ff8901",
+        "s": 38568
+      },
+      {
+        "p": "assets/materials/Obj_MineralBury_A_01.png",
+        "h": "9f07b7c81e4dd09b8e9607927a55c6f139dc7ee44d980f122ccd8662546ccf20",
+        "s": 27531
+      },
+      {
+        "p": "assets/materials/Obj_MineralGrain_A_01.png",
+        "h": "1a031c997d9e8a276f0bee06877a08527a292fc5f44bf81602b386517da32073",
+        "s": 45319
+      },
+      {
+        "p": "assets/materials/Obj_MineralGrain_A_02.png",
+        "h": "7fa5beb390cd79faf8786695994e37eb0720a4d49e3b6254f5232964123b395a",
+        "s": 36257
+      },
+      {
+        "p": "assets/materials/Obj_MineralGrain_A_03.png",
+        "h": "4d5517bf831d888e7bec2ecaec745b3dfcb74c58cef8249d131929e1385d2941",
+        "s": 37299
+      },
+      {
+        "p": "assets/materials/Obj_MineralGrain_A_04.png",
+        "h": "f00224340ee6d31bf01c6f1427c41589a56c4827a630864362eb65c441d3f8c6",
+        "s": 47689
+      },
+      {
+        "p": "assets/materials/Obj_MineralGrain_A_05.png",
+        "h": "0c81edf9befd31e01424528aebcbd27a28686fc57823b95a63416820c19ae8b2",
+        "s": 36762
+      },
+      {
+        "p": "assets/materials/Obj_Mineral_A_01.png",
+        "h": "9f07b7c81e4dd09b8e9607927a55c6f139dc7ee44d980f122ccd8662546ccf20",
+        "s": 27531
+      },
+      {
+        "p": "assets/materials/Obj_Mineral_B_01.png",
+        "h": "b05913b9ac3360b980bdacb2ad23e73348bb324ccc666fdc73c1c19864de0777",
+        "s": 28850
+      },
+      {
+        "p": "assets/materials/Obj_Mineral_B_02.png",
+        "h": "b05913b9ac3360b980bdacb2ad23e73348bb324ccc666fdc73c1c19864de0777",
+        "s": 28850
+      },
+      {
+        "p": "assets/materials/Obj_Mineral_C_01.png",
+        "h": "0fabd24daaae945b8980c9c257d7146febe456b132756323bf0bc9dd96a519d6",
+        "s": 41161
+      },
+      {
+        "p": "assets/materials/Obj_Mineral_D_01.png",
+        "h": "4d5517bf831d888e7bec2ecaec745b3dfcb74c58cef8249d131929e1385d2941",
+        "s": 37299
+      },
+      {
+        "p": "assets/materials/SmokeFruit.png",
+        "h": "093bc0b747e4c759823a6fe0dda954186629888dc97c540915598db64482f1ae",
+        "s": 47006
+      },
+      {
+        "p": "assets/materials/WaterFruit.png",
+        "h": "62552c1838b98a2aaba8dd4d27a4051389c004c9a6c7c24819d9bdb5bd3f62c8",
+        "s": 39877
+      },
+      {
+        "p": "assets/qq-group-qr.jpg",
+        "h": "2c1385ba6bc2fd751d6ce4dfe040d44ace1715d9feca8ed2234f543bcda0ace2",
+        "s": 64260
+      },
+      {
+        "p": "css/settings-page.css",
+        "h": "e1a8d807896db4d124152088b23561a7a9609871e2c305b79b3fc7cb3a42ad85",
+        "s": 12362
+      },
+      {
+        "p": "css/style.css",
+        "h": "1e4d4c48d5a6ce5acaa723bbb06eea9ce87140619bee42302edd6a343b92fe77",
+        "s": 84171
+      },
+      {
+        "p": "data/area_cave.js",
+        "h": "7a108d071f8526d1f00f1de699ea4f8c82b2cd57297023c58a9575fb090339af",
+        "s": 222824
+      },
+      {
+        "p": "data/area_depths.js",
+        "h": "3565ffdad9adc69336d516902f1efb239da93ee00d8afa1fd35ec16cde984fe7",
+        "s": 326359
+      },
+      {
+        "p": "data/area_sky.js",
+        "h": "23739994397ac994cd16957f905aabd339c07e5fc5a1a804d81f28319915b74b",
+        "s": 22267
+      },
+      {
+        "p": "data/areas.js",
+        "h": "43b28c9edf1945746281d3171fc8e4387d77976e50dc04b7e2c921e128d35de0",
+        "s": 100928
+      },
+      {
+        "p": "data/armor-upgrade.js",
+        "h": "f987e296c15810363334118e642f0b289838d1fbe4cfbe8b071f88a4dc3bfce6",
+        "s": 85820
+      },
+      {
+        "p": "data/armors.js",
+        "h": "b9da8b4269d3806b856749a4b43d3f4fe42528c1a382b3c4f2cf907c498db2c1",
+        "s": 129422
+      },
+      {
+        "p": "data/blueprints-preset.js",
+        "h": "2a62f9fddd243cf5b531343c8c36815737ebab9ff5bce9e365f778e1f4b65a8e",
+        "s": 36539
+      },
+      {
+        "p": "data/catalogs.js",
+        "h": "c0f348386cd86325bad2cad1edea512f8cac7ca41fffdd3be4c4ad3bd028e88a",
+        "s": 25201
+      },
+      {
+        "p": "data/catalogs.js.bak-20261107",
+        "h": "08ffdd9f483023356dab96625253fc3b65b7e2104530901919ee7b72c2b35abe",
+        "s": 22959
+      },
+      {
+        "p": "data/changelog.js",
+        "h": "1d9e5efb859d02cbe6423eee9f8d87c7565c4f7ba5814d761f58789e3391c358",
+        "s": 5953
+      },
+      {
+        "p": "data/chests_official.js",
+        "h": "9c3685fd32ddccb5a8cd44cfdd0fba321bc252ac537441949fdf6984b8ebf88e",
+        "s": 404274
+      },
+      {
+        "p": "data/dispenser_info.js",
+        "h": "7b318508c25ac12b2e66ae410a1d343dd17ceaa541ebaceb1164df2eaa887cae",
+        "s": 5135
+      },
+      {
+        "p": "data/dragon_paths_rom.js",
+        "h": "ff54c5225aced5ac9c555d8fa62f7871072fb5e56060455fe73541c496800402",
+        "s": 59035
+      },
+      {
+        "p": "data/equip-durability.js",
+        "h": "f213cd104bae81bcefac8c5d196aa9861e23d289d33fbfbf43b30c20d84ca130",
+        "s": 5270
+      },
+      {
+        "p": "data/equip-names.js",
+        "h": "b8ceaa3152e3cfb244dd54b0f37d78dd199d78e2983ab576bf208aa78d9f053f",
+        "s": 8087
+      },
+      {
+        "p": "data/explore_save_map.js",
+        "h": "5d285028d7c7ac1ce64154d13b430df7d2a2a99a80bde865eb272e3cb2598232",
+        "s": 100489
+      },
+      {
+        "p": "data/fuse-names.js",
+        "h": "db79d66a10ff4cd20477e473ac50862d33073d73fe2a70a362849bd203cc1dc1",
+        "s": 2564
+      },
+      {
+        "p": "data/guides/quests_adventure.json",
+        "h": "bdb846ab430e8042619497ef3e183b3885272959f270ab6dde902084f5fbf8d6",
+        "s": 60176
+      },
+      {
+        "p": "data/guides/quests_guide.js",
+        "h": "e088aa3b76d19f568f5dd070365b961e4587741f4f9e4e2e4ac56eda42d7d1a8",
+        "s": 274162
+      },
+      {
+        "p": "data/guides/quests_main.json",
+        "h": "5b8d501e26c7dfdfd1bf0208cb5b3cdb68bd7fb2b901fd2c732294c569e869b0",
+        "s": 29759
+      },
+      {
+        "p": "data/guides/quests_shrine.json",
+        "h": "1011c96b8cc0fdae5c1e9f03e966f75dbd826f9daed48c84b4937ad8b7d931a3",
+        "s": 41726
+      },
+      {
+        "p": "data/guides/quests_side.json",
+        "h": "aa79193a22a5a94f5fe85ed14db4d6b6ef99e47d06aaed77e462317e4de63184",
+        "s": 142442
+      },
+      {
+        "p": "data/guides/shrines_guide.js",
+        "h": "c5991e2186835f6bf71a915a6dcaefdf2b88c91f9897d6b15ec12a0eaf5b74f5",
+        "s": 141972
+      },
+      {
+        "p": "data/guides/shrines_guide.json",
+        "h": "5f764e8c410a1ae47293379f22d6ea290941b47929dab4028af29ee6feaff1c3",
+        "s": 141896
+      },
+      {
+        "p": "data/heightmap_downsampled.bin",
+        "h": "df5e1b8597c128d628170af7f4682d27951eefcd906081af008d0612e4438e63",
+        "s": 60064
+      },
+      {
+        "p": "data/i18n/armors_desc_en.js",
+        "h": "53fd27ca4fe2780678f45f65349473ce1d19b5b481495614ab05486ed6b417b6",
+        "s": 22753
+      },
+      {
+        "p": "data/i18n/en.js",
+        "h": "211cda55dad7303d4168413e4332fc7d6f907a628cad442278a3b36f98679048",
+        "s": 24892
+      },
+      {
+        "p": "data/i18n/markers_en.js",
+        "h": "a98bdabcb2d18148ccd8ae78140a8aac1299964a0cfc55990d295b8c664b0a45",
+        "s": 107261
+      },
+      {
+        "p": "data/i18n/names_en.js",
+        "h": "655723bd6e47075d3d23a58993e6d482fa6eff939f5234367b4bddb2648e117e",
+        "s": 141913
+      },
+      {
+        "p": "data/i18n/shrines_guide_en.js",
+        "h": "fd99b5e3a235bf6df1b9583ccb1ac029e989d9630bbb2d4af31ef7242ee624b2",
+        "s": 120482
+      },
+      {
+        "p": "data/i18n/zh.js",
+        "h": "1a8de4579ceb23021774af81cf1f9d82ace7bbebe29bc7ddab778668e31cad8a",
+        "s": 25793
+      },
+      {
+        "p": "data/korok_challenge_paths.js",
+        "h": "adb23b055e9adbf830bfc0f3a7e359bd4dc8c4a885ce7d0015fc8f41f0461e96",
+        "s": 23027
+      },
+      {
+        "p": "data/korok_info.js",
+        "h": "c02abf24f224fb433c2d44cebb4a040f3d7c41550a2c32cc793417721021070d",
+        "s": 41847
+      },
+      {
+        "p": "data/korok_paths.js",
+        "h": "c864d4d01724d97bca87e7972849563a44cd99cff3589cc99d47d26327eeeb90",
+        "s": 40575
+      },
+      {
+        "p": "data/layers.js",
+        "h": "066c5bb4261fcf2c433295e88e071183e1df1d0c9863500df21547eb96024ebe",
+        "s": 362
+      },
+      {
+        "p": "data/map_data.js",
+        "h": "1f293f2ad49a108d88b54ce06831afeb813dfbec31ceb38746816160e66db71b",
+        "s": 171824
+      },
+      {
+        "p": "data/markers.js",
+        "h": "fa516e32f9b43e3eb7004fd5d0a4ec13ba401e71d9deb5b431d5eeeedc00be4e",
+        "s": 764973
+      },
+      {
+        "p": "data/markers.js.bak",
+        "h": "40a9a78ea1d5401192f903de5da4b38750500d98191add581b03aff7b1204a67",
+        "s": 555618
+      },
+      {
+        "p": "data/markers.js.bak-20261107",
+        "h": "dafeb6f8962ec613c6325cc7c2da65315041d03b280b58767dfdae4478f93ac8",
+        "s": 577212
+      },
+      {
+        "p": "data/mat-names.js",
+        "h": "45ec7b0cb3527d3d6dc3f2ee2a2463389be0ea68dd08c8d4bed9abc925f1af42",
+        "s": 23958
+      },
+      {
+        "p": "data/mat-names.zh-TW.js.bak-20261119",
+        "h": "38d0a1939646837992c3c9247e1fcd2b93ee8b13d0fb388bd16ce06b1f6322da",
+        "s": 23902
+      },
+      {
+        "p": "data/materials.js",
+        "h": "0399c964786ec701b108a759256a2c4b8de6daae2be74ba59aab3719e9ea5f29",
+        "s": 1356871
+      },
+      {
+        "p": "data/materials.js.bak",
+        "h": "cde9e0ed093137fda42c33abf55a98f055952d9ab25b3492c2b57b3237e15d1c",
+        "s": 913240
+      },
+      {
+        "p": "data/materials_sky.json",
+        "h": "a65cd76bead986588416c2a1e20475098a8939cb43677f16d41128f8e78e2467",
+        "s": 126887
+      },
+      {
+        "p": "data/pois.js",
+        "h": "5d4567101f57b2510cf866f1fec2ac3a14feabb98ad6f175176f1d899d6aad05",
+        "s": 155391
+      },
+      {
+        "p": "data/shadow-weapons.js",
+        "h": "678a7c5324421d7e6674baafe28d293ae5342f157cf2a06e390ca9f28bfe7678",
+        "s": 14251
+      },
+      {
+        "p": "data/shrine_entrances.json",
+        "h": "88db700ccb6e6d96941a17275727e50c23318200872f598ca4ca948912455883",
+        "s": 33170
+      },
+      {
+        "p": "data/task-plan.js",
+        "h": "2aa28ea4c54fac48668292e3c9bd138219e157117063b7accee722659a058af7",
+        "s": 593978
+      },
+      {
+        "p": "data/task-save.js",
+        "h": "13adf6ccd941cad533ffdf358222cece860c78a8ecc5eeeda3b4a37c6f2d1268",
+        "s": 44449
+      },
+      {
+        "p": "data/task-save.json",
+        "h": "e30cffe9de61d21fcfba51aede803925f43319c141fcfde277dcd34166d7515a",
+        "s": 35506
+      },
+      {
+        "p": "data/tasks.js",
+        "h": "6180869d97a7b77a544d987833b193b204d0c46f3a5495b35deaedc75f4a9ac7",
+        "s": 408357
+      },
+      {
+        "p": "data/totk_save_hashes.js",
+        "h": "8977864b1df6f1e5fd26106e2588c025e94c8193c6ca65659b0ff1e4792f62c2",
+        "s": 123357
+      },
+      {
+        "p": "data/world_xp_data.js",
+        "h": "7522d6b18826162b9b6cd8b86fdfba4de52532a3ef0d64a3953126811aaf7fdd",
+        "s": 2551
+      },
+      {
+        "p": "index.html",
+        "h": "c3163769cd3fedd5a3c8c5875bd017f03c2d1b94d0ec2637942ce1b55229ce3a",
+        "s": 44044
+      },
+      {
+        "p": "js/adv-settings.js",
+        "h": "b932acd6216bc19cc6ef4bb66e072191989fd057f675fade777b5c4687bec499",
+        "s": 47332
+      },
+      {
+        "p": "js/app.js",
+        "h": "409b7067a71cbea0845d78dce6cb6907e43e4f5dc795e4e91650ee27293439da",
+        "s": 234871
+      },
+      {
+        "p": "js/armor/armor-enhance.js",
+        "h": "57b797a385fa7b323639824efee147ebe37303b691310b0feb8b72fbba9b051b",
+        "s": 18598
+      },
+      {
+        "p": "js/blueprint.js",
+        "h": "c7830777eb4effd86bd921f8e580a7ec152d88494caf56c82afc94d3525dd19b",
+        "s": 12487
+      },
+      {
+        "p": "js/card-layout.js",
+        "h": "66a7781583ccb38e8d5294793f46d14a770b8416e05e1b68cfa167945516edd3",
+        "s": 5192
+      },
+      {
+        "p": "js/dragon-layer.js",
+        "h": "f183333bd6da61b84c891c1eb765d8cde894d4a8efd3a5fb7d1425d0bc804cbf",
+        "s": 13362
+      },
+      {
+        "p": "js/explore-auto.js",
+        "h": "1d2815f6a205053e50719dd1be7417582048269f5d59ba1bdfbc06345ac8697a",
+        "s": 12025
+      },
+      {
+        "p": "js/i18n.js",
+        "h": "c449814030cfd7533c902837c29761227c854f6a87d31a1d300ea45c80f0b4dc",
+        "s": 15987
+      },
+      {
+        "p": "js/korok-layer.js",
+        "h": "2c2efa3750313e0d0217d185f577c1f479a49f309e0774a7b9e39bb605204af4",
+        "s": 12056
+      },
+      {
+        "p": "js/korok-nav.js",
+        "h": "719562e03c37dc4bb09662b9850f1fc010a3b17cba177c33853950e132a0faff",
+        "s": 11590
+      },
+      {
+        "p": "js/live.js",
+        "h": "6ed6d481b298c48e97b3d6a4976530b0336f2341d97a8d204680787b373d41b3",
+        "s": 59770
+      },
+      {
+        "p": "js/mat-auto.js",
+        "h": "2ec14a1524051d775771a9a4bba5cda53155570648ac35c5ba108029a84ac124",
+        "s": 10528
+      },
+      {
+        "p": "js/save-parser.js",
+        "h": "a0441a888a38e3077d75217e9aacc429a2128fa2324bdd0e994af53fd866d890",
+        "s": 21922
+      },
+      {
+        "p": "js/save-writer.js",
+        "h": "7215b96e33b54965a512dc1e0d276fd0e65f985ce01f3b50ec4fbce0ce863306",
+        "s": 48685
+      },
+      {
+        "p": "js/settings-page.js",
+        "h": "9d10d76ca209917dc3d4090c022faa987147882ab24cedb50601f5699f2f6972",
+        "s": 17231
+      },
+      {
+        "p": "js/task/task-card.js",
+        "h": "bc105e442bb31704cebeeb0f40627162a3d76d6fb97f3e86b8a1f19e00e23278",
+        "s": 98823
+      },
+      {
+        "p": "js/task/task-data.js",
+        "h": "556c3d94e086e2ea99a4a5572d2a47c663db296b5c8f8330dcaf7085b267c2e5",
+        "s": 30915
+      },
+      {
+        "p": "js/task/task-done.js",
+        "h": "f7d036354127ca0764e0e5d5f7c992df4961149c65df3bb582c18cae85bd3062",
+        "s": 6180
+      },
+      {
+        "p": "js/task/task-flow.js",
+        "h": "19ac75a4896bce65822859f7673fdf3cb5d2587b9d52b88f48ab9b8d8f1ebc36",
+        "s": 37652
+      },
+      {
+        "p": "js/task/task-panel.js",
+        "h": "8e689201536f162ebbc1c7ccbae11b01574a7592acabc22a499982d74435113a",
+        "s": 36982
+      },
+      {
+        "p": "js/totk-canvas-layer.js",
+        "h": "92ca10d7b75258e3d551576c4fddfe2be2452cd33c8c7851b066f197cc64be51",
+        "s": 36920
+      },
+      {
+        "p": "js/totk-map-engine.js",
+        "h": "54e27415d1bea3fa8a01122dcc4617b1aaa2189f73551527f328be700ae836c3",
+        "s": 68569
+      },
+      {
+        "p": "js/vendor/qrcode.min.js",
+        "h": "164fc2c1c9eaf0a03aa8dfdb855e82e41a5c6922fbad8bb3238116207e26bef7",
+        "s": 20387
+      },
+      {
+        "p": "profiles/index.json",
+        "h": "27210623307ade0565d4880cae1ce2cdbd31d051731e14311d98c6fdc0cbd32e",
+        "s": 10771
+      },
+      {
+        "p": "save-edit/editor.html",
+        "h": "9d34b515183e5f64b7a8f80f23ac1d18c397caf14c8fadf59fef5cb55ffc83a0",
+        "s": 18447
+      },
+      {
+        "p": "save-edit/save-edit.css",
+        "h": "1263429e7a49347c25e7148d51567066d22b83102ee9fc232807e3f7d92cbed4",
+        "s": 56321
+      },
+      {
+        "p": "save-edit/save-edit.js",
+        "h": "cdd849195c70dc581cdfe432c9f4541405fb4d68d08d6f3ea1543725034b5ba0",
+        "s": 77076
+      },
+      {
+        "p": "settings.html",
+        "h": "1e1f0386fd3fc4efe798dc4f9de915e31027f430f297cea8ac3187dbd16404c8",
+        "s": 25156
+      },
+      {
+        "p": "sw.js",
+        "h": "9bf23dfda431932cbff2a91b08a460b4c6813e22d4757e00481f50542b916f32",
+        "s": 4394
+      },
+      {
+        "p": "vendor/leaflet.css",
+        "h": "a7837102824184820dfa198d1ebcd109ff6d0ff9a2672a074b9a1b4d147d04c6",
+        "s": 14806
+      },
+      {
+        "p": "vendor/leaflet.js",
+        "h": "db49d009c841f5ca34a888c96511ae936fd9f5533e90d8b2c4d57596f4e5641a",
+        "s": 147552
+      },
+      {
+        "p": "vendor/murmurhash3js.min.js",
+        "h": "bd36de38c5677b88a97b4c6482c4ff5d4b666cb7fddc0e2e2c738de20f9586d4",
+        "s": 6032
+      },
+      {
+        "p": "vendor/supercluster.min.js",
+        "h": "5981fb396427d9050ae430a350d3e6175b33acd6bb1523713fa457b5ca3411d4",
+        "s": 9021
+      },
+      {
+        "p": "voice-memories/README.md",
+        "h": "73fa4266369df3c2e56b6adfcf28e161889c6a9528d6fc81c45a5d58cd9cf5e4",
+        "s": 2595
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_001.webm",
+        "h": "0dc862bda56d0fafd2f5facadf50a0aa8cb7aded19041ec2983ecb76e83c465a",
+        "s": 82377
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_002.webm",
+        "h": "0715c5c9e36919b44211e84aace8d9c433b40fabca65574ecd64b26dd9a1fab3",
+        "s": 61437
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_003.webm",
+        "h": "ef9d1736e8449d6437d826975c6951e002449bba64f6d1187861b689d80047d4",
+        "s": 45426
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_004.webm",
+        "h": "dd3cb7b4b6d79c744cab433c63c739e1a572f0f977d363c26807f1079f0f8fa2",
+        "s": 61962
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_005.webm",
+        "h": "a955509835f6079905243eb9d5b352d0325e4a903d4fdb04c4d9492e581baf3a",
+        "s": 46928
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_006.webm",
+        "h": "7c404e08a277d6fbcd059e1cb19e8ffa511a82ee8affc2880d1e68c1f2fc3c26",
+        "s": 49319
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_007.webm",
+        "h": "f46b3adf4e099f8fac76c5636f62718e4e2f2226a2e1a3b49c74a4175e80935d",
+        "s": 52729
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_008.webm",
+        "h": "b4ed968e08633d85d118539392ffcb1821da41974154b02a1d3c1fba604cec92",
+        "s": 56309
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_009.webm",
+        "h": "7a1254e4635d15460f2fc8930f67fe301a0a0e60cf33d8c316c94f34fe05a732",
+        "s": 61196
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_010.webm",
+        "h": "2d12a093a7bfac034c3316b160beebd34481c5dffd171f42fdabfe38b68c8a37",
+        "s": 47847
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_011.webm",
+        "h": "faaf84b8d015227c351db5731d2e410011a1fd974442edbf352867dce4da4772",
+        "s": 66595
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_012.webm",
+        "h": "a8d08acdc8d3692229548f2a194efcc30dcc2da51675b384134b0abb84373f5e",
+        "s": 59837
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_013.webm",
+        "h": "7c12a0f6b16ef5b8116ec3bd85456e5e1d5b6ce094ec6ac2b98229ea18dfa1df",
+        "s": 42006
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_014.webm",
+        "h": "c2be81f808527ed5fc321414375459744836f59957c0fbf37e1f193c35c55fb6",
+        "s": 70929
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_015.webm",
+        "h": "e478034862005e454e45b030172f1e968a1a8d5226e9aa5ceeb0661494210d0a",
+        "s": 59090
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_016.webm",
+        "h": "64e5c8d6d1ee570d9572f2132c2030330e6bd13337510d0cb6c7a57d1e6ce9a0",
+        "s": 74971
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_017.webm",
+        "h": "658f46b8038636ea9a004a0adf535d3193bc4012e7275d69ad60552411820a63",
+        "s": 48095
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_018.webm",
+        "h": "872ddec77cbfc4e51a14f84d765c92221a1f9beb017199cf464d63e3a5e8ab30",
+        "s": 49905
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_019.webm",
+        "h": "5f3c7c9ec24db9208efee55e299c78f09ea952f1469d6fca6912519873572d04",
+        "s": 62409
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_020.webm",
+        "h": "01719898c3a6a67fe78e990ff71d4ae570d70caed79cb46d773589c95865391a",
+        "s": 68869
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_021.webm",
+        "h": "c114ebd14d107baacad5cbc8fceeed0bd210e994d62afc9279e00b2b069e406a",
+        "s": 40468
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_022.webm",
+        "h": "6f184cd2a295e7ea327f699ab1699465a49c84aa2449a0f6b668d55be9a2241d",
+        "s": 59941
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_023.webm",
+        "h": "e8a56fc01475779987d7f302e47f4edd0345936f0e9735866061cd2ca802151c",
+        "s": 52846
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_024.webm",
+        "h": "e858322c919126af703ec0a5f29ec1abcbf1cd58139e93ac242b51f51e65e588",
+        "s": 50724
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_025.webm",
+        "h": "6f2f04ee350dd977c83fc8c32c16f3df67f4f2df9eb5527e3ace26303fd425ef",
+        "s": 56756
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_026.webm",
+        "h": "cd2ec6334e56de657f7d6e36ad01dfb460c959670eb7fe606fa7d2b7d0d58215",
+        "s": 79268
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_027.webm",
+        "h": "db244cc95ea6c7fd11d94e7831bbc71d739eb7d7b0574baf347ea9db03bd7c86",
+        "s": 41068
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_028.webm",
+        "h": "f67bae68328e70b89f225e5494b6cae65938668524c368d64f3b1c5dabe18c99",
+        "s": 37844
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_029.webm",
+        "h": "6401356b8d140ce0f8e73471004aec4ec01ee563167cbb1ab3c6a8707b2113a2",
+        "s": 48884
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_030.webm",
+        "h": "81a8a647dbd3bf62cf324639360aa92ee7d31760531c246b413df720ceb0a62d",
+        "s": 57067
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_031.webm",
+        "h": "14facfbe6641fd73c36ef884f5fdb5058290e34dd9bdd27c2b67fbc79143126f",
+        "s": 71676
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_032.webm",
+        "h": "068c522d5e9cb4432adf8997b0142f382e94d6ace3f476466ae6502deb4de28e",
+        "s": 48893
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_033.webm",
+        "h": "b6d3fd71d01c4553776c37a74b67231df99f4a96030c26eb9eea1c857619b252",
+        "s": 72163
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_034.webm",
+        "h": "be34b1cbdd7a93c3deb2f36bab8d9b8e5dbe047b13f7b9a8a4d57157c84f303c",
+        "s": 63923
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_035.webm",
+        "h": "b6be6b4079bc5689c339e363471562447b407dfbc4baf07a4b4abe111f3a77d2",
+        "s": 60594
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_036.webm",
+        "h": "fb0b6b9aa91736b2fd8b0dbb8f188ba21598e15743ab9d24a7ec66f4851c93a4",
+        "s": 59458
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_037.webm",
+        "h": "f90c5c36ffc35068dbdbb026208f9c2f473cd161e9e0ed7d4b2f5363e4dd7f83",
+        "s": 53346
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_038.webm",
+        "h": "f158875e5ce0575c62a3eac6c9033aaa13a97a4d3064963b31e308981e606102",
+        "s": 56232
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_039.webm",
+        "h": "6e6dbc04d19b20aa5fd8ebe46e0505bd0228cf04f4d780ba67489b1682965bfb",
+        "s": 59830
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_040.webm",
+        "h": "459be9284e622f5b520359cdf12b18af36b13045cd7be18cf0ed3175364ae8dc",
+        "s": 47338
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_041.webm",
+        "h": "85daf64d89fa5b5ad22019579ac32d8acb97777135c391b623f33954fffe9c0f",
+        "s": 56581
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_042.webm",
+        "h": "11b8aedd1baa27de5f7514cd53330ba774be073169e6d3417d42695672f4bdee",
+        "s": 57340
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_043.webm",
+        "h": "6e311feb9448b370c9a4fadababee2533eae2f9b1db662a8ee5e1b3eeec2f511",
+        "s": 59438
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_044.webm",
+        "h": "42b7b896475323b2ba69b3fedec6b7481d4f0323e4f52aac7162ead781bafac3",
+        "s": 51915
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_045.webm",
+        "h": "5b85c1ae040d94dcdb9f0435291fab810eec3ba94961ec1c87a4e03502ee70dd",
+        "s": 54622
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_046.webm",
+        "h": "38f18a4f076a63b0ab40b6a5aad9bb7b5c4c7ceb72d0a2ac6b426809aeb6caad",
+        "s": 50611
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_047.webm",
+        "h": "ec76419bb65dd7713eae359bdfc48cf2da23ce971c76ad56ac7e1ed231344c8e",
+        "s": 90945
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_048.webm",
+        "h": "e841e362b7c70d327e0ed0828a8e761fa414851de35fcfc8c333296551aa0e99",
+        "s": 52759
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_049.webm",
+        "h": "4ec34edace1d1975a751489dc551db760a9014e2f00bb70e815d68b61c186f19",
+        "s": 57831
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_050.webm",
+        "h": "eb353bfafa67fd7b256ec3d513ca59637dc54872d9409d02600aad25d16f656f",
+        "s": 73587
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_051.webm",
+        "h": "cc7e80b8f3db0491151e9076579d9003118a70be03da9a80bb5686d16d293524",
+        "s": 51528
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_052.webm",
+        "h": "8c1cd319fbf5a4e22db42cdab175e51e5d5bfcaaafe08dd274936ec688db7245",
+        "s": 39219
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_053.webm",
+        "h": "547cbe5bb505ce193a97950de948ff7c6028298a320760946b92c39581c45cd1",
+        "s": 57928
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_054.webm",
+        "h": "cea1ee70b9ed98b887c942f51189eb1c40200850f2878711238ead7e0d0b688b",
+        "s": 54298
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_kohga_055.webm",
+        "h": "66bb0e2d588d4a4395bc199ed688127f4325c965cbcf49b08daae72a157d05b2",
+        "s": 53375
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_rauru_001.webm",
+        "h": "aacd49e02a391aa2e912789879403649e2ffe3d03de67ec587e7138a47347463",
+        "s": 40112
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_rauru_002.webm",
+        "h": "4b73c1dbb1de5acd918a0bb1eb667c2af8fc96fcd435761ac2bdbca173fb2226",
+        "s": 41861
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_rauru_003.webm",
+        "h": "d46e3eeef76417116ddfb898da75e10d8ad10cf2f0f26b71a63a33219c870b07",
+        "s": 44284
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_rauru_004.webm",
+        "h": "c693366a7b7f061f15e8c477fe10c4ebffa957e126486b18e38c9c73173bcd01",
+        "s": 48312
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_rauru_005.webm",
+        "h": "b91f063f4a7a0a816b9cbdc37a4e0952d080a2cdad036525fb6ae194b4faaca0",
+        "s": 51451
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_rauru_006.webm",
+        "h": "9b53c54dd86de96ecd0aecb1375157b371fb914878372e031a4d06e75db55098",
+        "s": 41914
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_rauru_007.webm",
+        "h": "3e91bcd40345b2f04508c72381f760e55199807343499664c338f9b73543fbc5",
+        "s": 42556
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_rauru_008.webm",
+        "h": "76dd16fe2c7f552a7cc9d648401a8e3409fd384d38202dcb4e457089379e5e3e",
+        "s": 43271
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_rauru_009.webm",
+        "h": "56c5d9ac4dd03f7422a2ef1e325648c36d3c37daaaa86d4a6c9ef18abe9eb954",
+        "s": 66718
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_rauru_010.webm",
+        "h": "ca3c6bde8df83cca07504bbf466dd483777ac61f9d41dd7ac2f45886e448d661",
+        "s": 58014
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_rauru_011.webm",
+        "h": "86e3de585ffdb839d94dcbcc4d450ac81bf13478c5d383e85219ebae530d35d4",
+        "s": 47465
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_rauru_012.webm",
+        "h": "91c90a8dc69c886b05a9eb1fcdbb4387bc1a8eab6db586f28d4aa05f34b0b160",
+        "s": 55227
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_rauru_013.webm",
+        "h": "27e8cdebe6a55ac0925e50452dc6925d69dc53db6d15f3951d0123179037083c",
+        "s": 56437
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_rauru_014.webm",
+        "h": "388c5082e951da6219252c3fe2cd1a23a26b844f51a994338e15e38fdac7330c",
+        "s": 42168
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_rauru_015.webm",
+        "h": "1dba5ac5eabe1249413406d1785bbd2ffdf4a6a3cb739a0b14b3e43714a7f381",
+        "s": 47254
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_rauru_016.webm",
+        "h": "52f788728f0792f041a2fb79dcaac637b9bb640ab03e669c1d1f9c7539fb1624",
+        "s": 57666
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_rauru_017.webm",
+        "h": "f38b53f84e0f2cc10b5e595e71c543131b4fc0d3fe1a8cab570b352d31fbc2cd",
+        "s": 35129
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_rauru_018.webm",
+        "h": "a75c4ddc4df09916e19e86abca462b2843845195239c60689a8d7c8d1ad86a04",
+        "s": 44683
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_rauru_019.webm",
+        "h": "21be05946b9ac7665b5435932b8dff8271f0974df8cc57c8558c405c89fa272c",
+        "s": 43490
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_rauru_020.webm",
+        "h": "5dd3197420d87847bd3115e8dbb7bb0c35cb180805962da866bb48d1bc3ab57c",
+        "s": 41427
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_rauru_021.webm",
+        "h": "13e1e41ec579e45b8e610d1d39c893f3fea9a5ade045608d159236044c81bd53",
+        "s": 31052
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_rauru_022.webm",
+        "h": "25901a16173aa08b7f121c5057ff0eadcd7f8d612b3c865979e4cc4f5e32ae9e",
+        "s": 42461
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_rauru_023.webm",
+        "h": "eba7bd5e1da3c183a811adb807b04019eb0b8f9b65765403179b48dc9c53a5dd",
+        "s": 40424
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_rauru_024.webm",
+        "h": "0099f8d266d7dee2764c3608ed8c89cebb6e2ca5f69c28f62719deacea33f626",
+        "s": 55779
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_rauru_025.webm",
+        "h": "ff10e1f815a832fb8931d9eda4a85d7a45f43deef0ea93b4a970d3d68f5af500",
+        "s": 42374
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_rauru_026.webm",
+        "h": "c934e82cc61db74913f482358d8f98cb9a101b88b2191d9a49cd1e16b284ec4b",
+        "s": 39691
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_rauru_027.webm",
+        "h": "c50fb630f2b174c4ad350c63ec53f56c9f4062dbe944769d89d84652b4968bfc",
+        "s": 39280
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_rauru_028.webm",
+        "h": "7e990235355f8e87f8f8d05d779ca395c08bff61ff51f42d4cef439293df51de",
+        "s": 48144
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_rauru_029.webm",
+        "h": "3264f9f02a42968665d75706bfadf38cf76eee9d0da59f5d8a5f8bf85ac28ae4",
+        "s": 42474
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_rauru_030.webm",
+        "h": "7cf141cea146d525d0ad2ded551930fec759fb6d290a377842f16404a0fd8f21",
+        "s": 40563
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_rauru_031.webm",
+        "h": "0dcd20c187aad15a433f799c9415786fd5a247cd9d4a8b09d070ac83be98a8f2",
+        "s": 40911
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_rauru_032.webm",
+        "h": "6f4cceb65b04b07fedc1b5e1fa206f52bab4ac678b1534d0d9bd3cee407efa5c",
+        "s": 44050
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_rauru_033.webm",
+        "h": "077125f1b4c3936b4e789fa8a616560308f0a3e0ff33a0a61b1fee24e4f463ad",
+        "s": 49659
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_rauru_034.webm",
+        "h": "8445744bd90305ad3cd44347f09eeb6053591c10745036d9aced01afc4d05df3",
+        "s": 46731
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_rauru_035.webm",
+        "h": "8b1f7faa510b2da9dbcb758a293dbbad136c116d9fa962b0fad284dc72afd423",
+        "s": 43757
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_001.webm",
+        "h": "f0ae2f75b2ba3110333f92cb191d9edd5859bc75896e56b4635498674eeff92b",
+        "s": 30322
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_002.webm",
+        "h": "a238d66675ed667b5d6d883b67ea4af741ee22877674c0f0d23f1f09c9a83244",
+        "s": 42186
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_003.webm",
+        "h": "75ffa4b4255a84b8d5bbc67eb55cc7b67ce21e33a0d3c7d4c59b2327abc04095",
+        "s": 25534
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_004.webm",
+        "h": "2a918ebd258f8e879d03a43be477f5738994b6ac126401c5c9022abfad3e01b5",
+        "s": 42713
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_005.webm",
+        "h": "465d4d7ef59718d46890e972fdb351b994f2a4fc62aa0d6a5225273b03e20dea",
+        "s": 42770
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_006.webm",
+        "h": "e83a17a3df9c60c413923cea8d54323f1d659a637178bedabc262f5cb2daab5e",
+        "s": 40217
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_007.webm",
+        "h": "f5f9a7323f5e8bd848a3e89d00865074a2c553ca879b75b5add50eaf3e707416",
+        "s": 37915
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_008.webm",
+        "h": "6a957b480187be90ca23246e74d240412873a73606898a1d11c38b083c54861d",
+        "s": 33260
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_009.webm",
+        "h": "d90fff99ca152ca546a25dd23bfc3f668e9cb171b115c9359af210f5afcc2e91",
+        "s": 40867
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_010.webm",
+        "h": "6421fe6487facc514af90d876385d09e26d69fd03adf7be3d47ec304de0ef842",
+        "s": 35734
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_011.webm",
+        "h": "816d28c6fa0f0e0d5715732710cb399c7c04d23541994387d31cca9c82389bd0",
+        "s": 40278
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_012.webm",
+        "h": "9251a4dc9d52ac62224424ba8d84ea0bcf798ca01856a69b30cc68ff737b45a6",
+        "s": 49728
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_013.webm",
+        "h": "366df440a14f9c9ad151fbe6ef9598e06a1bbb501b4e46f60a21690db708fa0c",
+        "s": 50327
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_014.webm",
+        "h": "0e7a86541d8062028623492c09b74250fc32a08644a8bb48279f2578072c0fcc",
+        "s": 48617
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_015.webm",
+        "h": "928cfd8f41afa200c7e175beb19266cf66b276323e504ff85f5d431c60169ce9",
+        "s": 27767
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_016.webm",
+        "h": "e972241eab2295f6d80152820e22f5638327eeb1f0729ee83f64cb47c682a932",
+        "s": 43395
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_017.webm",
+        "h": "0f93ed7d6b890c8d45336a5c63b494616fe3ceb915954cc1a94fd7931803e205",
+        "s": 51481
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_018.webm",
+        "h": "1032dd0690d98b6094a65e13d4cc97008ff00259853ffd0541b5900ff60287d4",
+        "s": 40608
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_019.webm",
+        "h": "6d28fd21f00bfa1468d6649058d5f6bb040182297f394b3cf1691b615cd9e796",
+        "s": 44988
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_020.webm",
+        "h": "2f8487c29beae82e9a9a42be2a03ad0369c4f579f72ac7b3c1a797dc4d4d3b14",
+        "s": 49759
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_021.webm",
+        "h": "d64e6919767e26f8f7947c531b33fa8fd7d0be088075aee02ef3150e5aefa485",
+        "s": 45122
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_022.webm",
+        "h": "9f15c97534db75dc4da6d12c51c42ab43af1a97c1048af39170d801072c5d405",
+        "s": 49183
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_023.webm",
+        "h": "b644c5c544236384ba78c503fce3036a3cece32eeb6d002798bdf3bd0c3c1e92",
+        "s": 51620
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_024.webm",
+        "h": "7e5a63fcdea590405474148e2f64419a898d4c3b3aa55f01e0c8d3c82ad149fc",
+        "s": 49753
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_025.webm",
+        "h": "a1cad0fdb7ee2e2487d4f656c0c15e43e0acae2197646a465a7d7eb5c1e42f37",
+        "s": 53585
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_026.webm",
+        "h": "031b041155a6ed46b9f39aa51b9ef05b4a01ab749c37982826543a551246a936",
+        "s": 50845
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_027.webm",
+        "h": "2f48e1cad0a1eb56a10d64e8144e5898848d77f0015ecb11da38d60edf0febd9",
+        "s": 46938
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_028.webm",
+        "h": "33a007ee4f67d53215b5a0a87b929a8816ed813d0536298258d6f1f031ec8c69",
+        "s": 50495
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_029.webm",
+        "h": "9b56d721047002d8a120871de5ac2683535da3760f35d5294afb7b0f64aed110",
+        "s": 54125
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_030.webm",
+        "h": "0b63143f965f73c1f7e72f9aa8aacc8c0fca2b0da3ba786109b7a80014d0bb5a",
+        "s": 52565
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_031.webm",
+        "h": "1d0522ec1be0ac1a156659bc218f6cb93b388b12cda841a17fc750b766ab4fb4",
+        "s": 52193
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_032.webm",
+        "h": "281d11fb4ce390851596dadaf7f852c2dc466edc523855994acde7ca2e94e231",
+        "s": 50027
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_033.webm",
+        "h": "a0744c339977eb8da77a51df9d1e2a37c9c55ffa82377a6cf414729aaed22ac4",
+        "s": 48155
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_034.webm",
+        "h": "a9ca5d1d221e73f288063fda36f92b4b2f4f684b3d3e299618cbd1550dac669b",
+        "s": 54471
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_035.webm",
+        "h": "d783e45aebab78009eaf20147b12ecae5bb689585ee0e317aafc880b6858f3c3",
+        "s": 57049
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_036.webm",
+        "h": "74fe60c8db406c0598bda40b17fae06d22f2bd278c7dde47064fbd322e6c28ee",
+        "s": 49547
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_037.webm",
+        "h": "5e9e6d6b95d8b01671cdb485fcd69a64c978bdba005043f79ae3167bb15d84e7",
+        "s": 48517
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_038.webm",
+        "h": "b7ee3eef3877e4ff841c9fe17cb170b3919ec71fc170e76421117c632712bc22",
+        "s": 50562
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_039.webm",
+        "h": "416e06a94e2f3d06781cb5f6cd191956cac54479bbc8d853ed3398b82091c010",
+        "s": 46009
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_040.webm",
+        "h": "0f6a27fa5e753dade6905704ddc93cf78003e21e24ccb4e77452777fce12d34d",
+        "s": 42699
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_041.webm",
+        "h": "3c66c2452d67ea89c25d6ebc505132dacab3bab61c99dd64da65a5540630aae1",
+        "s": 39667
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_042.webm",
+        "h": "531a3ef7139ca70e84b5f244f1304498a4879368326f5d667f28f0c7f5c2266a",
+        "s": 42689
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_043.webm",
+        "h": "037723133ee0dbf2162d25f609f6134d74ebee41eae24df2001f027830fdf890",
+        "s": 48758
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_044.webm",
+        "h": "b9cfd74fc045bc6351ff2d5aed3d43f23a20f07bb36638e6900184980a13e249",
+        "s": 47083
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_045.webm",
+        "h": "370ded76145b9f6845b23f522cfaad1a5978f40a74018c3a85182fd552134e32",
+        "s": 40906
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_046.webm",
+        "h": "03ba6c213e839ec1abd0e0290f2e1db1b41d53a10688526594e300ce28e5aef4",
+        "s": 50493
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_047.webm",
+        "h": "d46dd258880bf2d8c940ff0c8d06132d21e0ceba1dffd5cc5630caaaef9a3b1e",
+        "s": 47957
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_048.webm",
+        "h": "869e869a0f36daf5f1062edf5bc5cfcd5e205087cfc553795263b4a827d70799",
+        "s": 40244
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_049.webm",
+        "h": "8f51acfd8ec918abcd0dd89b2ae9cfdcc8e60e00f64f7e873058489d1c16b7bd",
+        "s": 51949
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_050.webm",
+        "h": "af12c68db84b8e2cd09a6fdb01b224593b91713a373d046b859efd6f4f27770c",
+        "s": 48681
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_051.webm",
+        "h": "6ca8f30aad0dbe381ec5ed8cbe37a46583deccd152d0a9b2b435eff784e57bae",
+        "s": 48438
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_052.webm",
+        "h": "eae9f2cc5d3cad19727beac5408592d44add58e2fafbdf21b7ca893c63e2172c",
+        "s": 45091
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_053.webm",
+        "h": "cdf7464be98480ea800e9994db0e867be20cc43132066a4a074a829a029967ff",
+        "s": 49141
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_054.webm",
+        "h": "15f3700081c10307a1fb2375c4e172016acacd4143b3bb3d831cc4ed60c112ab",
+        "s": 50462
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_055.webm",
+        "h": "a6305c3604183685d476c4aa7e074996ca3e9ba512a855874506b14c688fc594",
+        "s": 61362
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_056.webm",
+        "h": "8587ef4e8e5ab762c85ce5d80b99c5e256594aec1199d7901d3308ea785f118f",
+        "s": 49260
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_057.webm",
+        "h": "ab6a39e9b9e276452ffafcf851761a9df67d1cefface7aed6ab19233bdb27ff1",
+        "s": 62830
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_058.webm",
+        "h": "60b732d63a92695aa84c14182a53a9ebc6c5db709f46f7c0bb337126a8ad77ba",
+        "s": 38489
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_059.webm",
+        "h": "18c3adbbfa5d0e9e6b40b6b0e39c6dca1ec9e185cc4ab06164521795fc8e8ff2",
+        "s": 60146
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_060.webm",
+        "h": "41f2b49a953a49dffe573ef3811b593d3eb39f081dacb6e6e695550b52f33045",
+        "s": 40218
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_061.webm",
+        "h": "dab814c99e18809fa3c7ea1c1f2b8acdd1cd9034cefb95ab7d3a14608b87d426",
+        "s": 46626
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_062.webm",
+        "h": "d2e0b791f76e056e979b64365f628d292b73e83d53f9655863d994af1312083f",
+        "s": 56046
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_063.webm",
+        "h": "7bafb76e9021a40bccf95e2bb455ec569932e83539d11c1a2de9da7311ac0cd2",
+        "s": 60487
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_064.webm",
+        "h": "179b4fdaea6ae2cf4714be03aa68ad07a0f213996feca53ee9925230c74829b1",
+        "s": 43117
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_065.webm",
+        "h": "d3412731d599010c95b271c4648bad5938eeeeb9a914ba14650d259e7812725c",
+        "s": 42255
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_066.webm",
+        "h": "122a27fb7469b508faefde1eb73a1fd4545671a7087d607c9efef419d979b3ae",
+        "s": 47610
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_067.webm",
+        "h": "d4e6acde0ee5cd9714f667d0edeece63c44a70e20c8f10ee7c2bb8476bd9146b",
+        "s": 45496
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_068.webm",
+        "h": "7c5d4e30ca0c8623925883f7f412d9adc3ed52177ff8dae32aeb9fe7467d68b1",
+        "s": 45650
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_069.webm",
+        "h": "afabe6a45015b4ece36c40c69e3197732cac1e454efe2adc29214963671b4bc2",
+        "s": 48418
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_070.webm",
+        "h": "c667a38189d98d8ea925608c9dadaa869c40aa34e7be5ace3694b2c9c10e670f",
+        "s": 39859
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_071.webm",
+        "h": "4aff944826ccfd482b1ef4d8200fdbe0afa4e742c49c114452de4354be7c106e",
+        "s": 46466
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_072.webm",
+        "h": "a23bbe804b1ffb8c4b8714e0f1159e190f66bbafbe229c79e5b7387c00809d56",
+        "s": 37751
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_073.webm",
+        "h": "8f8c7e4b103904d00eaa429c7ae7c411a687c9c278258fdd3c062de20610f7bd",
+        "s": 43640
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_074.webm",
+        "h": "c120b14eb66b0610c52b0c825f0c86f64457cd0552c91509a686f17a553f0d96",
+        "s": 51785
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_075.webm",
+        "h": "3d18723eacb63d98c19a6fb0bca0cdc1f74d1a48f2c26f2ce76b9e5a363ecb1f",
+        "s": 48498
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_076.webm",
+        "h": "e1b8821a775ce10b638b41d330777576feaa04785df9604571e38a75bdd3760d",
+        "s": 50566
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_077.webm",
+        "h": "e8610b9077a894d564294bf8525300059c746621375086ce9789dba42c94d373",
+        "s": 46764
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_078.webm",
+        "h": "391df8c43f3aec96f844e8caeacbe9cc52d05ac62c1589bc4ce5be60c78023b8",
+        "s": 48329
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_079.webm",
+        "h": "6c862b80cfa4c1052652f88e340c112ab0761f1dcb3e55c641c268b84688e7ea",
+        "s": 41056
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_080.webm",
+        "h": "d60b6375449d350760a4110e0227f6771e47fe850d9ddb13a6cdfd3d9488f4a1",
+        "s": 55124
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_081.webm",
+        "h": "09d87255d46e65d6f9ccfe067fceb593a07bac9fbaaed530cd58833262d49f8d",
+        "s": 56398
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_082.webm",
+        "h": "c2bd06407385c90438dfeea249408d48b5c657e3a796f436b40a5fb72f8991b4",
+        "s": 42372
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_083.webm",
+        "h": "1ff63639389a67c6691321c314fa78d5ac13105be514a0563c9e19354e6e884a",
+        "s": 50969
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_084.webm",
+        "h": "fd34a48c1747d24a45100e19419a4c8ebd22e01a908fc00a5c3784894e2465aa",
+        "s": 46568
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_085.webm",
+        "h": "92a7b6d83e6b4df26962bba2d8de1151851aa9fa6e9e00787904186deccd8dfb",
+        "s": 44148
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_086.webm",
+        "h": "4481dd26f99712f059aab771950cac882178aebb31c0459138613d93eda32987",
+        "s": 41746
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_087.webm",
+        "h": "49463eb4ae487aa6db740261e9f1bc27625330a5763176558e72afbed4fe1c65",
+        "s": 43167
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_088.webm",
+        "h": "cac2288f0febd8568c1c2b5690317f40ed96793e37a4c48aa9882c76cd3477a6",
+        "s": 47718
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_089.webm",
+        "h": "56cf1eb21000f2c611a90b284d749aaf73a8b87af493f3385582a210e0e02b63",
+        "s": 44364
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_090.webm",
+        "h": "34d0f744f9de3149155d6029216ba5bd1b141d96ff447c07aa5882fa0be7ff59",
+        "s": 53500
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_091.webm",
+        "h": "01eed8fe47e1ffcaba718088d3cc9fa3862159add065e70f616b45bb69d3bf48",
+        "s": 38199
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_092.webm",
+        "h": "bbdfee06270d18c772d7e320597593e32272f7db2c0dfec292401d77c7dd6cd9",
+        "s": 57168
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_093.webm",
+        "h": "6324bc694b539361f62a90f59a8f50ea8993a2d19d03d22371ca2d28e7673dd9",
+        "s": 48086
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_094.webm",
+        "h": "e32059353efc38b0dc1dbfc51a6e59e1d500fea005fd4fe5f007ce63ae9845b7",
+        "s": 35795
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_095.webm",
+        "h": "45eb15606fdfe453f4cbe6cefab16718e77cc3d9b0246bac015f6f3d98cee9c1",
+        "s": 50666
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_096.webm",
+        "h": "6a92166a8e965df39814dd36760cd8e4b7c57319b6d1714b99f16c916dc18c25",
+        "s": 51656
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_097.webm",
+        "h": "35b98dcc72e6026ffdad4e952787766bdae530783ecaf7ac35c11c849efbf589",
+        "s": 43173
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_098.webm",
+        "h": "2f641d0fdfc40b719f9dc31d7345ec907c8f46b02bc9c6756a3fe25a48e33203",
+        "s": 48953
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_099.webm",
+        "h": "79e6dbd42fc8b4bb8e15c2b7aad59f5fec3d0c2c7d448d7fce0b8e56dd73b4be",
+        "s": 48572
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_100.webm",
+        "h": "6102d61dfb926589ef96c4fe115c7e7e51930a08f0620910155aa0369136b293",
+        "s": 47404
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_101.webm",
+        "h": "d32ffd3ecfb8c315525076773ba2d6a58bf3d75f0ee0dd1ee62a8bd6c8a02fc4",
+        "s": 37096
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_102.webm",
+        "h": "ab1ac84471372778b6dc7dd45b2759d046d6776067d13661e5650efa612bdf3e",
+        "s": 34265
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_103.webm",
+        "h": "6e87e134642800038825fbc97af73ff189a1a4f15e28c91ab752c4b0c770d560",
+        "s": 50052
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_104.webm",
+        "h": "7697b120fdb5368a6d0803976fcddbd2940cdfb16723844b4cf97dcb682b59f5",
+        "s": 41872
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_105.webm",
+        "h": "aa516930356109a579ac494718461c6217572886a2ec2e83865c722566155be9",
+        "s": 41889
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_106.webm",
+        "h": "d68c3be11c56050a3ffa21b77b81a4616bed06f8d452ea7a837f78ad8dbef704",
+        "s": 34993
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_107.webm",
+        "h": "eff639b328a46a6c1150eaaa49dbfcc911a506bde2c0d6e8451733603a4d363c",
+        "s": 51388
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_108.webm",
+        "h": "a5a6da6d4b43c988e19b966d68fea75277c41a858dc8c22e1d59c0afa61015d2",
+        "s": 38737
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_109.webm",
+        "h": "be1fc3ccb429d31dc67fd8f8c426ed05e10385940849971218d999b1a96c58ff",
+        "s": 52893
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_110.webm",
+        "h": "5ac00b46f941822d35616825d1a46b06394ccaac2d09cce261f1d32ce0b86b4f",
+        "s": 52289
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_111.webm",
+        "h": "9bfac26981ff165260a318ad3d41362dadaf4f685bd9653b2cca9fa1b0159fe3",
+        "s": 50705
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_112.webm",
+        "h": "903dbb3d400efa77dd07ab353d1bc955be1e341b93803d20da68e1f178608e25",
+        "s": 35874
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_113.webm",
+        "h": "fe14308fbde6705091e30e6cc79d0829d0f7e6318e9c3d71137b669708fc0336",
+        "s": 57746
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_114.webm",
+        "h": "02b8e1caad2d9bcad0aca19dcc00623befd159478a9087b722cb93db8a89894c",
+        "s": 46024
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_115.webm",
+        "h": "b92ea74d88c460b991604a5f0697b4a804d94c6e3d32995b765200dd700d2a20",
+        "s": 47231
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_116.webm",
+        "h": "3bf51352a9693ccfe31d238d06fe42bc1b1e58762c1c05a04632ff7d76106299",
+        "s": 40699
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_117.webm",
+        "h": "60b59878a4a75f2babecdf110cc88a78e0c63c920c354270bb5903d8856cae0f",
+        "s": 53255
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_118.webm",
+        "h": "80171aefc8b946fb70bdd4b1087033b7fd11f00c0f1622eafac466fa5f59e102",
+        "s": 47156
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_119.webm",
+        "h": "d3542babb0a512145b8ebebd785500b399d954997d8bfdad663f0f3e5b2cf286",
+        "s": 39218
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_120.webm",
+        "h": "a58b8f04a9d41cbeb60853f03214b0b27cd59113b868b053da9c861fe30ef691",
+        "s": 54823
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_121.webm",
+        "h": "a8c3eb498e29ae61a7e9e9fa37283667516e3bfea829eb24d04d89a9a1693bb2",
+        "s": 42722
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_122.webm",
+        "h": "9555057328f902190bd77d8d4699ff48bd0f44a89a0c322dfcf5655fc4e5b408",
+        "s": 49223
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_123.webm",
+        "h": "02b60ee87a753b350e7ac6d785e0ab136ac9cebc36f07ed37c2421ce675020ac",
+        "s": 60520
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_124.webm",
+        "h": "d76dc8d65277a27ea46b2304390e588344c4bca87fa40bfaf3286268a2126ad4",
+        "s": 53649
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_125.webm",
+        "h": "32b919fda75c9cd0ad2de187476987faf18a32f1d5f74638af55d0aa0e98c850",
+        "s": 43231
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_126.webm",
+        "h": "6351a4b3b1993f4dbf66f11d6b5b55785d34e0c83ae1d9d6f7cd92710a2173a6",
+        "s": 44020
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_127.webm",
+        "h": "211a524b8191f7c79a4af5717800b1163d390d76f36b1410fa007a7a49230fcd",
+        "s": 49152
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_128.webm",
+        "h": "eb2357f6eacf0c6caa46a39a43956aec33f89a4ec6278c79d6742b9e648d479b",
+        "s": 37906
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_129.webm",
+        "h": "2ca3ba3aed38ef724c3f45cdcf945fecbb72d4eedc90596c2b0bb8cbd071b83f",
+        "s": 32620
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_130.webm",
+        "h": "84b7af7c2f7cd8d0c548b2f6abcfdd3bdeb715659f54a48bd1a028cc81611fa0",
+        "s": 53792
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_131.webm",
+        "h": "4756356bd0d2c1e21eeb0782dcb5aabc4c034dfe520169c70b4dbbe288aa29bb",
+        "s": 44329
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_132.webm",
+        "h": "39c622a2c1768e55e5ae3ede916016762c58de3b62e8767e21c79c787714f360",
+        "s": 39273
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_133.webm",
+        "h": "aa66831f932eae38c280519ec55cea64b86823511725ad90886deb719af6b6b1",
+        "s": 42064
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_134.webm",
+        "h": "f5b69bf0e2402e273c298f001f61e49669dd37b2a454f679da36fbe57728adeb",
+        "s": 52732
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_135.webm",
+        "h": "0e1c26644b9f25aa0b9dd94ce485e92241827b0af6c3e90558b4aa699bbaa3c3",
+        "s": 48552
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_136.webm",
+        "h": "dd0f4d780a9e39f19bb736e58d8b65f16da4da902bdf0e087fafe21f1382ef6d",
+        "s": 51659
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_137.webm",
+        "h": "f5b55d28cf8c55d795c1ebbf0899b5f29b9e3c3a598d576600313654537b2532",
+        "s": 46715
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_138.webm",
+        "h": "c60dbdd3049225cc0994ff8da09cf081d99c278cb63ed977f94f447aadc4a986",
+        "s": 41938
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_139.webm",
+        "h": "6f872bc58a996e1550a9bc961c41660e5f299a2285046900f82ef2f2c100f7ca",
+        "s": 44717
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_140.webm",
+        "h": "95dd46faf6a634cbafedf96f93aa9702ec10bc27298e0686bcbd2568c604b39a",
+        "s": 28675
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_141.webm",
+        "h": "26d6d5d0eca9597c98e56cea356126196d935558b5c9bc95ac0cf7f256b81165",
+        "s": 33921
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_142.webm",
+        "h": "3051ae54a8d4bc95a65fc7f756933bbbace56c162fef98efeddd252befb94a9f",
+        "s": 39606
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_143.webm",
+        "h": "4c55d1309055787da3ebcba6623a702b3771ab05f3edfce211423fa28a18fffc",
+        "s": 47857
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_144.webm",
+        "h": "bc4cb79f3ac6d11a5c1571936c6025af027906f85964b49702647967d4c65264",
+        "s": 26431
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_145.webm",
+        "h": "ad0bda1677ba7e83751e21a8d9a0517d5f73510c233bf3c5d6159f37bccb1266",
+        "s": 53521
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_146.webm",
+        "h": "2777a6f55a12baa4f48913e5fc1268f8eb6134f6c31cb69c5e4f983eb590650e",
+        "s": 50508
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_147.webm",
+        "h": "0eddff9d388db2c482255c507b685c24703a9cb1eebecce3663c4f3f641e7cc5",
+        "s": 27560
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_148.webm",
+        "h": "e08963d2f502b99161969241e292958566087353ca7ed8bdc8ca86998b8d59d6",
+        "s": 50202
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_149.webm",
+        "h": "a79093d3649785f47e85f1cf6f1e2fdebea58b7fb21b4d27c13e8fe12318d595",
+        "s": 71784
+      },
+      {
+        "p": "voice-memories/audio-ja/vm_zelda_150.webm",
+        "h": "6469474c21ba5bebb907c3d8004d55122470af45a811a54901d006cb2089f162",
+        "s": 43428
+      },
+      {
+        "p": "voice-memories/audio/.gitkeep",
+        "h": "cfca6bd7c2f88bdd9d4cdccaa15ac5d4693d06524bdbcc2e30a4acefce692b2a",
+        "s": 196
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_001.webm",
+        "h": "76152210c6f824d25e9fdcf175e432bdc625e817c8f0cca08eb236be964ee046",
+        "s": 48603
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_002.webm",
+        "h": "cf6b5beae5cd98aabd32522a175425f7e79446afba565675591a47da1633f3f2",
+        "s": 38028
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_003.webm",
+        "h": "ba8189b3e2e26c6bb12bd3646c40518a780edd7e3b9c2a439e86973e86b985b0",
+        "s": 25609
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_004.webm",
+        "h": "df13422787ca9c367e9c010a3f818342a9c454d508a80ecb5514b9a0eeace64a",
+        "s": 36222
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_005.webm",
+        "h": "0ead63eab9778861cf00653e18dc4decb7b56b32859a7e15e3b8fc60c2c634c3",
+        "s": 31938
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_006.webm",
+        "h": "873a905db8083715de085883cf59b731012b5092a69ca00bafb591b4320204fa",
+        "s": 32548
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_007.webm",
+        "h": "1b3962e8de664c4d9e8bcaf55020c26cc8ba6cadd844b4cf732f2e8d6ff570ce",
+        "s": 29172
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_008.webm",
+        "h": "1cf2460e3511475cc0b088e688ff7c71ef58623470b0d2d7561cfeff9e2c4d52",
+        "s": 37665
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_009.webm",
+        "h": "684712080a1cd7a89fb59b97c45bf6d8ba1747a33b31691153e9d484aec4121c",
+        "s": 29024
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_010.webm",
+        "h": "590f73e25ab21bbe80993a9da5f86474b895c701a55e2daf05103062e55a65e2",
+        "s": 28565
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_011.webm",
+        "h": "d9a0e6977b162d9c7150af5ddd64355daadefb12e30bcd56fba078a1d69a1b25",
+        "s": 40088
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_012.webm",
+        "h": "eb5d49f3b9f32f9834ca8629330058d036c4e6c69cdb3382afd7d7df75372ca1",
+        "s": 39559
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_013.webm",
+        "h": "92e7e32de73aa42b3f3c41ea05ec6dc35b9f2ba6ed2799d0d087f53a11ce425d",
+        "s": 29671
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_014.webm",
+        "h": "66ba15f8042f24c2ccf65c11d72e21edbdc9051044c581383144742acd8487d1",
+        "s": 45410
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_015.webm",
+        "h": "bb4480c655fd1b80e7bc7f258d2a31ec66f3662a3d857c4cffc40ef9ba516c84",
+        "s": 36027
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_016.webm",
+        "h": "556fb10019c96bedc095cff4851e0e3f3d782dce07033ff485860acbeaa2a0fa",
+        "s": 41271
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_017.webm",
+        "h": "c5b52bbf21afe3ecce4b9790080e5dbf9a6b36eb3a8d60ff484aee793dc5d3bf",
+        "s": 30580
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_018.webm",
+        "h": "3ad0dfd0ed0bb50bde7c1fd12eb6944e4fe7c2f7e133838614cc82667fcd7a21",
+        "s": 27976
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_019.webm",
+        "h": "ca96ce2cfcb2837e07977e00f9590802adb1588c2364089ee295da2c29d42848",
+        "s": 42508
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_020.webm",
+        "h": "25e22fb2cef3d5143e130621de01a5eab225da5620dbeedc1492c10656f74dda",
+        "s": 39547
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_021.webm",
+        "h": "f24ca67aaa50630e3d211be4c99dcefe680fe66421f8c6f51b61eb05986a4f7e",
+        "s": 28308
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_022.webm",
+        "h": "da3f9db6cb737288f665683c8097a4034e9b29c52987f62185a4a8a7a6410110",
+        "s": 45113
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_023.webm",
+        "h": "8b700e6baef0a1d7f295867434d6147129526a6b38366fea79a8b64cfcd94b5f",
+        "s": 28029
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_024.webm",
+        "h": "62acfb6e9c53b883c434f123af83ba63b8473a66514f1f143e5c0655e719e5d0",
+        "s": 38087
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_025.webm",
+        "h": "1f0ec1d6fb9252a4f76283ba4265cfa90e1bed5ce92d2c235f8f1f2a91663995",
+        "s": 36651
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_026.webm",
+        "h": "1782a9aea9b3e6412684c5e79798899189ee4bd247f05ec2851867f7a23aba76",
+        "s": 50219
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_027.webm",
+        "h": "b9a2596f83dd2881daee98ce92604816e389925f52d11b53f6ccf7fb38a93a1d",
+        "s": 33356
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_028.webm",
+        "h": "d3d4a465592c591a89bb9be5420bb14a1af83621b660d65889af39cdd8568194",
+        "s": 29037
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_029.webm",
+        "h": "a02a8270448ae8ae9d39c0741bc132802b0932e9f37b62824d434a28f0c149e5",
+        "s": 31249
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_030.webm",
+        "h": "e5f20b00b25d3b853166c3cce914c134ba4f0e3312eb42393db8a8723df4b4f0",
+        "s": 44603
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_031.webm",
+        "h": "53130dc9225bd439c9a32d18906f1509bccbb4005cb9700eb312667d134dc115",
+        "s": 45171
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_032.webm",
+        "h": "ea84539d14a5aad0e7ad4023db44541ca0559c9bd050f2be9d829192bcb0a69f",
+        "s": 31227
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_033.webm",
+        "h": "ae7128fb45dc7d833234b807d4e2e7e2b90f9060977e4d031fa1e3601682284c",
+        "s": 37777
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_034.webm",
+        "h": "3a0d9558db099cb8cd3664d59232bd267e8e1b2cf1d0af0d274a9d6e68477b16",
+        "s": 43588
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_035.webm",
+        "h": "3589c5ac2c3ea8a98146091948481475634069fa71a54ce3ee5cf3b8c8958b19",
+        "s": 45359
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_036.webm",
+        "h": "b2b1959bb697eac46411c18754aeeb1fb626ba6de05e0fc260c6b1c34ab675fc",
+        "s": 38345
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_037.webm",
+        "h": "774155db9fb2933fafb9357ae574e2d60bfa99bbb898f19e5cbd9427dbf8ed7d",
+        "s": 32141
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_038.webm",
+        "h": "faf17f6d2e61e47ffa779c806c39a58a7ff1053d1afd8d5df02a0ee3ea9e35fd",
+        "s": 42933
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_039.webm",
+        "h": "8badf69c66804678a3dd490c58ad502f6c7eb231ea9537221a5d8b0bf87fb5f9",
+        "s": 39658
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_040.webm",
+        "h": "5899cb53c7c5a6bd82e5d647762fbeb951723fe8555f64222e959c38fec98355",
+        "s": 32852
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_041.webm",
+        "h": "596b6054e2a105aa594004d48e9e6bf474cadc086f90a6b32a5f1aa2fbc896f2",
+        "s": 33045
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_042.webm",
+        "h": "308f43fb97ecab7771192efc88e00d25e567c0c15da972acd739a2f266df74dd",
+        "s": 37099
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_043.webm",
+        "h": "2dea4499ba3e309e6eda6994877624f285f5b067b35bd0143089ee4213d19df9",
+        "s": 46022
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_044.webm",
+        "h": "302eb6390f1078e41e9bab4b06fdca2885257b8202ffbc52f30da1e4a6f692ba",
+        "s": 35134
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_045.webm",
+        "h": "d7eb6c2f38e01f3784a073ec1674e2ae6f01073904a26ed4b3a96f876b3d8fce",
+        "s": 43055
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_046.webm",
+        "h": "452dbc1331f3969dd7f62fc0753558329522ac79ca7ed8b923f1cb7bc615c724",
+        "s": 33583
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_047.webm",
+        "h": "03278af486d7dbb5cc8def5e5038a0be8389b1b259decc7552d964c6cd29fc8b",
+        "s": 63606
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_048.webm",
+        "h": "b898ac74031ec63e3cadd856b8403080a3bba1d5b78a6b987bba0ceb4a238318",
+        "s": 36239
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_049.webm",
+        "h": "30c5d308ba460f1f01f5f831b3bb790192d54a55887d17ce2d1736b67e7b68b1",
+        "s": 39149
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_050.webm",
+        "h": "394bc2c76d044323e1f26de1cb0aa2b194f7fdae4957bd3970443c294233d445",
+        "s": 45805
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_051.webm",
+        "h": "41ed1e7ac47907b9a281dd50e369e3d467623819010713b91f0d4e40ef2e4853",
+        "s": 32643
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_052.webm",
+        "h": "b9954d7dd85015f9a717e4f3952d2574c6104a277ddcd2ec49e87a3c0456866e",
+        "s": 29166
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_053.webm",
+        "h": "81d1705f0adbae1b75bceeb51983977eb183c3db93e5cd0b03cda741843b91c5",
+        "s": 35921
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_054.webm",
+        "h": "f38aacc1904833617719619f730f5685cc8020e01b68d3556eed17779cfd33bd",
+        "s": 31734
+      },
+      {
+        "p": "voice-memories/audio/vm_kohga_055.webm",
+        "h": "032ff30bbb608635cd3d170f392776a0843507af855f9eb8df6ccfba487e99de",
+        "s": 30647
+      },
+      {
+        "p": "voice-memories/audio/vm_rauru_001.webm",
+        "h": "d9ea39ae615c6d4c984421fdeb97c31e2ba581cf1137579ee4f8f8f7b6482708",
+        "s": 38117
+      },
+      {
+        "p": "voice-memories/audio/vm_rauru_002.webm",
+        "h": "0a8b0ddcd6b4c2bef06f440ab0a4fd25fd4b69c4c671fb780f6a73666f4d9044",
+        "s": 35383
+      },
+      {
+        "p": "voice-memories/audio/vm_rauru_003.webm",
+        "h": "85b448c518979bfd7a423b03d882e0bcfed8c83b5c93c2fa7a0f0419de85a028",
+        "s": 44025
+      },
+      {
+        "p": "voice-memories/audio/vm_rauru_004.webm",
+        "h": "b885f929cdc748ee90c84716bbfea9d748a7d4fb969a2ab050f8486f0f5ae628",
+        "s": 45005
+      },
+      {
+        "p": "voice-memories/audio/vm_rauru_005.webm",
+        "h": "30f555d2971fda3e64b4f9ea11bcee744357726b73b54d3d4dc605b619f0ae88",
+        "s": 40144
+      },
+      {
+        "p": "voice-memories/audio/vm_rauru_006.webm",
+        "h": "f0b1a95cc5f94667ff87c759c8f720fe94dcfdb58d692095447d812123e4940d",
+        "s": 38731
+      },
+      {
+        "p": "voice-memories/audio/vm_rauru_007.webm",
+        "h": "0b3ff306ba065cd60f3b1a370890f873615635f518e05563fab1362a7340a2c9",
+        "s": 42972
+      },
+      {
+        "p": "voice-memories/audio/vm_rauru_008.webm",
+        "h": "0e1b79ea093ee51c859fe559cd83bfa2404d8719c56f282ccfc004a2311f1b58",
+        "s": 39404
+      },
+      {
+        "p": "voice-memories/audio/vm_rauru_009.webm",
+        "h": "316db58fcd97f0a196ddfd0f98b35ca172da1943ec192ac1cc351994c7dbbd7b",
+        "s": 50555
+      },
+      {
+        "p": "voice-memories/audio/vm_rauru_010.webm",
+        "h": "8f7f371e89c908969effcec89f13fca3af40b1c780693013567976701b379f9a",
+        "s": 53563
+      },
+      {
+        "p": "voice-memories/audio/vm_rauru_011.webm",
+        "h": "61dc043aa7dcf3c16588d63b525aeddf658f18c12dc001283f2dbf9cbba5fd3c",
+        "s": 44803
+      },
+      {
+        "p": "voice-memories/audio/vm_rauru_012.webm",
+        "h": "d7d271351a86cadf7aa1cafbe33cc092762129d8850a5f5ccf15c4d24c96e0a0",
+        "s": 49094
+      },
+      {
+        "p": "voice-memories/audio/vm_rauru_013.webm",
+        "h": "41d34d2cced8307e24a7195930efcaa734d50a262d994a08f5ff27facbe47e13",
+        "s": 55997
+      },
+      {
+        "p": "voice-memories/audio/vm_rauru_014.webm",
+        "h": "2d6843d31897d3d10b10b6b1b3d5dd279498d3a9c173e46fd80c09fbeee9e96c",
+        "s": 37619
+      },
+      {
+        "p": "voice-memories/audio/vm_rauru_015.webm",
+        "h": "f57ba9f2c86f7c03f654e1e34126f285bd8104485ab10f615095717bf3714e97",
+        "s": 45005
+      },
+      {
+        "p": "voice-memories/audio/vm_rauru_016.webm",
+        "h": "2f21a1d943a3ba5fce8da419bac12bc9766ac12955429ffaaafeb97e59a277e6",
+        "s": 49784
+      },
+      {
+        "p": "voice-memories/audio/vm_rauru_017.webm",
+        "h": "ccf96d668e33614b7c04092cfcf18aeffa07ce9084be5913cb8c75cebdce0831",
+        "s": 32345
+      },
+      {
+        "p": "voice-memories/audio/vm_rauru_018.webm",
+        "h": "29dfd533bdb387426f3706ced1f54f21a4e9fda42c43179c43ae560e96535ed7",
+        "s": 34847
+      },
+      {
+        "p": "voice-memories/audio/vm_rauru_019.webm",
+        "h": "4171772641f050e54f4460a64f1f6d97828030eae2ee4090a71261c220693855",
+        "s": 39020
+      },
+      {
+        "p": "voice-memories/audio/vm_rauru_020.webm",
+        "h": "35fe219afaf480359b949dc964c8fc4fe97bda8d0489d8768d2664e4ee0f0117",
+        "s": 43576
+      },
+      {
+        "p": "voice-memories/audio/vm_rauru_021.webm",
+        "h": "4136e4066fadc5bf09efe3926c8133765f81b27492e519746402ddc8e68de9d7",
+        "s": 28311
+      },
+      {
+        "p": "voice-memories/audio/vm_rauru_022.webm",
+        "h": "2949475a6778aa8b711dcc6b6ff2eb646710c3fb89215e3667590546b1111c78",
+        "s": 36791
+      },
+      {
+        "p": "voice-memories/audio/vm_rauru_023.webm",
+        "h": "00fd24af44d7f92a0ff095d0e840d06c0a66ef898f46438a5827580f0172f218",
+        "s": 36062
+      },
+      {
+        "p": "voice-memories/audio/vm_rauru_024.webm",
+        "h": "0d7da9b6fefc2241fc2fbb3c8b7baee715705d77a15fdfc8080cb4e4f12f9707",
+        "s": 51820
+      },
+      {
+        "p": "voice-memories/audio/vm_rauru_025.webm",
+        "h": "c3785a185fa2648df61eae7a337ca45e452df8d97172c1f28d6cd911da3a2afb",
+        "s": 37424
+      },
+      {
+        "p": "voice-memories/audio/vm_rauru_026.webm",
+        "h": "dcf540111f32cc70170549f2a2281621804dc6fb46023da79dd3057693871e44",
+        "s": 32971
+      },
+      {
+        "p": "voice-memories/audio/vm_rauru_027.webm",
+        "h": "ee3e880a96b0e72802a3b7f1cae1d1abc5f960163df5af716c13b618a0a70a7e",
+        "s": 27735
+      },
+      {
+        "p": "voice-memories/audio/vm_rauru_028.webm",
+        "h": "6ae282cb6a5c42fb0748c88996f91b4561ec7609398b734b00d7d73efe73d80c",
+        "s": 48913
+      },
+      {
+        "p": "voice-memories/audio/vm_rauru_029.webm",
+        "h": "a4639810d1e01832da3eaa1ae600f47d9bd002db8500c36397c90d5bb63cfbb3",
+        "s": 40325
+      },
+      {
+        "p": "voice-memories/audio/vm_rauru_030.webm",
+        "h": "8b36e66b0bf130b9775959cd00e1ff0a9cc9948ab7e2f0bc36783456dfe22010",
+        "s": 40250
+      },
+      {
+        "p": "voice-memories/audio/vm_rauru_031.webm",
+        "h": "f9bd4f8151b3e585394b5bd8af2aae53afd927c9e9a5dda8981eea82a0b026bc",
+        "s": 35661
+      },
+      {
+        "p": "voice-memories/audio/vm_rauru_032.webm",
+        "h": "b40c4ed09a14f5280542827885e8ec6a8f0e99b463e7bbba17e9462f47617b08",
+        "s": 39903
+      },
+      {
+        "p": "voice-memories/audio/vm_rauru_033.webm",
+        "h": "76cde809ed54af6b9f19a0779b002a040b3cb8ec17ed0e51f61cd1bf3c9357ce",
+        "s": 36437
+      },
+      {
+        "p": "voice-memories/audio/vm_rauru_034.webm",
+        "h": "228d08ace20f3fd1f1d264c658d6d12046ec7be0b9c66d85c6a8f34738848748",
+        "s": 43134
+      },
+      {
+        "p": "voice-memories/audio/vm_rauru_035.webm",
+        "h": "d7bb9e8af35d4be2441836e5c7a1bcdcf8004e75eb0b266e67ab0ff49640b963",
+        "s": 40865
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_001.webm",
+        "h": "44f0fee30b5ab513aaa484c9d67fef5d779ae1d41655df4bd66b6ddc88396295",
+        "s": 32308
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_002.webm",
+        "h": "33e4b4ce499fec4672b95ff57076698ea9babafa4e4d1226c9c76b4998d7ae9e",
+        "s": 34850
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_003.webm",
+        "h": "c64e21d83580df57cab18af22ee51170336284e50c5022db862c2a1389d62e65",
+        "s": 24782
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_004.webm",
+        "h": "239c39151e44f6d961063e9c50b28ae3fdd0fdc622123565a24f6bc55d35ed95",
+        "s": 40035
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_005.webm",
+        "h": "2a4dc88565121c52200573823c11e804fa09b789d5619e685a9e6c0be210d16b",
+        "s": 40239
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_006.webm",
+        "h": "bc86466f41922d4b44411854534e451a9dcd27c16ddb473cbcded55f8eb5b132",
+        "s": 40879
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_007.webm",
+        "h": "0e87caa5559fb92d3711df8479a55cf969dad3e995795113f66069541a3fbacd",
+        "s": 36419
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_008.webm",
+        "h": "2af282408c3ffe8b25b98191227f9e35eb056cb71c5b8df67ee3285d662470f7",
+        "s": 27359
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_009.webm",
+        "h": "851c496c4c0edefaaaaa1232dd60f466816e4183b6b71c1161163afe90910c46",
+        "s": 27780
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_010.webm",
+        "h": "b18996e623bc3f049954056cc7a7d0fc1aff9e31ea8a68caca76a0a583866827",
+        "s": 30359
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_011.webm",
+        "h": "e924e501b2e6b366e9dffb40f96cfa87be1247a195fb883537ae011dbb30c74f",
+        "s": 31516
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_012.webm",
+        "h": "d8c472cb3cebff93114a8ba7536613494653768fbb3ff1569bda0ebbc8f616db",
+        "s": 37899
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_013.webm",
+        "h": "08f91421828fc02e9db82427478126468c0192b13f8ae06dae72f24e890c458b",
+        "s": 40586
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_014.webm",
+        "h": "7ec3d5002c2e1b92c779e801b9392bbf930d023a17ea96b0605c5afebc35866b",
+        "s": 35542
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_015.webm",
+        "h": "6015aeaa64f910a091780e45948a024e9c2aae2444b29c3958c753b4524bc1e6",
+        "s": 22238
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_016.webm",
+        "h": "f63017d6ef0ed187d489d8831fb85a50cc22507d9117b4627657f8dbd564da9e",
+        "s": 34503
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_017.webm",
+        "h": "7b3e9efcec84dc86249f64474992f2d5a6e444518ccabf7f0eb0eacdbad80c94",
+        "s": 40981
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_018.webm",
+        "h": "9421fd1ea81c606c91d65342ab264d0b5b3069cd74840809955708ea0f7867a6",
+        "s": 31630
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_019.webm",
+        "h": "693e9e074e4ff8dfde2c4481f861adb3a5ec4e9f5584d48b6ccda2f2b6f435ca",
+        "s": 37255
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_020.webm",
+        "h": "3a7159244bb5ac5b307dee713b071b2f78f4e690a50b66e91840ab83d1dbd5b2",
+        "s": 44612
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_021.webm",
+        "h": "79c65b7710326b2669d081239d37f44eebe8941ddcf00fb1751a91f06fe1f7d0",
+        "s": 43596
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_022.webm",
+        "h": "b0af0361445aca594b916a19a59cd30cdd149ce3ca0f8ff7e4aa8fa040fff7f1",
+        "s": 43216
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_023.webm",
+        "h": "a1e1f14f0aef6035dd8efa81aa9cde50c945c05250e96a0fdfe78b9562288136",
+        "s": 39311
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_024.webm",
+        "h": "2d03cd94ee03e8d70817a9144010129bacf56d11bdc5476b4c9ca982422547bf",
+        "s": 44945
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_025.webm",
+        "h": "5ece6554e59c2d1926ad4cb5482d81e323f410a39662990c5cca8fc797079d91",
+        "s": 49342
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_026.webm",
+        "h": "1c8f89ead8216e8e417958e48d6af637b2393b2ebf13bbd8aa63d8c136dea851",
+        "s": 44327
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_027.webm",
+        "h": "3d7cbe6e6402ca9849d355c70a0d9eac838aa5929600a31da47d9647b0a76153",
+        "s": 35476
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_028.webm",
+        "h": "371d9316bce8b5bc562097cf58d0803c3215836f6551986142147e0e38f91db2",
+        "s": 46617
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_029.webm",
+        "h": "1355da61f5e6509706862f471088a526633149ec5dc4150a8e6b2f6ee53d2819",
+        "s": 46007
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_030.webm",
+        "h": "6f4f04056cc8848b3adcca4386738b712577d1bac78dadb9624f100c1dff9061",
+        "s": 40916
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_031.webm",
+        "h": "fad978fbe1030a1e32c8cfa3781aebe1fca4d160da3d7c5b7b2625688ab85042",
+        "s": 45936
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_032.webm",
+        "h": "806fe4cb032c8e2ea304a8fd8a44204401e37416568bccd626a7eadf6a3ed086",
+        "s": 44530
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_033.webm",
+        "h": "d4d4320baf6eafecf447dd6fa964cdd03efbf809ea3139ffb4bb577dc7396570",
+        "s": 49770
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_034.webm",
+        "h": "a702b6785cef26541cd6a616b80bc0bd7d77597d80fd1d7b872615dde453abec",
+        "s": 51189
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_035.webm",
+        "h": "d9b494bb644a76c6c3fceac783be57f0a3a1f4b2302c4bd96899f897c76221cd",
+        "s": 48584
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_036.webm",
+        "h": "1372600fc7bd65961a7c3f2c63b929aef82f420c98351e931bbbf377faaf68e0",
+        "s": 53407
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_037.webm",
+        "h": "6aa94d45e057c16ff43b5f7631378a5d1291b15d25cf0080cb633a976c13a668",
+        "s": 39049
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_038.webm",
+        "h": "c021debcb6e4df7c917459bbeabee7f2b05f9e71cd746f0891b50a0a0b8a03ad",
+        "s": 42325
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_039.webm",
+        "h": "097dc2b0fb957c781132b0f05284f55a57f0e27be40d03e623b56483274beefa",
+        "s": 44484
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_040.webm",
+        "h": "ad10df89bbca262103c3237d1fe74c00401716a3610741d613c5c7ff22490c5b",
+        "s": 33657
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_041.webm",
+        "h": "b4afaf09d0a15e60937be27fa12fc8fbe5d792138de2bc67e6a85b5d9cca91ce",
+        "s": 38949
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_042.webm",
+        "h": "8a40f6ec5acaadb8d2c33b446543ed27ecafc48d7fbd7d8f4a6628a78a0f6237",
+        "s": 33894
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_043.webm",
+        "h": "1735d2299db79eda2d0fb67400b53e01bd5213c082eaf78386ed5e36aa013115",
+        "s": 40632
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_044.webm",
+        "h": "1336733d67bdcfea679bed41d4e02e62d308646df9d3cf86868769a5aaf8c8dc",
+        "s": 44299
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_045.webm",
+        "h": "9c7fe870404b455a4d9651c5aa5859edbbea86f84e32e8137684afe4e67e4405",
+        "s": 40645
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_046.webm",
+        "h": "368400fe3c663f175700c201a0acf2ab9cd5fa7b352bb7361b43d6cd6122f9c2",
+        "s": 44328
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_047.webm",
+        "h": "e3562d2b6afb029703532206d7ceae4b6dbf7f9e04cf9d79c82fc7c65e347717",
+        "s": 51118
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_048.webm",
+        "h": "5fc1364ac377e9b311a2f6fee3903a60a85ce8d749432dabac1e7bca6259de3b",
+        "s": 39685
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_049.webm",
+        "h": "cae36327e3b2fafb60006dce09afea24fe9ad3643667141d23217a4621a5f731",
+        "s": 52151
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_050.webm",
+        "h": "05a653885530447a8ee49c2ed7ca7a3d024c93065bb9f27bd650872eb6a5a2dc",
+        "s": 57972
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_051.webm",
+        "h": "484cd6a9dc50c081cb2aca1abcd4deaee00f0586185cadceff511e208fb93b45",
+        "s": 44673
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_052.webm",
+        "h": "4091dce5412969d1449683a745c91ec422b98fed85586eab19ff3e98076a3ecd",
+        "s": 49473
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_053.webm",
+        "h": "c1c8d4b1b5abd4cab19767cf89f68dce8867c722ac994091c1b89ab1f6c92f19",
+        "s": 38267
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_054.webm",
+        "h": "51829e8c75c2b854606e29f8a78aa382832617bb25a77a4ef21ab1433df27cc7",
+        "s": 42754
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_055.webm",
+        "h": "3acb3fdb57f365f6417c5999650f3e837a5beff359fd0d2c01f2244e618e28a5",
+        "s": 57984
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_056.webm",
+        "h": "41722a8fdab14f90efe841f44d415c9e20a53a05f2ebfa7bcb4e653829f0c599",
+        "s": 38121
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_057.webm",
+        "h": "6f3494044115b0e9ede5a9a6654e55d84dbe57d7daa3163e2081fe0f388f312c",
+        "s": 51115
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_058.webm",
+        "h": "6aebc1950b23b2e14bc4d3d60f311c537c96cea2f7435dad21ff9e51a9bcb140",
+        "s": 35328
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_059.webm",
+        "h": "d6dc027d90c3b81d6f0c9aee015a948fe7d3bdeea0d7258cb73320123d67f786",
+        "s": 52891
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_060.webm",
+        "h": "35e8d29d357d9233ddcae8008b15079a1275b54a854a3ce90c9f590d17a76861",
+        "s": 30545
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_061.webm",
+        "h": "bb3e0ea2edb96d8798b381953c0ced5d4456f8fddbc5909ab82a6674040345a5",
+        "s": 30260
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_062.webm",
+        "h": "ab1d3f031a40c0822c937f1d73f15517241fbde9011ad062c02756ade43613a8",
+        "s": 53099
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_063.webm",
+        "h": "03b5c0ffca71906a48f0baf85dafbad8d7bfde0e88d5e67ebd84f59693264003",
+        "s": 46818
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_064.webm",
+        "h": "091b5d50dd0974af506ba8f157446bfceb611bbbfcae4ff3ccdca927e93b5bb5",
+        "s": 38148
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_065.webm",
+        "h": "832d0d36084cd02d801ede0017a9ed99b7d234275dc1fe2e3d5f925c712f6a06",
+        "s": 38980
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_066.webm",
+        "h": "0c7b4ca1b56821d8a6b73a4f5e707e6d75f690ab41822fb89392cf63334b633c",
+        "s": 37729
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_067.webm",
+        "h": "883e0486a250a108bf22ab8f04040001dc656c3b3bfc9908ee1abea15c368590",
+        "s": 41483
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_068.webm",
+        "h": "6e83e74312907e108ac05988c97c8e2f88842ae76a40dceaaa4610064145953d",
+        "s": 43416
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_069.webm",
+        "h": "48212e8e8be756e3b807824e66e45643c9965d853ab0b449852ffcb583e3e0c6",
+        "s": 46082
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_070.webm",
+        "h": "13af718409f83477b5bac4316515b5dbda0522e250282a90ab0882fd7a7ec315",
+        "s": 40375
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_071.webm",
+        "h": "9be7ef2629d71ed35c51728a08555aef35c7c25a881dcc7eaead8806b3eee74c",
+        "s": 39399
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_072.webm",
+        "h": "c63431e830d70029244d210cd4703b0c2ef4822453bc5abd77968f847969e11c",
+        "s": 30194
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_073.webm",
+        "h": "3f9d4144606dca08355222d43ae9122b0c29df208fcaafc238a36ccb981e5143",
+        "s": 37816
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_074.webm",
+        "h": "6eed7ae532e4bc75c5a285755359449278d9df18fef704dfd50149b778790bac",
+        "s": 44710
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_075.webm",
+        "h": "53ef13bb896b4d4b03b1cf7e1bacaad50f98bfe50b1f72fdc5ba82eb82a3d8c2",
+        "s": 39527
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_076.webm",
+        "h": "dceab2ab71af2f1ea7691cb5f8967d54e1e9f7a1c0e390b8a931411e3490e10f",
+        "s": 43002
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_077.webm",
+        "h": "982c6b8346843f18b67beef3cf3003ea9d98ba14067758d0e876afa96a2ce933",
+        "s": 35333
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_078.webm",
+        "h": "e88f554afd455735886463ce05059215c1f65f711902d0bf68e1c580a9846ac1",
+        "s": 44990
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_079.webm",
+        "h": "dfd50b6f6b6e26cd50a8020c67168f53683640e7bf752a8c176673f6d7ff747a",
+        "s": 37815
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_080.webm",
+        "h": "92e9cd525c703d9deabb3640edda9ad63e800850163e56f264045565772830e8",
+        "s": 50909
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_081.webm",
+        "h": "1a7308bf4973fc4d60c11e0ff3bae46e4a32c2cdbc18df9f54561985236f5620",
+        "s": 44603
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_082.webm",
+        "h": "32bcd303c49094d2a922f375ad411a87a5fec9a169b9e25f3f8b2ea151ef3fb6",
+        "s": 36070
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_083.webm",
+        "h": "97f627dfca97295f918d85a0478b2e2d5f361bb3b855f94076d196c3818989ff",
+        "s": 39689
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_084.webm",
+        "h": "09b5a5192ee73a6ca55225d46eff43e427f056cc506d73897a9fc37daf1c0c29",
+        "s": 34552
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_085.webm",
+        "h": "2395ddff32370468d0a85e5273daed0cf357348edd8761cd66b9d87f843c42d7",
+        "s": 42947
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_086.webm",
+        "h": "e63ab90bd6c20b5c6cb8ff8b2ff61d7f9279b0684e3e53c221d8a2dff2ee18e2",
+        "s": 32820
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_087.webm",
+        "h": "1c69e2c8c26a03bfa1a951628d447f01595a4d054b06ec43c1e739ddd745c319",
+        "s": 41970
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_088.webm",
+        "h": "8397f367c832224cf92baa72ac93887adc2390539491383837b2ff3c51906ae1",
+        "s": 47133
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_089.webm",
+        "h": "e5da180640c7006e2ce0154859a18ea648199f70cc3c8dd87b5724d3164cabf1",
+        "s": 35985
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_090.webm",
+        "h": "d1d3d02556a4bae3830afbe69ce928f83ab86e85d803a143def57bd40d4d3669",
+        "s": 40371
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_091.webm",
+        "h": "393627372e170f2609a8b31f4278642639ae61393217d8cce8ca35ad68e1da64",
+        "s": 36612
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_092.webm",
+        "h": "f66143be0eac673b0f0ffa09ae2ac170bc2adf53dfa7e895f071ebeed2fc1c2a",
+        "s": 46330
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_093.webm",
+        "h": "2e954051890a65f86c68662f04a174d75d8deec97263b8359803024cb6afb591",
+        "s": 45430
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_094.webm",
+        "h": "8e481151eab7a770e9596d0a0bfbf8273cde9c2711a328d27b3a1a7fa23a52ed",
+        "s": 36149
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_095.webm",
+        "h": "5d2c1cfbb17b3d1b880c8cb865b5b2ed60018a4bdf10b7448e7157234f574376",
+        "s": 40332
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_096.webm",
+        "h": "69e302166ae502db78bfe517b6e4102a9c7b507631e196b4b9b8bc074755f0fb",
+        "s": 46116
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_097.webm",
+        "h": "79f50ccac331830a973656b234cbdde752554beefe1990a619632a8b79e4ca15",
+        "s": 36673
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_098.webm",
+        "h": "49a35a3fc113f2d3634dd995e663f64b6d7c736c35f695e05937d459830db878",
+        "s": 42618
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_099.webm",
+        "h": "8254a299f42c9923ddeacb229a670242e561d76e7073dfb270e75767d1a970e8",
+        "s": 40608
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_100.webm",
+        "h": "5524b515f859171343f4bf7cabbaa214737bff1e48dce62ae72a9200e0878954",
+        "s": 39494
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_101.webm",
+        "h": "0d9dd5968401002244f708da00d3378ddcf56eded58539d2c8a77c0c7feded2c",
+        "s": 33851
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_102.webm",
+        "h": "c1e5049178d04b9559b9f53ef897519aa9fbfeb9f3af7fd4d34782dcd04bd50c",
+        "s": 27100
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_103.webm",
+        "h": "642ba933da994829af8e6485c14a6400b3be7d8e6638e2d5767fc1314fd50aa8",
+        "s": 40177
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_104.webm",
+        "h": "5b438fc4256fe37a1847d6520f342c1837ef0fcface0ad0d4781169e6f8bce2c",
+        "s": 38854
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_105.webm",
+        "h": "82818cdbe95b89560e6157d92e1582e9ef90f4256684042b812360ebfb10658b",
+        "s": 40934
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_106.webm",
+        "h": "7a70e7b382234056bd1b85effc7897246c626f699eb97469d9628359c90dc313",
+        "s": 30515
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_107.webm",
+        "h": "d136b67df0b27f3351f29b69dc1a69aa9f42b70550da8839f343b81a0e882f83",
+        "s": 36515
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_108.webm",
+        "h": "c8d2774c5b01a0cfa498811ac0a7af3025c420817e9754070acb80a30b9ba2d0",
+        "s": 35087
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_109.webm",
+        "h": "5fae032bde1ee956e438cae1301e0c2b9fe71c1998b99aac8563bd128e81c6b4",
+        "s": 45340
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_110.webm",
+        "h": "aa317a05f73d82c1ed07ea5647443d4fe9b154eedb51f687583d55a0241fce83",
+        "s": 46973
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_111.webm",
+        "h": "6dad9bcb53be49d2d9aea3413336180306631e74022648733b2f0eb812a7a8da",
+        "s": 45627
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_112.webm",
+        "h": "6cc19f440250cecac678a6c86b19ca15093eba7a94710ce9df5505c12f0b8c77",
+        "s": 31401
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_113.webm",
+        "h": "722fb1d197aecf98d942f486b9d14bc1fb5715b913d064abee38e75cce8518e5",
+        "s": 49384
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_114.webm",
+        "h": "abc4f40a1cd7edc434f95af3aa254916357cf88246ff07d74d5892c80dcd4f7d",
+        "s": 40091
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_115.webm",
+        "h": "113f99fd779ad3fa768f311c2141fb83a646b297af3d316b9890c19a2f266f45",
+        "s": 42875
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_116.webm",
+        "h": "7ad5002e6baeb37452f3b3e0826f12c45dc77e317ee87700add76ce3337b8c2c",
+        "s": 39420
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_117.webm",
+        "h": "a460d11b73ba142e307944cbc734771e869ba85706469b1c9b5e4ae46ca7daae",
+        "s": 49507
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_118.webm",
+        "h": "35d829f731bce5f2a9a7fc0cb67b74df58859cfc7ca35a0308f1edf9882fe219",
+        "s": 40494
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_119.webm",
+        "h": "51790d01c6332bead019a8cfdad0f08ecb88b202485cfe764a388405c8808405",
+        "s": 37753
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_120.webm",
+        "h": "66dec4b5b8c22da684442e7afbfbffe6bf44926dd38ceaa9115c69bbca603065",
+        "s": 50374
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_121.webm",
+        "h": "8a7a042ed0d81095a251fde494c483ed124a3bf0a9df6b8d590c89fae71aa339",
+        "s": 33913
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_122.webm",
+        "h": "584489a00c37e503d9b5f828805feda36497e5d13eff827b16e6a0e661ed72cc",
+        "s": 38806
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_123.webm",
+        "h": "9ca5d6edc25fd214d49353e2df4e02dc89af1dc462d3bd621b72c37b6be45cec",
+        "s": 55876
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_124.webm",
+        "h": "ac8cfa6f8c8f9d6375ddd503f92ead0802ca58ed814516e6fc91df0dd50baeaa",
+        "s": 45569
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_125.webm",
+        "h": "044fe036e6010a3d96e78103daac7010c6ebad18b20a72dbf5cfce5bde7a4e3b",
+        "s": 38174
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_126.webm",
+        "h": "83af3a387dd2af6e2bdc53004d204660174cdbcd24db842082ed08a3e5fe0ad0",
+        "s": 34334
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_127.webm",
+        "h": "5579fbf7e3cae19cdcc0d6ed38c2cf9a95d119cb7b204cc9897f779a910c3c5e",
+        "s": 38463
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_128.webm",
+        "h": "55fc246272389c308c0d2fb9bb2eb6d9ea9123fbbcf8c094d3cf7fe9ddb13f81",
+        "s": 26188
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_129.webm",
+        "h": "2ff4d7c2cb77b2cff26646c9eccf2c545bf68b391f0f3fde7d726a6215494ae6",
+        "s": 33508
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_130.webm",
+        "h": "b5e2eee71e3e5ff3f6897671dc232edd2cad693e68804e9e37dc84c4076bffad",
+        "s": 49809
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_131.webm",
+        "h": "4187181589d928d90512047fd092a50cc54732f25b73b330424a89ae6f4ca47d",
+        "s": 40334
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_132.webm",
+        "h": "af3767c1daab372f4fbc00be07f7869705d75fc188b60841078e7d23b37ebd38",
+        "s": 27350
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_133.webm",
+        "h": "4c113b3e166ba2ba11bf539de13f1d1ab098257294fcafac804d6eb0158e0b54",
+        "s": 36180
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_134.webm",
+        "h": "facd00ffaddbbffb5f2635ab9616a5f6d217cb10b030b70327cfd8590b1e89a0",
+        "s": 44580
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_135.webm",
+        "h": "3780fd0fefa4b0ab0c61870132cb2565de07ea1e5ea7b90e583f5b92fd0e5a83",
+        "s": 45572
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_136.webm",
+        "h": "e9ddb96831a74caec09f3767942b3050605034e4931468db40671814522346eb",
+        "s": 38694
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_137.webm",
+        "h": "2075ae322343665d7197c3537215a9736a5b57cf9d45bbdaa49fc18e3dbe0b3b",
+        "s": 37847
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_138.webm",
+        "h": "e35c9d1cdefe0c2024a799daff97ca1154403986faa1484af5d82cc19f153d30",
+        "s": 39477
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_139.webm",
+        "h": "e2bfe0d7d33c5aedd501911456685dbf74651ad371a31382f8e0712bdfbb1c7e",
+        "s": 36788
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_140.webm",
+        "h": "bcfad8c809db753b8bed93583f79c6694765f50446b48967661d7bd71d0d7d65",
+        "s": 21474
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_141.webm",
+        "h": "f27601bf9c273189ccf20d2500516f22e944e7f8fb3ac815bf679fcfd8b53ddb",
+        "s": 33849
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_142.webm",
+        "h": "c04f9366427ebcfc73386a6d4c03b162c3bb759fc5072f1f7bbb13e9a034c28a",
+        "s": 33787
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_143.webm",
+        "h": "d1676c14fa33aa22a1d0d5b32a6d6090fcf3cc245c33fbb838f7441b8c65bf98",
+        "s": 35610
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_144.webm",
+        "h": "81fe440df14bf00d68a4e0a24b56ef03334c180bd330202b75a8642253aad3a0",
+        "s": 28335
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_145.webm",
+        "h": "67d9a78dc52a2cf1f86d856bb2dbec90a6d825ba89407c87ec4fd52f0b5794bb",
+        "s": 48033
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_146.webm",
+        "h": "e94d28712d368bba6212b5fbd4a1213f32241d40e25e03a14c252aa01a11dc9f",
+        "s": 45790
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_147.webm",
+        "h": "af2fa49c97441f1a00e21f0e5eb2500305a1e1b5346e1fd60f9a4720804fae20",
+        "s": 24659
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_148.webm",
+        "h": "d837d2d4593bcf3ff2f3e94e0f45e469146af050f94c6f4a0edd5f4ccca649a2",
+        "s": 49617
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_149.webm",
+        "h": "61a048e9051d9dd5542e2c295b787ac338756531b29edde05a19b067cdd3b832",
+        "s": 54887
+      },
+      {
+        "p": "voice-memories/audio/vm_zelda_150.webm",
+        "h": "2f0e703138b930d61dc39c29b9ffc31c515dfdeedbd86ec9ba44c194edc167a2",
+        "s": 32613
+      },
+      {
+        "p": "voice-memories/vm-data.js",
+        "h": "1e08bbc888d1d36ae57525cba96b72e0d3c3bc3bc57b1b95febc872279054bcd",
+        "s": 207861
+      },
+      {
+        "p": "voice-memories/vm-player.js",
+        "h": "25ca4be1377880b646268261952455be780695e1c9ad6a02039bbc037decc59f",
+        "s": 41284
+      },
+      {
+        "p": "voice-memories/vm-style.css",
+        "h": "7d19c73e8d1fe57302aca8cb2c6ee8f88a80b0ea8ee24e115ec5e76bda884216",
+        "s": 6204
+      },
+      {
+        "p": "voice/README.md",
+        "h": "d9d440ab60d0c5946a49153cc0cfa85bf9eb0acda128024d3723543a0665f95c",
+        "s": 3906
+      },
+      {
+        "p": "voice/en/all_done.webm",
+        "h": "58636618ca6742ab7ea6ec850bad4b88298211e5946bf877c20a2039ff537416",
+        "s": 8909
+      },
+      {
+        "p": "voice/en/alt_down.webm",
+        "h": "14e01a4922dae75e3e5b959975b07ec9063f4da0e07a557ffa371fc15f6e77ca",
+        "s": 4567
+      },
+      {
+        "p": "voice/en/alt_up.webm",
+        "h": "f5a7b4a58faabe1b37306add40acfda6c4d52c50afe37417e78a02c0b84ed3c4",
+        "s": 4341
+      },
+      {
+        "p": "voice/en/arrived.webm",
+        "h": "23737a9a3f9013118b308ff00903b7e7dd7ee3b22c886bc7a34551c0944a4f9b",
+        "s": 4660
+      },
+      {
+        "p": "voice/en/dir_e.webm",
+        "h": "2c3af5ba4cd3611293eeee1c462d699af53046ace427cf9f9c0bd46024aacfd9",
+        "s": 2273
+      },
+      {
+        "p": "voice/en/dir_n.webm",
+        "h": "f07a48b3d4b13139fe67d23412a2faf973c295bc40cb11e783d84bc2cff335ef",
+        "s": 2282
+      },
+      {
+        "p": "voice/en/dir_ne.webm",
+        "h": "94991abdde680eaacd574e5c90a3cab5cd89a0494206c4df7c025e4fcf6878ad",
+        "s": 3055
+      },
+      {
+        "p": "voice/en/dir_nw.webm",
+        "h": "62599691b4de5526063054484f712884ae65dccb31a611d192d2f15bd42606db",
+        "s": 3113
+      },
+      {
+        "p": "voice/en/dir_s.webm",
+        "h": "19958a83df9ebc2876376619dde0f26a083c8c591a74f8ed3ec263f5881093fa",
+        "s": 2516
+      },
+      {
+        "p": "voice/en/dir_se.webm",
+        "h": "6ed4469ea90cdf1b6803f83d410738f0edb640e4dabffd595d939fe4485d5c29",
+        "s": 3155
+      },
+      {
+        "p": "voice/en/dir_sw.webm",
+        "h": "b4619ca0eb8bf324a986487c03bd9c7a37945c3772083535cb6e0771fa061d76",
+        "s": 3250
+      },
+      {
+        "p": "voice/en/dir_w.webm",
+        "h": "3e965c252f2d79dea430ff1711da7b28ae9a166fb8ce95575658d7644acb807d",
+        "s": 2367
+      },
+      {
+        "p": "voice/en/dist_100.webm",
+        "h": "5c2eba23b4dead7be746deee7305946abe16d396ce4d860f4d9d57e71c27953d",
+        "s": 4336
+      },
+      {
+        "p": "voice/en/dist_150.webm",
+        "h": "ece87bf422212a523e202fb51fcd7ad5db13b8b6fc25dfbabb890f7e9903760c",
+        "s": 5434
+      },
+      {
+        "p": "voice/en/dist_200.webm",
+        "h": "31a97376527bcb2e4bf611108b005435a7e9455687b6ab06080c4d06e2b9bb52",
+        "s": 4258
+      },
+      {
+        "p": "voice/en/dist_300.webm",
+        "h": "543931724468e34f78c6e7239fbb0b825e92c8f51f7194bfc97ab5bd5f5bdb19",
+        "s": 4487
+      },
+      {
+        "p": "voice/en/dist_400.webm",
+        "h": "dc66a88f226457d65afe806a8ee4ca786473fce45f0ba4ad5994e44ff67b9765",
+        "s": 5261
+      },
+      {
+        "p": "voice/en/dist_50.webm",
+        "h": "e5b94aad38d8d4b1fc03ab3f7c796c52c9b31a6eb00b86111be4dd0f50330073",
+        "s": 3723
+      },
+      {
+        "p": "voice/en/dist_500.webm",
+        "h": "1e5968cf4088b61d4cb3c7c36afe6a72e45ef2d35558faa563ab2ee88c7f007c",
+        "s": 5321
+      },
+      {
+        "p": "voice/en/dist_800.webm",
+        "h": "65601158d1a16b4dcf516469ef0f64ac3c4fc64a55a4fc7927790ec384d18e46",
+        "s": 5250
+      },
+      {
+        "p": "voice/en/dist_far.webm",
+        "h": "48fea15fbddd9e924a8139b052cfea67cd0a33cc013e139dc5855ee00163982b",
+        "s": 6824
+      },
+      {
+        "p": "voice/en/korok_near.webm",
+        "h": "e4136a0083e87c5315be6aaa1075122df19598a74f89c2784f687baa9e68d603",
+        "s": 5569
+      },
+      {
+        "p": "voice/en/korok_start.webm",
+        "h": "8f3bba50119f0f8f29433aecb1d17467e5acd8261457b1d59440ebdcc99a79f0",
+        "s": 4788
+      },
+      {
+        "p": "voice/en/korok_to_camp.webm",
+        "h": "ebbef8a9203cbd7d3d07a9ea7f2718c488fe4a5419d17b545281e97540720065",
+        "s": 7826
+      },
+      {
+        "p": "voice/en/korok_to_goal.webm",
+        "h": "6f836753e9a4c1db79e3d7c79edf9a03b3c1208e359b36d457acce3b8b0d33b1",
+        "s": 6434
+      },
+      {
+        "p": "voice/en/layer_depths.webm",
+        "h": "2abd1409684174d1988343e62ed6c575015740cd3cc2919abcdf08266315516b",
+        "s": 6303
+      },
+      {
+        "p": "voice/en/layer_sky.webm",
+        "h": "bc8f6e8148f1406a878e8b7ce4392f603d22a8bacfe510697c7de596182355be",
+        "s": 6674
+      },
+      {
+        "p": "voice/en/layer_surface.webm",
+        "h": "31d16487282d45bd8cd9b769eeb36b54c794915ac27edeb50561cb0adf5b34f4",
+        "s": 6933
+      },
+      {
+        "p": "voice/en/next_target.webm",
+        "h": "34bffe62629087f6e999cfa0e1ecd063f77e6f1562d4aa2d3dd6244e7b3d1a40",
+        "s": 6205
+      },
+      {
+        "p": "voice/en/off_course.webm",
+        "h": "64d2661bd0436165ee9e2c28e82f4f87044e13af5cd5eeafe1e535072eb05c9e",
+        "s": 5253
+      },
+      {
+        "p": "voice/en/shrine_near.webm",
+        "h": "9d5099d09fc38c6337343ab2864c60725f2a4b5d376fde84c15283fb19062c86",
+        "s": 6154
+      },
+      {
+        "p": "voice/en/start_auto.webm",
+        "h": "e73f8c865b81e96df7de09fa606bf4d296fd76d8b0e8a421acadfe97c59f6f8f",
+        "s": 5153
+      },
+      {
+        "p": "voice/en/start_nav.webm",
+        "h": "4be2d69e2a99e920ea4e7e9147db9a08591909806f8e302e993e9ee75380193b",
+        "s": 4687
+      },
+      {
+        "p": "voice/en/switch_near.webm",
+        "h": "65a308fe337742a8144f0800475b7b39fb1b1f50595d2fa73874030f94490d92",
+        "s": 4768
+      },
+      {
+        "p": "voice/en/welcome.webm",
+        "h": "6ff93fb0b092314bdcda91b1ec3f3ce4af1cd2fdfbb48bc74378013b9f2bc8e6",
+        "s": 4972
+      },
+      {
+        "p": "voice/voice-config.json",
+        "h": "df877578d0bfd1cfdfe2a091cb5bc276f7c12b99722ca05718446d5c966c08b8",
+        "s": 4341
+      },
+      {
+        "p": "voice/voice-nav.js",
+        "h": "bfb2af04dbf74e44037b7e27e90743be7054faa1c66d2e7d9a9a00e8edb9897f",
+        "s": 40001
+      },
+      {
+        "p": "voice/yujie/all_done.webm",
+        "h": "22aae770e0cb345826ab487bd6055d05a8df23c30f630f087b9feb8b9e29be23",
+        "s": 7008
+      },
+      {
+        "p": "voice/yujie/alt_down.webm",
+        "h": "a78c5daa26ea988f2c1a4514ebc35928cb80d33ab393533daf25907d9a2a04f6",
+        "s": 3566
+      },
+      {
+        "p": "voice/yujie/alt_up.webm",
+        "h": "57488264098dc9641dc5be62646d7be076891dbb72cc17e637e777c6b6770474",
+        "s": 3528
+      },
+      {
+        "p": "voice/yujie/arrived.webm",
+        "h": "4348a130b8f3a556eccdbb54db203dc2ebf414d6e20e6c5d705a060d4245c2c5",
+        "s": 4214
+      },
+      {
+        "p": "voice/yujie/dir_e.webm",
+        "h": "f951a8b7a6927d5ac6c4eae96f5945f47c780eb9a2f8b7126ac41f1d0a6c8e53",
+        "s": 3173
+      },
+      {
+        "p": "voice/yujie/dir_n.webm",
+        "h": "d6d464b5e17624e789e8661c9de3d46baf191ef0de7dde9351a51fd8f80f8c57",
+        "s": 3132
+      },
+      {
+        "p": "voice/yujie/dir_ne.webm",
+        "h": "b683471f67176d4e33baa71da3123b4df35e641b06a326356fa1c7bb62ae2925",
+        "s": 3119
+      },
+      {
+        "p": "voice/yujie/dir_nw.webm",
+        "h": "592e5f62b27d120d06a3031fa0d9f9b29ae48c31cc0a0113af89ed8e885c4fe1",
+        "s": 3252
+      },
+      {
+        "p": "voice/yujie/dir_s.webm",
+        "h": "5b7742ff9bf6a1a32853eebe475c8d4003a781abc9612db58f5913ec59f15ca4",
+        "s": 3149
+      },
+      {
+        "p": "voice/yujie/dir_se.webm",
+        "h": "5845410a097d83f67467a20a92e84301e693e96669f7276a5296a2b1b62617e0",
+        "s": 3158
+      },
+      {
+        "p": "voice/yujie/dir_sw.webm",
+        "h": "494105edb1af5e18af7da8f9d23d5f1ee8f2833b1f059e940b958a5f8c4cc8cc",
+        "s": 3204
+      },
+      {
+        "p": "voice/yujie/dir_w.webm",
+        "h": "c24863b55978386c97b62a1629c3e6d38f783d471eb0614820cb08f47925934e",
+        "s": 3183
+      },
+      {
+        "p": "voice/yujie/dist_100.webm",
+        "h": "f40df94a32ef44b0e6b89054dc37066af9e14a6e59a3486534db932cea3aa14d",
+        "s": 2594
+      },
+      {
+        "p": "voice/yujie/dist_150.webm",
+        "h": "8ec38f3b4108c2a98bef49250c5a6636937b49dc754dceed3e057b333fbab9da",
+        "s": 3310
+      },
+      {
+        "p": "voice/yujie/dist_200.webm",
+        "h": "9f4b1f088ffddc12bc9495f4e0225f2048ca901e220ebdc8b32969126d9336e9",
+        "s": 2696
+      },
+      {
+        "p": "voice/yujie/dist_300.webm",
+        "h": "2b1242b69d4994f3a4fdb19a28700fee4a6b2f4895c7510fb1f44430b1397511",
+        "s": 2726
+      },
+      {
+        "p": "voice/yujie/dist_400.webm",
+        "h": "1d575dfc3c60ec5c605253dcc0ba0cc53f464a8c8fdc08e2df4b042874c53151",
+        "s": 3117
+      },
+      {
+        "p": "voice/yujie/dist_50.webm",
+        "h": "c1417ae3465e300a2de40a00a663599b28d8c624e0c9d2fbde29e56e7277a422",
+        "s": 2598
+      },
+      {
+        "p": "voice/yujie/dist_500.webm",
+        "h": "2ec62868cc7f35bfd5d7b7a518805aa925a5e2f263796fc6df021e5e498cd4d6",
+        "s": 3025
+      },
+      {
+        "p": "voice/yujie/dist_800.webm",
+        "h": "3cc4a10102da6fb8496d47f1ca78fb6edcc5645bcd49b242d7ce58dac50fee41",
+        "s": 2982
+      },
+      {
+        "p": "voice/yujie/dist_far.webm",
+        "h": "b81afb791b775155163d30e4dba0ebf2458ba74abb02058bf7e688339747a8a2",
+        "s": 5721
+      },
+      {
+        "p": "voice/yujie/korok_near.webm",
+        "h": "019d6c13133fa08089623b1f3dbacb9a8a6f8bcf2628538edb0329eba2190414",
+        "s": 5273
+      },
+      {
+        "p": "voice/yujie/korok_start.webm",
+        "h": "cebfcd19b93889a3422a3f52047dbb891e2c7d365a2c6155360c7553136d530f",
+        "s": 4453
+      },
+      {
+        "p": "voice/yujie/korok_to_camp.webm",
+        "h": "6238e002bd16c8382a33f1514d1007ca22a54610679a0ea60ab397c28fd77100",
+        "s": 7859
+      },
+      {
+        "p": "voice/yujie/korok_to_goal.webm",
+        "h": "49256c1d4a2bdd1f18ab6067554aba7e19172d6c48b760106fd3745060a0dfb7",
+        "s": 6821
+      },
+      {
+        "p": "voice/yujie/layer_depths.webm",
+        "h": "57fe28d740f481006acbfaa065abcaa45cd24455edcbd85d2dbf60baca129e16",
+        "s": 5488
+      },
+      {
+        "p": "voice/yujie/layer_sky.webm",
+        "h": "8ff520e7282c220ea8b73873ee167f546aa4f64dcb50e2095a90d55967ffb96a",
+        "s": 5541
+      },
+      {
+        "p": "voice/yujie/layer_surface.webm",
+        "h": "f89946f63cea48b8e302d865ca9c9defe4715d054ca4b8f9f5ee07c17ae959f6",
+        "s": 5388
+      },
+      {
+        "p": "voice/yujie/next_target.webm",
+        "h": "591f14081b341340e405d1357d0b681a9076ba79be70777e4c481fa3430d5a11",
+        "s": 5373
+      },
+      {
+        "p": "voice/yujie/off_course.webm",
+        "h": "287f49ee9dd315bea2a006cffb943dede72ef8e1e9923b20620f6532c69dfdf1",
+        "s": 4938
+      },
+      {
+        "p": "voice/yujie/shrine_near.webm",
+        "h": "cc804388f77606156da762fa218fcca5e75f67eeec83fa4459d52456dbc2a77f",
+        "s": 4096
+      },
+      {
+        "p": "voice/yujie/start_auto.webm",
+        "h": "fe52608acc4683cafe602b8906f22fd3638e3805fe8c8f62648c14bf7e87b835",
+        "s": 4101
+      },
+      {
+        "p": "voice/yujie/start_nav.webm",
+        "h": "625be214b9fd71449f9b0f5a7b55c9bf79f5ec52ade37a77f61f0991cb1ca28c",
+        "s": 3115
+      },
+      {
+        "p": "voice/yujie/switch_near.webm",
+        "h": "49334ad3286a30db4bbb9d5f28675dc3681b6e0df02bcf41b9022381f8e15cb8",
+        "s": 3883
+      },
+      {
+        "p": "voice/yujie/welcome.webm",
+        "h": "4bdd5abb75e6fc7c9f8e4860147bd5bbad519570491d476318dfea89e578775f",
+        "s": 4319
+      },
+      {
+        "p": "voice/zelda/all_done.webm",
+        "h": "f0fa8189cc1f13fcb27d439a3e14709e848f337da9d63b01a5d95307d71fbda1",
+        "s": 7040
+      },
+      {
+        "p": "voice/zelda/alt_down.webm",
+        "h": "850340daf445c0982994e99ea1f9813563f8f6b043f75ff3e22355f1851df640",
+        "s": 3415
+      },
+      {
+        "p": "voice/zelda/alt_up.webm",
+        "h": "7ce29da314988081539069c07bad940c37145fd442a72e0e78f89c49e44bb270",
+        "s": 3241
+      },
+      {
+        "p": "voice/zelda/arrived.webm",
+        "h": "5dd0d30d4b0df3afea9cb45ad6853351a69dbb4871f73eb5335f8102da720064",
+        "s": 4085
+      },
+      {
+        "p": "voice/zelda/dir_e.webm",
+        "h": "664fdd58c41033e0f9fa283fd946d01af8b46934b994a51d018d212edaccd04d",
+        "s": 3240
+      },
+      {
+        "p": "voice/zelda/dir_n.webm",
+        "h": "150addc3936312043abf3392e55a862c7f4a82f29a3295f45d69601dc83b88f7",
+        "s": 3189
+      },
+      {
+        "p": "voice/zelda/dir_ne.webm",
+        "h": "2860ba7ebfc5f653363ec1f5f86aa843f4547ce6d5d49406dc97a08f0609a36b",
+        "s": 3005
+      },
+      {
+        "p": "voice/zelda/dir_nw.webm",
+        "h": "8e1bd09e480710cc90f1b548e15b43fe0f79ac6614dc855b15558f8e0e369cc2",
+        "s": 3431
+      },
+      {
+        "p": "voice/zelda/dir_s.webm",
+        "h": "83d145150dcaf5ae3bc9ab0d8d9287e654d9c3529024f4e02acd16020e6fbe5f",
+        "s": 3185
+      },
+      {
+        "p": "voice/zelda/dir_se.webm",
+        "h": "2dafccac4d92784bd75b83385955419f61868e912730b69ad6a8c86ac0f31f88",
+        "s": 2947
+      },
+      {
+        "p": "voice/zelda/dir_sw.webm",
+        "h": "3c18fa1a002c143efedadf70a81d17f52bf719d1bd6d5820b66a13a749398559",
+        "s": 3394
+      },
+      {
+        "p": "voice/zelda/dir_w.webm",
+        "h": "3746aa22c332617ae952f7a9252ad92fdac931c85563d5b798b324201de8768f",
+        "s": 3218
+      },
+      {
+        "p": "voice/zelda/dist_100.webm",
+        "h": "dffb966c36155d51c0f007c19cdebc7fa9f584b434cbbce0a7e45f2a9c63ba3e",
+        "s": 2835
+      },
+      {
+        "p": "voice/zelda/dist_150.webm",
+        "h": "1e52e5e9212ed995e5d7c2b270461996c192827c8e4e3c9f961ffe6935cc8858",
+        "s": 3499
+      },
+      {
+        "p": "voice/zelda/dist_200.webm",
+        "h": "c5d06c1b51aa8b1089396740f6f67065932c69a416161c1a5dddcfd3838acba2",
+        "s": 2837
+      },
+      {
+        "p": "voice/zelda/dist_300.webm",
+        "h": "ff160e1a6fe297d54310966a32832b2e52585364a143350ecbac9307e2347b8f",
+        "s": 2953
+      },
+      {
+        "p": "voice/zelda/dist_400.webm",
+        "h": "e44bcd712d9516eda59709e86f87b1cf9283517eb1456e3646d8600415e384a4",
+        "s": 3118
+      },
+      {
+        "p": "voice/zelda/dist_50.webm",
+        "h": "3b313ae294f980a78756a7a1188bcdd38a53fa5f1f42b088dce13e1b4647db8f",
+        "s": 2565
+      },
+      {
+        "p": "voice/zelda/dist_500.webm",
+        "h": "e4d027a94410bb60022e42497e1984fb54d210bca3c1d6867f3b02bc5157f8bd",
+        "s": 3196
+      },
+      {
+        "p": "voice/zelda/dist_800.webm",
+        "h": "4d4047cf6a9486098faa6c375ff65b2ce9b07575948bda1d05ddb0b220232d40",
+        "s": 3158
+      },
+      {
+        "p": "voice/zelda/dist_far.webm",
+        "h": "8ff92717767dd6c9de8fd77cbd4358e82c82cef08ffce00ccbee1e5e6128fc97",
+        "s": 6029
+      },
+      {
+        "p": "voice/zelda/korok_near.webm",
+        "h": "f269e5c64236e67a614d882b9933730ae11a2031dff4f5b1dd82044019e1c154",
+        "s": 5430
+      },
+      {
+        "p": "voice/zelda/korok_start.webm",
+        "h": "6ae966fbc6ea76e52355d100f54001d4df08c9f89a11b4353e9e8c3b3b61e1f8",
+        "s": 4720
+      },
+      {
+        "p": "voice/zelda/korok_to_camp.webm",
+        "h": "2eef5bb2135cff6ae206edf3464d52bae4da2457cff39da8ff2b8a159b23187a",
+        "s": 8559
+      },
+      {
+        "p": "voice/zelda/korok_to_goal.webm",
+        "h": "9390f4c5d9e417814a75376ae2deb6673658924d35454704eefb710a34cd278b",
+        "s": 7147
+      },
+      {
+        "p": "voice/zelda/layer_depths.webm",
+        "h": "51223af7b13847d3f71736d71dc257dae29daedd3c1cc2a9b00ac07755817b18",
+        "s": 5559
+      },
+      {
+        "p": "voice/zelda/layer_sky.webm",
+        "h": "10a5a0b33ec2eb664a45478a388805defcabc58367f9f682dd462b6b81c0fa2f",
+        "s": 5846
+      },
+      {
+        "p": "voice/zelda/layer_surface.webm",
+        "h": "c521ed00943c05111ab1e4e424e15054e550d5da55ec577ab46ef446f60b0282",
+        "s": 5655
+      },
+      {
+        "p": "voice/zelda/next_target.webm",
+        "h": "a178ca2300a5bcfc161aa94d309acfdacc9d86c974128274c77417c6ad61eaea",
+        "s": 5416
+      },
+      {
+        "p": "voice/zelda/off_course.webm",
+        "h": "176cd40a8ff37abe1d364885fbf4dcde7d28ca8fd704f1f96dcceb127268eed2",
+        "s": 5142
+      },
+      {
+        "p": "voice/zelda/shrine_near.webm",
+        "h": "8e28873242f1528e7a5889d0c6f5abf969f7d830cee79a91092fd53fc10f91d7",
+        "s": 4076
+      },
+      {
+        "p": "voice/zelda/start_auto.webm",
+        "h": "a4f4c273e7be445ce87c708e51d51922fa87a4db8712bc42db943dc37417757d",
+        "s": 4065
+      },
+      {
+        "p": "voice/zelda/start_nav.webm",
+        "h": "18776bbdb2b22bb2e1174a198e9b894446ac8d37eb9d4c0a99c3de39e8e465bf",
+        "s": 3009
+      },
+      {
+        "p": "voice/zelda/switch_near.webm",
+        "h": "26a63f3e23d2274260e2b81e7ede7713895b375efed4f96ad82532c90e2fb547",
+        "s": 3899
+      },
+      {
+        "p": "voice/zelda/welcome.webm",
+        "h": "64e139101e35869cfe258fd80c4fe0acb19ac8664a77000b213b8bd0685edadb",
+        "s": 4422
+      }
+    ],
+    "count": 1054,
+    "bytes": 40646757,
+    "filesUrl": "https://totk.yalin.site/",
+    "urlMode": "path"
+  }
+}
