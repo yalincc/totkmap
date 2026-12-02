@@ -2392,9 +2392,6 @@ window.TOTK_MARKERS_EN = {
   "3639": "Sea-Breeze Shield",
   "3643": "Lynel",
   "3644": "Stone Talus",
-  "3646": "Stone Talus",
-  "3647": "Stone Talus",
-  "3648": "Stone Talus",
   "3649": "Stone Talus",
   "3650": "Stone Talus",
   "3651": "Stone Talus",
@@ -3557,9 +3554,10 @@ window.TOTK_MARKERS_EN = {
   "8709": "Crusher",
   "8710": "Forest Dweller's Sword",
   "8711": "飞燕剑（腐朽）",
-  "8714": "Isle of Rabac Gallery",
   "8715": "Cherry Blossom Tree",
   "8716": "Cherry Blossom Tree",
   "8717": "Cherry Blossom Tree",
-  "8718": "Cherry Blossom Tree"
+  "8718": "Cherry Blossom Tree",
+  "8719": "Black Hinox",
+  "8720": "Flux Construct III"
 };

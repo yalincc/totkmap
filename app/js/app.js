@@ -498,19 +498,21 @@
     // 2. 双倍克洛格 (130 地表 98对/196点, 160 天空 2对/4点)
     if (cid === 130 || cid === 160) {
       var pairDone = 0;
+      var pairTotal = 0;
       var checkedPairs = {};
       MARKERS.forEach(function (m) {
         if (m.cat === cid && m.layer === c.layer) {
           var startId = m.korokStartId || m.id;
           if (!checkedPairs[startId]) {
             checkedPairs[startId] = true;
+            pairTotal++;
             if (state.done && (state.done[m.id] || (m.korokStartId && state.done[m.korokStartId]))) {
               pairDone++;
             }
           }
         }
       });
-      return { done: pairDone, total: total };
+      return { done: pairDone, total: pairTotal || total };
     }
 
     // 3. 常规标点
@@ -3572,7 +3574,12 @@
           }
           return;
         }
-        applyProgressDone(res.doneIds, null, res.newlyDone);
+        var mergedDoneIds = res.doneIds;
+        if (Array.isArray(res.pouchArmors) && res.pouchArmors.length && window.TOTKSaveParser && typeof window.TOTKSaveParser.matchArmorMarkers === 'function') {
+          var armorDone = window.TOTKSaveParser.matchArmorMarkers(res.pouchArmors);
+          if (armorDone.length) mergedDoneIds = res.doneIds.concat(armorDone);
+        }
+        applyProgressDone(mergedDoneIds, null, res.newlyDone);
         /* V2.1 M5: 服务端同步路径的任务完成态。
          * questDone = {任务key: {done, stage, idx, total}}，由 server.py 的
          * _quest_done() 用同一套 hash 机制算出（与前端 questDone 同口径）。 */

@@ -439,26 +439,11 @@ var TOTKSaveParser = (function () {
       }
     }
 
-    // 7. 背包物品 PouchItem 联动识别（用于商店/兑换防具标点自动识别）
-    if (pouchSet && pouchSet.size > 0 && typeof window !== 'undefined') {
-      var armors = window.TOTK_ARMORS;
-      var markers = window.TOTK_MARKERS;
-      if (Array.isArray(armors) && Array.isArray(markers)) {
-        var ownedArmorNames = {};
-        for (var a = 0; a < armors.length; a++) {
-          var arm = armors[a];
-          if (arm && arm.key && pouchSet.has(arm.key)) {
-            if (arm.name) ownedArmorNames[arm.name] = true;
-          }
-        }
-        for (var m = 0; m < markers.length; m++) {
-          var mk = markers[m];
-          if (mk && (mk.cat === 176 || mk.cat === 201 || mk.cat === 215)) {
-            if (ownedArmorNames[mk.name] || (mk.full && ownedArmorNames[mk.full])) {
-              out[mk.id] = true;
-            }
-          }
-        }
+    // 7. 背包物品 PouchItem 联动识别（用于商店/小游戏/救人兑换防具标点自动识别，支持 0~4 星强化与套装）
+    if (pouchSet && pouchSet.size > 0) {
+      var armorIds = matchArmorMarkers(pouchSet);
+      for (var ai4 = 0; ai4 < armorIds.length; ai4++) {
+        out[armorIds[ai4]] = true;
       }
     }
 
@@ -474,6 +459,71 @@ var TOTKSaveParser = (function () {
     }
 
     return out;
+  }
+
+  /* 根据背包物品集合（Set 或数组）匹配全部防具标点 ID（支持 0~4 星强化变体与整套别名） */
+  function matchArmorMarkers(pouchInput) {
+    var ids = [];
+    if (!pouchInput || typeof window === 'undefined') return ids;
+    var armors = window.TOTK_ARMORS;
+    var markers = window.TOTK_MARKERS;
+    if (!Array.isArray(armors) || !Array.isArray(markers)) return ids;
+
+    var pSet = (pouchInput instanceof Set) ? pouchInput : new Set(Array.isArray(pouchInput) ? pouchInput : []);
+    if (pSet.size === 0) return ids;
+
+    var upg = window.TOTK_ARMOR_UPGRADE || null;
+    // 1. 构建每件防具 0~4 星全部 key 并判定已拥有单件名
+    var ownedNames = {};
+    var aliasMap = {}; // alias -> { pieceName: true }
+    for (var a = 0; a < armors.length; a++) {
+      var arm = armors[a];
+      if (!arm || !arm.key || !arm.name) continue;
+      var nm = String(arm.name).trim();
+      var owned = pSet.has(arm.key);
+      if (!owned && arm.next && pSet.has(arm.next)) owned = true;
+      if (!owned && upg && upg[arm.key] && Array.isArray(upg[arm.key].steps)) {
+        var steps = upg[arm.key].steps;
+        for (var si = 0; si < steps.length; si++) {
+          if (steps[si] && steps[si].id && pSet.has(steps[si].id)) {
+            owned = true;
+            break;
+          }
+        }
+      }
+      if (owned) ownedNames[nm] = true;
+      if (Array.isArray(arm.alias)) {
+        for (var li = 0; li < arm.alias.length; li++) {
+          var al = String(arm.alias[li]).trim();
+          if (!al) continue;
+          if (!aliasMap[al]) aliasMap[al] = {};
+          aliasMap[al][nm] = true;
+        }
+      }
+    }
+
+    // 2. 匹配所有防具标点（先单件，再整套 alias 全齐判定）
+    for (var m = 0; m < markers.length; m++) {
+      var mk = markers[m];
+      if (!mk || (mk.cat !== 176 && mk.cat !== 201 && mk.cat !== 215)) continue;
+      var mName = String(mk.name || '').trim();
+      if (!mName) continue;
+      var baseName = mName.replace(/（[^）]*）|\([^)]*\)/g, '').trim();
+      if (ownedNames[mName] || (baseName && ownedNames[baseName])) {
+        ids.push(mk.id);
+        continue;
+      }
+      var reqPieces = aliasMap[mName];
+      if (reqPieces) {
+        var keys = Object.keys(reqPieces);
+        var allOwned = keys.length > 0;
+        for (var ki = 0; ki < keys.length; ki++) {
+          if (!ownedNames[keys[ki]]) { allOwned = false; break; }
+        }
+        if (allOwned) ids.push(mk.id);
+      }
+    }
+    return ids;
   }
 
   /* 逐点完成判定（向后兼容接口，内部转调 matchExploreDone） */
@@ -555,6 +605,7 @@ var TOTKSaveParser = (function () {
     calcWorldXP: calcWorldXP,
     pointDone: pointDone,
     matchExploreDone: matchExploreDone,
+    matchArmorMarkers: matchArmorMarkers,
     questDone: questDone,
     questDoneHash: questDoneHash,
     count: count,

@@ -39,6 +39,7 @@ type parsedSave struct {
 	Error       string
 	OffByHash   map[uint32]int    // hash -> 字节偏移（数据表定位）
 	Guids       []string
+	PouchArmors []string          // 背包内全部防具 Actor 键名（含 0~4 星强化形态）
 	Data        []byte
 }
 
@@ -148,8 +149,64 @@ func parseProgressSave(path string) *parsedSave {
 		guids = append(guids, fmt.Sprintf("0x%08x%08x", up, lo))
 		k += 8
 	}
+	pouchArmors := scanPouchArmors(data, offByHash)
 	return &parsedSave{Ok: true, Version: version, OffByHash: offByHash,
-		Guids: guids, Data: data}
+		Guids: guids, PouchArmors: pouchArmors, Data: data}
+}
+
+func readAscii64(data []byte, off int) (string, bool) {
+	if off < 0 || off+64 > len(data) {
+		return "", false
+	}
+	end := 0
+	for end < 64 {
+		b := data[off+end]
+		if b == 0 {
+			break
+		}
+		if b < 32 || b > 126 {
+			return "", false
+		}
+		end++
+	}
+	return string(data[off : off+end]), true
+}
+
+// scanPouchArmors 扫描背包 PouchItem 数据区中的 Armor_* 键名（与前端 save-parser.js 同口径）。
+func scanPouchArmors(data []byte, offByHash map[uint32]int) []string {
+	seenOff := make(map[int]struct{}, 64)
+	armorSet := make(map[string]struct{}, 64)
+	fileSize := len(data)
+	for _, valOff := range offByHash {
+		ptr := int(binary.LittleEndian.Uint32(data[valOff:]))
+		if ptr < hashTableEnd || ptr >= fileSize-4 {
+			continue
+		}
+		if _, dup := seenOff[ptr]; dup {
+			continue
+		}
+		seenOff[ptr] = struct{}{}
+		cnt := int(binary.LittleEndian.Uint32(data[ptr:]))
+		if cnt < 1 || cnt > 1000 || ptr+4+cnt*64 > fileSize {
+			continue
+		}
+		first, ok := readAscii64(data, ptr+4)
+		if !ok || !strings.HasPrefix(first, "Armor_") {
+			continue
+		}
+		for i := 0; i < cnt; i++ {
+			name, ok2 := readAscii64(data, ptr+4+i*64)
+			if ok2 && strings.HasPrefix(name, "Armor_") {
+				armorSet[name] = struct{}{}
+			}
+		}
+	}
+	out := make([]string, 0, len(armorSet))
+	for k := range armorSet {
+		out = append(out, k)
+	}
+	sort.Strings(out)
+	return out
 }
 
 // murmur3_32 MurmurHash3 x86 32-bit（与 murmurHash3.x86.hash32 完全一致）。

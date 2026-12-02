@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated": "2026-12-02T16:09:19+0800",
+  "generated": "2026-12-02T16:52:21+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
     "version": "v4.0.0-rc1",
-    "build": "58d804ea",
+    "build": "cb9d0b2c",
     "notes": [
       "合并 PC 重编译版、Ryujinx、Eden 为单一程序，自动识别运行中的游戏",
       "全新双模式「王国暗金」界面，支持三层坐标标识、24 项探索度一屏展示与 4 套主题",
@@ -30,8 +30,8 @@
       },
       {
         "p": "totknavi-core.exe",
-        "h": "c74042d7c996e6ebc2d2dc906992f6accb2bcbc93614262a2e071e3c4cd0a6e4",
-        "s": 8203776
+        "h": "b1e6bd8089dc9761a65c56e6ccc6afd46f712a93bce5ed4f47611866e4234196",
+        "s": 8207360
       },
       {
         "p": "totknavi.exe",
@@ -45,13 +45,16 @@
       }
     ],
     "count": 6,
-    "bytes": 21219264
+    "bytes": 21222848
   },
   "map": {
     "version": "V2.9.5",
-    "build": "c0e51f78",
+    "build": "e7b1fb6c",
     "notes": [
       "修复「隐藏已完成」模式下大妖精之泉、魔人像、左纳乌制造机、驿站等常驻功能设施被误隐藏的问题",
+      "按 ROMFS 3D 坐标 1:1 重建全部 6 类 249 只 Boss 标点与存档映射，修复西诺克斯/岩石巨人上下层哈希互换、#02 莫尔德拉吉克漏绑与地下古栗欧克错层",
+      "升级非宝箱防具套装识别（支持 0~4 星强化变体与滑翔/依盖/商店套装整套匹配），TOTKnavi 后端同步接入背包防具识别",
+      "修复地表洞穴入口总数（190 → 189，移除蟹蟹岛假入口并补齐古代卓拉祭殿哈希与坐标）及双倍克洛格侧栏计数翻倍（98 / 2）",
       "上线 `app/update/` 在线增量更新源与 LF 换行符规范，配套 TOTKnavi v4.0.0-rc1 实现离线地图数据按需增量更新"
     ],
     "files": [
@@ -1962,8 +1965,8 @@
       },
       {
         "p": "data/catalogs.js",
-        "h": "c0f348386cd86325bad2cad1edea512f8cac7ca41fffdd3be4c4ad3bd028e88a",
-        "s": 25201
+        "h": "8d61e0bf871333c43a4f30aa821e155a6e54dded836be2751ff6fa567b187251",
+        "s": 25200
       },
       {
         "p": "data/catalogs.js.bak-20261107",
@@ -1972,8 +1975,8 @@
       },
       {
         "p": "data/changelog.js",
-        "h": "1d9e5efb859d02cbe6423eee9f8d87c7565c4f7ba5814d761f58789e3391c358",
-        "s": 5953
+        "h": "58ef23592434168fb0abce587998c18591085ba4c63da79db408fbaa79d6230b",
+        "s": 6434
       },
       {
         "p": "data/chests_official.js",
@@ -2002,8 +2005,8 @@
       },
       {
         "p": "data/explore_save_map.js",
-        "h": "5d285028d7c7ac1ce64154d13b430df7d2a2a99a80bde865eb272e3cb2598232",
-        "s": 100489
+        "h": "399d6d0d7c07ca84fed50d39ede507b3bef581d66e736f8fa1c91176e7856a6c",
+        "s": 100600
       },
       {
         "p": "data/fuse-names.js",
@@ -2062,8 +2065,8 @@
       },
       {
         "p": "data/i18n/markers_en.js",
-        "h": "a98bdabcb2d18148ccd8ae78140a8aac1299964a0cfc55990d295b8c664b0a45",
-        "s": 107261
+        "h": "4cf90be83e87ce80e2028f3002cb7bb54ee3b45ce1ec2005db4f39dac9713f16",
+        "s": 103643
       },
       {
         "p": "data/i18n/names_en.js",
@@ -2107,8 +2110,8 @@
       },
       {
         "p": "data/markers.js",
-        "h": "fa516e32f9b43e3eb7004fd5d0a4ec13ba401e71d9deb5b431d5eeeedc00be4e",
-        "s": 764973
+        "h": "7e240baa4e215c4559922e321a8bc621d88c557c366d01378133fef0643e4527",
+        "s": 764604
       },
       {
         "p": "data/markers.js.bak",
@@ -2202,8 +2205,8 @@
       },
       {
         "p": "js/app.js",
-        "h": "409b7067a71cbea0845d78dce6cb6907e43e4f5dc795e4e91650ee27293439da",
-        "s": 234871
+        "h": "684b369f0594c06f02b36f543a56d16bd88d1887da642746a881637029a9b7c2",
+        "s": 235319
       },
       {
         "p": "js/armor/armor-enhance.js",
@@ -2257,8 +2260,8 @@
       },
       {
         "p": "js/save-parser.js",
-        "h": "a0441a888a38e3077d75217e9aacc429a2128fa2324bdd0e994af53fd866d890",
-        "s": 21922
+        "h": "6a3909926a294bc3b408ad14ea7fe62680ae0f224db1f0f24ed09ee0ff13fece",
+        "s": 23924
       },
       {
         "p": "js/save-writer.js",
@@ -2337,7 +2340,7 @@
       },
       {
         "p": "sw.js",
-        "h": "9bf23dfda431932cbff2a91b08a460b4c6813e22d4757e00481f50542b916f32",
+        "h": "591f077e0c17a32dcada38749a9e93ae9733c3d6b6300d2795ddb01e8631ebae",
         "s": 4394
       },
       {
@@ -5327,7 +5330,7 @@
       }
     ],
     "count": 1054,
-    "bytes": 40646757,
+    "bytes": 40645811,
     "filesUrl": "https://totk.yalin.site/",
     "urlMode": "path"
   }

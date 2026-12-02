@@ -431,16 +431,17 @@ func (w *progressWatcher) refresh() {
 	}
 
 	obj := map[string]any{
-		"ok":         true,
-		"version":    p.Version,
-		"save":       path,
-		"doneIds":    ids,
-		"newlyDone":  newlyDone,
-		"mapped":     mapped,
-		"counts":     counts,
-		"questDone":  qDone,
-		"mtime":      mt,
-		"save_mtime": mt,
+		"ok":          true,
+		"version":     p.Version,
+		"save":        path,
+		"doneIds":     ids,
+		"newlyDone":   newlyDone,
+		"pouchArmors": p.PouchArmors,
+		"mapped":      mapped,
+		"counts":      counts,
+		"questDone":   qDone,
+		"mtime":       mt,
+		"save_mtime":  mt,
 	}
 	buf, _ := json.Marshal(obj)
 	w.body = buf
