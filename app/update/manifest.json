@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated": "2026-12-02T21:47:16+0800",
+  "generated": "2026-12-02T22:46:50+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
     "version": "v4.0.0-rc2",
-    "build": "54ef06b5",
+    "build": "629e3cfa",
     "notes": [
       "存档同步新增背包防具扫描（`/progress.pouchArmors`），配合地图端支持 0~4 星强化防具与商店/小游戏/救人套装自动打勾",
       "新增 MOD 存档只读结构自适配，常规增加物品/扩包类 MOD 存档不再报错，可正常同步原版探索度与标点",
@@ -37,13 +37,13 @@
         "s": 12955136
       },
       {
-        "p": "xnavi-mirror.apk",
-        "h": "22d4335daa35dcb407b4e59b666f965a5ae57ebd252f748352b2fdaa9f73c0c4",
-        "s": 18611
+        "p": "xnavi-mirror-v0.2.0.apk",
+        "h": "3755114cc664695c52d8a34e14118c0641c27817980bd6c1e25465c7cc686a44",
+        "s": 26435
       }
     ],
     "count": 6,
-    "bytes": 21223360
+    "bytes": 21231184
   },
   "map": {
     "version": "V2.9.5",
