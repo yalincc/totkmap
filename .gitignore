@@ -117,6 +117,16 @@ xnavi-gui/*.exe
 xnavi-gui/test/
 xnavi-gui/frontend/package.json.md5
 
+# totknavi-rc 只保留源文件，忽略编译/构建/运行产物
+totknavi-rc/**/*.exe
+totknavi-rc/**/*.log
+totknavi-rc/build/bin/
+totknavi-rc/frontend/dist/
+totknavi-rc/frontend/node_modules/
+totknavi-rc/frontend/package.json.md5
+totknavi-rc/status.json
+totknavi-rc/known_*.json
+
 # totknavi / xnavi 一次性脚本与调试残留
 totknavi/*.py
 totknavi/exe-scan.txt
