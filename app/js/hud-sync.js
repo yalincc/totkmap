@@ -13,9 +13,13 @@
   /* HUD 显示样式：用独立 class 前缀 tk-hud-*，不碰现有样式 */
   var HUD_CSS = [
     'body.tk-hud-mode,body.tk-hud-mode html{margin:0!important;padding:0!important;width:100%!important;height:100%!important;overflow:hidden!important}',
-    /* 面板默认收起（沿用 app.js 的 .collapsed class），不强制 display:none：
-       点 « 展开按钮 / 导航按钮时面板能正常弹出 */
-    'body.tk-hud-mode #panel:not(.collapsed){transform:none!important}',
+    /* 侧栏：默认收起；« 按钮强制显示在左边缘（原版定位在 left:352px，HUD 窗口里看不到） */
+    'body.tk-hud-mode #panel{transform:translateX(-100%)!important;z-index:950}',
+    'body.tk-hud-mode #panel.hud-panel-open{transform:none!important}',
+    'body.tk-hud-mode #panelToggle{left:0!important;z-index:960;display:flex!important}',
+    'body.tk-hud-mode .bottom-bar{left:0!important;right:0!important;justify-content:center;gap:4px;padding:0 6px}',
+    /* 导航面板：原版 left:366px 在 420px 窗口里跑出屏幕，改到左边缘居中 */
+    'body.tk-hud-mode .nav-panel{left:8px!important;bottom:56px!important;right:8px!important;width:auto!important;max-width:none!important}',
     'body.tk-hud-mode #map{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important}',
     'body.tk-hud-mode .leaflet-control-zoom{margin-top:6px!important;margin-right:6px!important}',
     'body.tk-hud-mode .leaflet-control-attribution{display:none!important}'
@@ -46,9 +50,19 @@
   function initHudPage() {
     document.body.classList.add('tk-hud-mode');
     injectStyle(HUD_CSS);
-    // 默认收起左侧栏（可点 « 展开），不再 display:none 强制隐藏
+    // 左侧栏：HUD 自己管展开/收起（用 .hud-panel-open），不依赖 app.js 的 .collapsed。
     var panel = document.getElementById('panel');
-    if (panel) panel.classList.add('collapsed');
+    var toggle = document.getElementById('panelToggle');
+    if (toggle) {
+      // capture 阶段拦截，阻止 app.js 的 toggle 也来切 .collapsed
+      toggle.addEventListener('click', function (e) {
+        e.stopImmediatePropagation();
+        if (panel) {
+          var open = panel.classList.toggle('hud-panel-open');
+          toggle.textContent = open ? '»' : '«';
+        }
+      }, true);
+    }
 
     // 接收 HUD 壳推来的配置，写回本地存储并重载（一次会话只应用一次）
     var applied = false;

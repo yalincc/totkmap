@@ -127,13 +127,14 @@
     });
   }
 
-  // 地图加载成功即隐藏提示层 + 推送网站配置
+  // 配置只推送一次：地图页收到会 reload，若每次 load 都推 → 无限重载死循环 → 跟随失效。
+  var configPushed = false;
   frame.addEventListener('load', function () {
     hint.classList.add('hidden');
-    if (!app || !app.GetWebConfig) return;
+    if (configPushed || !app || !app.GetWebConfig) return;
+    configPushed = true;
     app.GetWebConfig().then(function (res) {
       if (!res || !res.ok || !res.config) return;
-      // iframe 与核心同源，用 postMessage 把配置递给它
       if (frame.contentWindow) {
         frame.contentWindow.postMessage({ __totkHud: true, config: res.config }, '*');
       }
