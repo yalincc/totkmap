@@ -161,13 +161,13 @@
    */
   var CLEAN_KEY = 'totkmap.cleanmode.v1';
   var CLEAN_CSS = [
-    'body.clean-mode #panel,body.clean-mode #panelToggle,body.clean-mode .bottom-bar,body.clean-mode #navPanel{display:none!important}',
-    'body.clean-mode #zoomPct,body.clean-mode #zoomIn,body.clean-mode #zoomOut,body.clean-mode #zoomFit,body.clean-mode #zoomLocate,body.clean-mode #btnMirror{display:none!important}',
+    /* 眼睛按钮：固定在右上角，独立于右下角缩放控件 */
+    '#btnClean{position:absolute!important;top:12px!important;right:12px!important;z-index:1000!important;width:36px!important;height:36px!important;font-size:17px!important;opacity:.75;background:rgba(20,20,24,.72)!important;color:#e8d9a8!important;border:1px solid rgba(232,217,168,.3)!important;border-radius:50%!important;cursor:pointer!important}',
+    '#btnClean:hover{opacity:1!important}',
+    /* 隐藏模式：藏掉所有 UI（含整个缩放控件），只留右上角眼睛 */
+    'body.clean-mode #panel,body.clean-mode #panelToggle,body.clean-mode .bottom-bar,body.clean-mode #navPanel,body.clean-mode #zoomControls{display:none!important}',
     'body.clean-mode .leaflet-control-scale,body.clean-mode .leaflet-control-attribution{display:none!important}',
-    'body.clean-mode #map{left:0!important;top:0!important;width:100%!important;height:100%!important}',
-    'body.clean-mode #zoomControls{right:10px!important;bottom:10px!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}',
-    'body.clean-mode #btnClean{width:38px!important;height:38px!important;font-size:18px!important;opacity:.7;background:rgba(20,20,24,.72)!important;color:#e8d9a8!important;border:1px solid rgba(232,217,168,.3)!important;border-radius:50%!important}',
-    'body.clean-mode #btnClean:hover{opacity:1!important}'
+    'body.clean-mode #map{left:0!important;top:0!important;width:100%!important;height:100%!important}'
   ].join('');
 
   function initCleanMode() {
