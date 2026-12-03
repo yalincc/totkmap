@@ -22,6 +22,8 @@
        HUD 模式下钉在左边缘并清掉 transform */
     'body.tk-hud-mode .nav-panel{left:8px!important;right:8px!important;bottom:56px!important;width:auto!important;max-width:none!important;transform:none!important}',
     'body.tk-hud-mode #map{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important}',
+    /* HUD 叠层模式下压掉会挡地图的弹窗（更新公告/反馈/帮助） */
+    'body.tk-hud-mode #changelogBox,body.tk-hud-mode #feedbackBox,body.tk-hud-mode #helpBox,body.tk-hud-mode #shadowWeaponHelpBox,body.tk-hud-mode #mirrorPanel{display:none!important}',
     'body.tk-hud-mode .leaflet-control-zoom{margin-top:6px!important;margin-right:6px!important}',
     'body.tk-hud-mode .leaflet-control-attribution{display:none!important}'
   ].join('');
