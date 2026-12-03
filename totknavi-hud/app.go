@@ -27,7 +27,9 @@ func NewApp() *App {
 	return &App{
 		cfg:        loadConfig(),
 		stopHotkey: make(chan struct{}),
-		mapURL:     "http://127.0.0.1:8766/botw/?hud=1",
+		// follow=1 必带：否则 live.js 不开启跟随，地图停在默认中心 (0,0)。
+		// game=totk 与核心 map_url 一致（live.js 兼容老版本不强拦 game 字段）。
+		mapURL:     "http://127.0.0.1:8766/botw/?hud=1&follow=1&game=totk",
 	}
 }
 
