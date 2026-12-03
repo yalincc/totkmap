@@ -157,46 +157,115 @@
     }
   }
 
-  /* ---------- 隐藏界面（只留地图 + 眼睛按钮） ----------
-   * 最短路径：body.clean-mode 一个 class 收口，CSS 全隐藏，眼睛按钮留着恢复。
-   * 不碰 style.css 基线；状态存 localStorage，刷新后保持。
+  /* ---------- 隐藏界面（只留地图 + 底部居中坐标/恢复胶囊） + 圆形小地图暗金细圆环 ----------
+   * 正常态：#btnClean 位于 #zoomControls 最下方（📱 手机镜像正下方），不与左侧栏把手重叠。
+   * 隐藏态：藏掉全部控件与侧栏，在底部正中显示半透明胶囊 [ 地上 · X, Y, Z | 👁 ]（方/圆模式通吃）。
    */
   var CLEAN_KEY = 'totkmap.cleanmode.v1';
   var CLEAN_CSS = [
-    /* 眼睛按钮：固定在右上角，独立于右下角缩放控件 */
-    '#btnClean{position:absolute!important;top:12px!important;right:12px!important;z-index:1000!important;width:36px!important;height:36px!important;font-size:17px!important;opacity:.75;background:rgba(20,20,24,.72)!important;color:#e8d9a8!important;border:1px solid rgba(232,217,168,.3)!important;border-radius:50%!important;cursor:pointer!important}',
-    '#btnClean:hover{opacity:1!important}',
-    /* 隐藏模式：藏掉所有 UI（含整个缩放控件），只留右上角眼睛 */
+    /* 隐藏模式：藏掉所有 UI，只留底部居中坐标+恢复胶囊 */
     'body.clean-mode #panel,body.clean-mode #panelToggle,body.clean-mode .bottom-bar,body.clean-mode #navPanel,body.clean-mode #zoomControls{display:none!important}',
     'body.clean-mode .leaflet-control-scale,body.clean-mode .leaflet-control-attribution{display:none!important}',
-    'body.clean-mode #map{left:0!important;top:0!important;width:100%!important;height:100%!important}'
+    'body.clean-mode #map{left:0!important;top:0!important;width:100%!important;height:100%!important}',
+    /* 底部居中组合胶囊（坐标 + 恢复眼睛按钮） */
+    '#cleanBottomDock{position:fixed!important;bottom:10px!important;left:50%!important;transform:translateX(-50%)!important;z-index:1000!important;display:inline-flex!important;align-items:center!important;gap:6px!important;padding:3px 6px 3px 11px!important;border-radius:999px!important;background:rgba(16,18,22,.82)!important;color:#f3e5b8!important;border:1px solid rgba(232,217,168,.38)!important;box-shadow:0 4px 14px rgba(0,0,0,.4)!important;backdrop-filter:blur(4px)!important;white-space:nowrap!important}',
+    'body.tk-circle-mode #cleanBottomDock{bottom:16px!important}',
+    'body:not(.clean-mode) #cleanBottomDock{display:none!important}',
+    '#cleanCoordBar{font:600 12px/1.35 ui-monospace,SFMono-Regular,Consolas,monospace!important;letter-spacing:.2px!important;pointer-events:none!important}',
+    '#cleanRestoreBtn{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:24px!important;height:24px!important;padding:0!important;border:1px solid rgba(232,217,168,.28)!important;border-radius:50%!important;background:rgba(232,217,168,.12)!important;color:#f3e5b8!important;font-size:13px!important;line-height:1!important;cursor:pointer!important;transition:background .15s!important}',
+    '#cleanRestoreBtn:hover{background:rgba(232,217,168,.28)!important}',
+    /* 圆形小地图模式：顶层暗金细圆环（不拦截鼠标事件） */
+    'body.tk-circle-mode::after{content:""!important;position:fixed!important;inset:0!important;border-radius:50%!important;border:2px solid rgba(234,194,126,.78)!important;box-shadow:inset 0 0 14px rgba(0,0,0,.48)!important;pointer-events:none!important;z-index:1100!important}'
   ].join('');
+
+  var cleanCoordEl = null;
+  var cleanRestoreBtn = null;
+  function ensureCleanBottomDock(onToggle) {
+    var dock = document.getElementById('cleanBottomDock');
+    if (!dock) {
+      dock = document.createElement('div');
+      dock.id = 'cleanBottomDock';
+      cleanCoordEl = document.createElement('span');
+      cleanCoordEl.id = 'cleanCoordBar';
+      cleanCoordEl.textContent = '未定位';
+      cleanRestoreBtn = document.createElement('button');
+      cleanRestoreBtn.id = 'cleanRestoreBtn';
+      cleanRestoreBtn.type = 'button';
+      cleanRestoreBtn.textContent = '👁';
+      cleanRestoreBtn.title = '恢复界面';
+      dock.appendChild(cleanCoordEl);
+      dock.appendChild(cleanRestoreBtn);
+      document.body.appendChild(dock);
+    } else {
+      cleanCoordEl = document.getElementById('cleanCoordBar');
+      cleanRestoreBtn = document.getElementById('cleanRestoreBtn');
+    }
+    if (cleanRestoreBtn && onToggle && !cleanRestoreBtn._bound) {
+      cleanRestoreBtn._bound = true;
+      cleanRestoreBtn.addEventListener('click', onToggle);
+    }
+    return cleanCoordEl;
+  }
+
+  window.TOTK_CLEAN_COORD = function (p) {
+    var el = ensureCleanBottomDock();
+    if (!el) return;
+    if (!p || !p.ok) {
+      el.textContent = '未定位';
+      return;
+    }
+    var src = p.pos || p;
+    var gx = Math.round(Number(src.gx) || 0);
+    var gy = Math.round(Number(src.gy) || 0);
+    var gz = Math.round(Number(src.gz) || 0);
+    var ly = p.layer === 20 ? '天空' : (p.layer === 19 ? '地下' : '地上');
+    el.textContent = ly + ' · ' + gx + ', ' + gy + ', ' + gz;
+  };
+
+  window.TOTK_SET_OVERLAY_SHAPE = function (shape) {
+    document.body.classList.toggle('tk-circle-mode', shape === 'circle');
+  };
 
   function initCleanMode() {
     var btn = document.getElementById('btnClean');
     if (!btn) return;
     injectStyle(CLEAN_CSS);
+    if (/[?&]shape=circle(?:&|$)/.test(location.search)) {
+      document.body.classList.add('tk-circle-mode');
+    }
     var on = false;
     try { on = localStorage.getItem(CLEAN_KEY) === '1'; } catch (e) {}
     function apply() {
       document.body.classList.toggle('clean-mode', on);
       var t = window.I18N && window.I18N.t ? window.I18N.t('map.clean') : '隐藏界面（只留地图）';
       btn.title = t;
-      btn.textContent = on ? '👁' : '👁';
+      btn.textContent = '👁';
     }
-    apply();
-    btn.addEventListener('click', function () {
+    function toggle() {
       on = !on;
       apply();
       try { localStorage.setItem(CLEAN_KEY, on ? '1' : '0'); } catch (e) {}
-    });
+    }
+    ensureCleanBottomDock(toggle);
+    apply();
+    btn.addEventListener('click', toggle);
+  }
+
+  /* 浮窗模式（?mini=1）：仅默认收起侧边栏，不改其他任何元素 */
+  function initMiniDefaultCollapse() {
+    if (!/[?&]mini=1(?:&|$)/.test(location.search)) return;
+    var panel = document.getElementById('panel');
+    var toggle = document.getElementById('panelToggle');
+    if (panel) panel.classList.add('collapsed');
+    if (toggle) toggle.textContent = '»';
   }
 
   if (document.getElementById('btnClean')) {
     if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initCleanMode);
+      document.addEventListener('DOMContentLoaded', function () { initCleanMode(); initMiniDefaultCollapse(); });
     } else {
       initCleanMode();
+      initMiniDefaultCollapse();
     }
   }
 })();

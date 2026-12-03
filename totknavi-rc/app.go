@@ -17,7 +17,7 @@ import (
 )
 
 // appVersion 只在发布那一刻改（项目铁律：没 push 前不另起版本号）。
-const appVersion = "v4.0.0-rc2"
+const appVersion = "v4.0.0-rc3"
 
 // App Wails 外壳：只做三件事——拉起/停止 core、把 core 日志转给界面、报版本。
 // 定位与存档的开关全部走 core 的 /control，外壳不掺和业务。
@@ -28,6 +28,7 @@ type App struct {
 	cmd     *exec.Cmd
 	logPath string
 	logOff  int64
+	overlay *overlayManager
 }
 
 func NewApp() *App {
@@ -43,6 +44,7 @@ func NewApp() *App {
 	return &App{
 		workDir: dir,
 		logPath: filepath.Join(dir, "totknavi-core-out.log"),
+		overlay: newOverlayManager(dir),
 	}
 }
 
@@ -53,7 +55,12 @@ func (a *App) startup(ctx context.Context) {
 	go a.SyncCloudProfiles() // 静默同步云端 PC L1 配置单（失败不打扰）
 }
 
-func (a *App) onShutdown(ctx context.Context) { a.StopCore() }
+func (a *App) onShutdown(ctx context.Context) {
+	if a.overlay != nil {
+		a.overlay.Shutdown()
+	}
+	a.StopCore()
+}
 
 // Version 供界面显示（也写进 /pos 之外的地方）。
 func (a *App) Version() string { return appVersion }
@@ -227,10 +234,15 @@ func (a *App) SetZoom(v float64) {
 	runtime.WindowSetSize(a.ctx, w, h)
 }
 
-// OpenMap 用系统默认浏览器打开在线地图（ShellExecute，不是 WebView2 内置窗口）。
-// follow=1 让网页打开即跟随玩家；game=botw 固定塞尔达。
+// OpenMap 用系统默认浏览器打开地图（与小地图浮窗共用「优先本地 / 在线」配置）。
+// 本地存在离线地图且配置为优先本地时，自动按需拉起 core 并打开 http://127.0.0.1:<port>/botw/?follow=1；
+// 否则自动回退到在线地图 https://totk.yalin.site/?follow=1。
 func (a *App) OpenMap() string {
-	const url = "https://totk.yalin.site/?follow=1"
+	src := "local"
+	if a.overlay != nil {
+		src = a.overlay.Status().Config.Source
+	}
+	url, _ := a.resolveMapURL(src, false, true, "rect")
 	runtime.BrowserOpenURL(a.ctx, url)
 	return url
 }

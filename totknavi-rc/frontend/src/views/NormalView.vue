@@ -128,10 +128,52 @@ async function toggleNav() {
 }
 
 function openMap() { core.openMap() }
+
+// ---- 无边框小地图浮窗控制小卡 ----
+const ovPanelOpen = ref(false)
+const ovSrcLabel = computed(() => {
+  if (!core.overlay.open) return core.overlay.config.source === 'online' ? '在线' : '优先本地'
+  return core.overlay.actualSource === 'local' ? '本地' : '在线'
+})
+const ovHotkeyLabel = computed(() => core.overlay.config.hotkey && core.overlay.config.hotkey !== 'NONE' ? core.overlay.config.hotkey : '')
+
+async function onOverlayBtn() {
+  if (core.overlay.busy) return
+  if (!core.overlay.open) {
+    await core.openOverlay()
+    ovPanelOpen.value = true
+  } else {
+    ovPanelOpen.value = !ovPanelOpen.value
+  }
+}
+async function toggleOvLock() {
+  await core.setOverlayLocked(!core.overlay.locked)
+}
+async function toggleOvClickThrough(e) {
+  await core.updateOverlayConfig({ clickThrough: !!e.target.checked })
+}
+async function toggleOvSyncDisplay(e) {
+  await core.updateOverlayConfig({ syncDisplay: !!e.target.checked })
+}
+async function onOvOpacity(e) {
+  await core.updateOverlayConfig({ opacity: Number(e.target.value) })
+}
+async function setOvSource(src) {
+  if (core.overlay.config.source === src) return
+  await core.updateOverlayConfig({ source: src })
+  if (core.overlay.open) {
+    await core.closeOverlay()
+    await core.openOverlay()
+  }
+}
+async function closeOv() {
+  await core.closeOverlay()
+  ovPanelOpen.value = false
+}
 </script>
 
 <template>
-  <section class="mode-view">
+  <section class="mode-view" @click="ovPanelOpen = false">
     <div class="n-stage">
       <p class="n-title" :class="def.tone">{{ def.title }}</p>
 
@@ -188,6 +230,15 @@ function openMap() { core.openMap() }
           </svg>
           反馈问题
         </button>
+        <button class="foot-btn" :class="{ primary: core.overlay.open }" :disabled="core.overlay.busy"
+                :title="core.overlay.open ? '管理游戏内小地图浮窗' : '一键打开无边框置顶小地图浮窗'"
+                @click.stop="onOverlayBtn">
+          <i v-if="core.overlay.open" class="dot" :class="core.overlay.visible ? 'ok' : 'busy'"></i>
+          <svg v-else width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" /><rect x="12" y="12" width="7" height="7" rx="1" />
+          </svg>
+          <span>{{ core.overlay.busy ? '启动中' : '小窗' }}</span>
+        </button>
         <button class="foot-btn primary" @click="openMap">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="9" /><polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5" />
@@ -196,5 +247,69 @@ function openMap() { core.openMap() }
         </button>
       </div>
     </footer>
+
+    <!-- 游戏内小地图浮窗控制小卡 -->
+    <div v-if="ovPanelOpen" class="ov-pop" @click.stop>
+      <div class="pop-head">
+        <span>小地图浮窗 <em class="ov-badge">{{ ovSrcLabel }}</em></span>
+        <div class="ov-head-acts">
+          <button v-if="core.overlay.open" class="sm-btn ov-close-btn" @click="closeOv">关闭浮窗</button>
+          <button class="icon-btn" style="width:20px;height:20px;" @click="ovPanelOpen = false">✕</button>
+        </div>
+      </div>
+
+      <div v-if="core.overlay.error" class="ov-err">{{ core.overlay.error }}</div>
+
+      <div class="ov-btn-row">
+        <button v-if="!core.overlay.open" class="sm-btn primary" :disabled="core.overlay.busy" @click="core.openOverlay()">打开浮窗</button>
+        <template v-else>
+          <button class="sm-btn" :class="{ primary: !core.overlay.locked }" @click="toggleOvLock">
+            {{ core.overlay.locked ? '调整位置' : '锁定无边框' }}
+          </button>
+          <button class="sm-btn" @click="core.toggleOverlayVisible()">
+            {{ core.overlay.visible ? '隐藏' : '显示' }}<template v-if="ovHotkeyLabel"> ({{ ovHotkeyLabel }})</template>
+          </button>
+          <button class="sm-btn" title="恢复到屏幕右下角默认尺寸" @click="core.resetOverlayPosition()">重置</button>
+        </template>
+      </div>
+
+      <div class="pop-row">
+        <span>地图来源<small>打开地图与浮窗共用</small></span>
+        <span class="zoom-pills">
+          <button class="zoom-pill" :class="{ active: core.overlay.config.source !== 'online' }" @click="setOvSource('local')">优先本地</button>
+          <button class="zoom-pill" :class="{ active: core.overlay.config.source === 'online' }" @click="setOvSource('online')">在线</button>
+        </span>
+      </div>
+
+      <div class="pop-row">
+        <span>浮窗形状</span>
+        <span class="zoom-pills">
+          <button class="zoom-pill" :class="{ active: core.overlay.config.shape !== 'circle' }" @click="core.updateOverlayConfig({ shape: 'rect' })">方形</button>
+          <button class="zoom-pill" :class="{ active: core.overlay.config.shape === 'circle' }" @click="core.updateOverlayConfig({ shape: 'circle' })">圆形</button>
+        </span>
+      </div>
+
+      <div class="pop-row">
+        <span>显隐热键</span>
+        <span class="zoom-pills">
+          <button v-for="hk in ['F8', 'F9', 'ALT+M', 'NONE']" :key="hk" class="zoom-pill" :class="{ active: core.overlay.config.hotkey === hk }" @click="core.updateOverlayConfig({ hotkey: hk })">{{ hk === 'NONE' ? '关' : hk }}</button>
+        </span>
+      </div>
+
+      <label class="pop-row">
+        <span>同步显示分类</span>
+        <span class="sw"><input type="checkbox" :checked="core.overlay.config.syncDisplay !== false" @change="toggleOvSyncDisplay" /><span class="sw-track"><i></i></span></span>
+      </label>
+
+      <label class="pop-row">
+        <span>鼠标穿透</span>
+        <span class="sw"><input type="checkbox" :checked="core.overlay.config.clickThrough" @change="toggleOvClickThrough" /><span class="sw-track"><i></i></span></span>
+      </label>
+
+      <div class="pop-row">
+        <span>不透明度 <b class="mono">{{ core.overlay.config.opacity }}%</b></span>
+        <input class="ov-range" type="range" min="30" max="100" step="5" :value="core.overlay.config.opacity" @input="onOvOpacity" />
+      </div>
+    </div>
   </section>
 </template>

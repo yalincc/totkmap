@@ -52,6 +52,7 @@
         iconSize: s.iconSize, dotSize: s.dotSize, dotColor: s.dotColor, dotAlpha: s.dotAlpha,
         doneMode: s.doneMode, hideDoneTypes: s.hideDoneTypes, trailShow: s.trailShow !== false
       })); } catch (e) {}
+      if (typeof window._totkNotifyUiPrefs === 'function') window._totkNotifyUiPrefs();
     };
     return s;
   })();
@@ -649,7 +650,17 @@
    *   本层从未选过才回退到默认分类。state.selected 始终指向当前层那份，
    *   渲染逻辑（renderMarkers / buildCatalogPanel 等）无需改动。
    * 同时落盘 localStorage，刷新页面也保持。 */
-  function saveSelected() { saveJson(LS_SELECTED, state.selectedByLayer); }
+  var _applyingRemoteUiPrefs = false;
+  function notifyUiPrefsChanged() {
+    if (_applyingRemoteUiPrefs) return;
+    try { window.dispatchEvent(new CustomEvent('totk-ui-prefs-changed')); } catch (e) {}
+  }
+  window._totkNotifyUiPrefs = notifyUiPrefsChanged;
+
+  function saveSelected() {
+    saveJson(LS_SELECTED, state.selectedByLayer);
+    notifyUiPrefsChanged();
+  }
   function loadSelected() {
     state.selectedByLayer = loadJson(LS_SELECTED, {}) || {};
     // 物理剔除旧版 252 处宝箱分类缓存 (75, 98, 120)，杜绝历史缓存导致空框或残影
@@ -1955,6 +1966,7 @@
     function apply(on) {
       state.areaOn = !!on;
       saveJson(LS_AREA, state.areaOn);
+      notifyUiPrefsChanged();
       if (pillArea) pillArea.classList.toggle('on', !!state.areaOn);
       if (box) box.classList.toggle('cur', !!state.areaOn);
       // 联动洞穴入口（地上70 / 天空116）与井（地上82）：开启时自动勾选，关闭时自动取消；开启期间仍可手动单独取消
@@ -1998,6 +2010,7 @@
   function switchLayer(id, keepView) {
     state.layer = id;
     saveJson(LS_LAYER, id);
+    notifyUiPrefsChanged();
     Array.prototype.forEach.call($('layerSwitch').querySelectorAll('button'), function (b) {
       b.classList.toggle('active', Number(b.getAttribute('data-layer')) === id);
     });
@@ -2049,6 +2062,7 @@
       syncNameSwitchUI();
       saveJson(LS_NAMES, state.showNames);
       refreshLabels();
+      notifyUiPrefsChanged();
     });
   }
   if ($('setPillNames')) {
@@ -2057,6 +2071,7 @@
       syncNameSwitchUI();
       saveJson(LS_NAMES, state.showNames);
       refreshLabels();
+      notifyUiPrefsChanged();
     });
   }
   if ($('setPillTaskNames')) {
@@ -2065,6 +2080,7 @@
       syncNameSwitchUI();
       saveJson(LS_TASK_NAMES, state.showTaskNames);
       refreshLabels();
+      notifyUiPrefsChanged();
     });
   }
 
@@ -4539,6 +4555,80 @@
     saveDone: saveDone,
     getManualProfiles: function () { return state.manualProfiles || defaultManualProfiles(); },
     applyRemoteManualProfiles: applyRemoteManualProfiles,
+    getUiPrefs: function () {
+      return {
+        selectedByLayer: state.selectedByLayer || {},
+        taskSel: (window.TaskPanel && typeof window.TaskPanel.getSel === 'function') ? window.TaskPanel.getSel() : null,
+        matTab: state.matTab || 'explore',
+        matSelected: state.matSelected || {},
+        layer: state.layer,
+        showNames: !!state.showNames,
+        showTaskNames: !!state.showTaskNames,
+        areaOn: !!state.areaOn,
+        doneMode: SETTINGS.doneMode || 'default',
+        hideDoneTypes: SETTINGS.hideDoneTypes || {}
+      };
+    },
+    applyRemoteUiPrefs: function (d) {
+      if (!d || typeof d !== 'object') return;
+      _applyingRemoteUiPrefs = true;
+      try {
+        if (d.selectedByLayer && typeof d.selectedByLayer === 'object') {
+          state.selectedByLayer = JSON.parse(JSON.stringify(d.selectedByLayer));
+          bindSelected();
+          saveJson(LS_SELECTED, state.selectedByLayer);
+        }
+        if (d.taskSel && typeof d.taskSel === 'object' && window.TaskPanel && typeof window.TaskPanel.applyRemoteSel === 'function') {
+          window.TaskPanel.applyRemoteSel(d.taskSel);
+        }
+        if (d.matSelected && typeof d.matSelected === 'object') {
+          state.matSelected = JSON.parse(JSON.stringify(d.matSelected));
+          saveJson(LS_MAT, state.matSelected);
+        }
+        if ((d.matTab === 'explore' || d.matTab === 'material') && d.matTab !== state.matTab) {
+          if (typeof setTab === 'function') setTab(d.matTab);
+        } else if (state.matTab === 'material') {
+          if (typeof renderMaterials === 'function') renderMaterials();
+          if (typeof buildMatPanel === 'function') buildMatPanel();
+        }
+        if (typeof d.layer === 'number' && (d.layer === 18 || d.layer === 19 || d.layer === 20)) {
+          var livePos = (window.LIVENAV && typeof window.LIVENAV.pos === 'function') ? window.LIVENAV.pos() : null;
+          if (!(livePos && livePos.located) && d.layer !== state.layer) {
+            switchLayer(d.layer, true);
+          }
+        }
+        if (typeof d.showNames === 'boolean') {
+          state.showNames = d.showNames;
+          saveJson(LS_NAMES, state.showNames);
+        }
+        if (typeof d.showTaskNames === 'boolean') {
+          state.showTaskNames = d.showTaskNames;
+          saveJson(LS_TASK_NAMES, state.showTaskNames);
+        }
+        if (typeof d.areaOn === 'boolean' && d.areaOn !== !!state.areaOn) {
+          state.areaOn = d.areaOn;
+          saveJson(LS_AREA, state.areaOn);
+          if ($('setPillArea')) $('setPillArea').classList.toggle('on', !!state.areaOn);
+          if ($('toggleArea')) $('toggleArea').classList.toggle('cur', !!state.areaOn);
+          if (typeof renderAreaOverlays === 'function') renderAreaOverlays();
+        }
+        if (typeof d.doneMode === 'string') {
+          SETTINGS.doneMode = d.doneMode;
+        }
+        if (d.hideDoneTypes && typeof d.hideDoneTypes === 'object') {
+          SETTINGS.hideDoneTypes = Object.assign({}, SETTINGS.hideDoneTypes, d.hideDoneTypes);
+        }
+        if (typeof d.doneMode === 'string' || d.hideDoneTypes) {
+          SETTINGS.save();
+        }
+        if (typeof syncNameSwitchUI === 'function') syncNameSwitchUI();
+        if (typeof refreshLabels === 'function') refreshLabels();
+        if (typeof buildCatalogPanel === 'function') buildCatalogPanel();
+        if (typeof renderMarkers === 'function') renderMarkers();
+      } catch (e) {} finally {
+        _applyingRemoteUiPrefs = false;
+      }
+    },
     renderMarkers: renderMarkers,
     /* V2.1 M6.6：跳到某件防具的地图标点（任务卡片的防具图标点它） */
     gotoArmor: gotoArmor,
@@ -5065,6 +5155,7 @@
         if (nowOn) state.matSelected[mid] = true;
         else delete state.matSelected[mid];
         saveJson(LS_MAT, state.matSelected);
+        notifyUiPrefsChanged();
         el.classList.toggle('checked', nowOn);
         if (nowOn && state.matDone[mid]) {
           // 材料会刷新：重新勾选时清除该材料点级“标记完成”，全部位置重新显示（可重新采集）
@@ -5117,6 +5208,7 @@
       if (state.matCanvasLayer) state.matCanvasLayer.clear();
       renderMarkers();
     }
+    notifyUiPrefsChanged();
   }
   $('sideTabs').addEventListener('click', function (e) {
     var btn = e.target.closest('button');

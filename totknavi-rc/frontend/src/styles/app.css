@@ -598,3 +598,28 @@
 
     /* 未接入的功能按钮：明确"不可点"，别让用户以为是能用的 */
     .sm-btn.primary:disabled { filter: grayscale(1); opacity: .5; }
+
+    /* 游戏内无边框小地图浮窗控制小卡 */
+    .ov-pop {
+      position: absolute; right: 12px; bottom: 48px; z-index: 26; width: 278px;
+      max-height: 312px; overflow-y: auto;
+      background: var(--card-bg); border: 1px solid var(--border-strong); border-radius: 12px;
+      box-shadow: 0 16px 38px -8px rgba(0,0,0,.35); padding: 10px 12px 8px;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .ov-head-acts { display: flex; align-items: center; gap: 6px; }
+    .ov-badge {
+      font-style: normal; font-size: 10px; font-weight: 600; padding: 1px 6px; margin-left: 4px;
+      border-radius: 9999px; background: var(--accent-soft); color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+    .ov-close-btn { height: 22px; padding: 0 7px; font-size: var(--fs-xs); color: var(--danger); border-color: var(--danger-border); }
+    .ov-err {
+      font-size: var(--fs-xs); color: var(--danger); background: var(--danger-soft);
+      border: 1px solid var(--danger-border); border-radius: 7px; padding: 5px 8px; line-height: 1.4;
+    }
+    .ov-btn-row { display: flex; gap: 6px; padding: 4px 0 2px; }
+    .ov-btn-row .sm-btn { flex: 1; justify-content: center; }
+    .ov-range { width: 108px; accent-color: var(--accent); cursor: pointer; }
+    .ov-stepper { display: inline-flex; align-items: center; gap: 5px; }
+    .ov-stepper .sm-btn { height: 22px; width: 24px; padding: 0; justify-content: center; }

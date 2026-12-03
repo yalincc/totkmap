@@ -233,6 +233,8 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		s.handleSaveInfo(w, r)
 	case "/manual-marks":
 		s.handleManualMarks(w, r)
+	case "/ui-prefs":
+		s.handleUiPrefs(w, r)
 	case "/set-coords":
 		if r.Method == http.MethodPost {
 			s.handleSetCoords(w, r)
@@ -370,11 +372,13 @@ func (s *server) handlePos(w http.ResponseWriter, r *http.Request) {
 		"rescans":   state.rescans,
 		"game":      "totk",
 		"app":       "totknavi",
-		"phase":     currentPhase(),
-		"key":       selectedKeyID(),
-		"family":    selectedFamily(),
 	}
 	state.mu.RUnlock()
+	// 必须在释放 state.mu.RLock() 后再调 currentPhase()（其内部会再次 RLock state.mu），
+	// 否则与定位线程的 state.mu.Lock() 并发时会触发 Go sync.RWMutex 递归读锁死锁。
+	payload["phase"] = currentPhase()
+	payload["key"] = selectedKeyID()
+	payload["family"] = selectedFamily()
 	if lanURL != "" {
 		payload["lanUrl"] = lanURL // 手机镜像入口（BOTW V1.5.0 协议）
 	}
@@ -389,6 +393,7 @@ func (s *server) handlePos(w http.ResponseWriter, r *http.Request) {
 		payload["save_updated"] = updated
 	}
 	payload["manualMarksGen"] = getManualMarksGen()
+	payload["uiPrefsGen"] = getUiPrefsGen()
 	writeJSON(w, payload)
 }
 

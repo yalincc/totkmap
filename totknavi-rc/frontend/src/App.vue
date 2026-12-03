@@ -102,6 +102,7 @@ onMounted(async () => {
   try { await window.go?.main?.App?.SetZoom?.(zoom.value) } catch (e) { /* 浏览器调试无绑定 */ }
   await core.initLogs()
   await core.refreshSaveInfo()
+  await core.refreshOverlayStatus()
   // 启动时静默检查更新（受设置项 autoUpdate 控制；不自动拉起 core）
   if (opts.value.autoUpdate !== false) {
     core.checkUpdates().then(() => {
@@ -121,6 +122,7 @@ onMounted(async () => {
   }
   pollTimer = setInterval(core.refresh, 600)
   progTimer = setInterval(() => {
+    if (core.overlay.open) core.refreshOverlayStatus()
     if (opts.value.autoSave === false) return
     core.refreshProgress()
     core.refreshSaveInfo()

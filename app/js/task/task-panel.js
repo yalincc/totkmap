@@ -136,6 +136,7 @@
   }
   function save() {
     try { localStorage.setItem(LS, JSON.stringify(userOn)); } catch (e) { /* 隐私模式忽略 */ }
+    if (typeof window._totkNotifyUiPrefs === 'function') window._totkNotifyUiPrefs();
   }
   function isOn(cat, layer) {
     var l = (layer != null) ? layer : curLayer;
@@ -607,6 +608,18 @@
       render(curLayer);
     },
     isOn: isOn,
+    getSel: function () {
+      try { return JSON.parse(JSON.stringify(userOn)); } catch (e) { return {}; }
+    },
+    applyRemoteSel: function (remote) {
+      if (!remote || typeof remote !== 'object') return;
+      try { userOn = JSON.parse(JSON.stringify(remote)); } catch (e) { return; }
+      try { localStorage.setItem(LS, JSON.stringify(userOn)); } catch (e) {}
+      if (!ready) return;
+      ensureChecked(curLayer);
+      syncTaskGrpBtn(null, curLayer);
+      render(curLayer);
+    },
     refresh: function () {
       if (!ready) return;
       ensureChecked(curLayer);

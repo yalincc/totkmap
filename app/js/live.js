@@ -72,6 +72,15 @@
   var follow = false, followDrifted = false, driftPos = null, autoLayer = true, arriveM = ARRIVE_DEF, holdSec = HOLD_DEF, paused = false;
   var lastProgGen = null, lastProgFetch = 0;   // 存档进度代次（服务端 /pos.progressGen）
   var lastManualGen = -1, lastManualFetch = 0, manualSyncInit = false; // 手动标记代次（/pos.manualMarksGen）
+  var lastUiPrefsGen = -1, lastUiPrefsFetch = 0, uiPrefsInit = false, uiPrefsPushTimer = null;
+  var isMiniWindow = /[?&]mini=1(?:&|$)/.test(location.search);
+  var isMobileClient = !isMiniWindow && (window.innerWidth <= 720 || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent || ''));
+  var isUiPrefsReceiver = isMiniWindow || isMobileClient;
+  var uiPrefsSyncEnabled = (function () {
+    if (/[?&]sync=0(?:&|$)/.test(location.search)) return false;
+    if (/[?&]sync=1(?:&|$)/.test(location.search)) return true;
+    try { return localStorage.getItem('totkmap.syncDisplay.v1') !== '0'; } catch (e) { return true; }
+  })();
   var mirrorShown = false, lastLanUrl = '';      // V2.4.0 手机镜像面板状态 / 服务端 lanUrl
   var arrivedShown = false;
   var singleCardArrived = false;                 // 单点导航 100m 自动弹卡状态
@@ -675,6 +684,31 @@
         pushManualMarks(localMp);
       }
       manualSyncInit = true;
+    }
+    /* 显示分类/设置同步（主浏览器 → 浮窗/手机，受开关控制） */
+    if (p && typeof p.uiPrefsGen === 'number') {
+      var _appUP = window.TOTK_APP || {};
+      var srvUPGen = p.uiPrefsGen;
+      var nowUP = Date.now();
+      if (isUiPrefsReceiver) {
+        if (uiPrefsSyncEnabled && srvUPGen > 0 && srvUPGen !== lastUiPrefsGen && nowUP - lastUiPrefsFetch > 600) {
+          lastUiPrefsGen = srvUPGen;
+          lastUiPrefsFetch = nowUP;
+          fetch(LIVE_API + '/ui-prefs?t=' + nowUP, { cache: 'no-store' })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (res) {
+              if (res && res.ok && res.data && typeof _appUP.applyRemoteUiPrefs === 'function') {
+                _appUP.applyRemoteUiPrefs(res.data);
+              }
+            }).catch(function () {});
+        }
+      } else if (!uiPrefsInit && typeof _appUP.getUiPrefs === 'function') {
+        uiPrefsInit = true;
+        pushUiPrefs(_appUP.getUiPrefs());
+      }
+    }
+    if (typeof window.TOTK_CLEAN_COORD === 'function') {
+      window.TOTK_CLEAN_COORD(p);
     }
     /* 进度代次变化（游戏内保存 → 存档更新）→ 立即重新拉取存档进度（回归 BOTWmap 方式） */
     if (p && typeof p.progressGen === 'string' && p.progressGen && p.progressGen !== lastProgGen) {
@@ -1325,6 +1359,36 @@
           }
         }).catch(function () {});
     }
+    function pushUiPrefs(prefs) {
+      if (!prefs || typeof prefs !== 'object') return;
+      fetch(LIVE_API + '/ui-prefs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ updatedAt: Date.now(), data: prefs })
+      }).then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (res) {
+          if (res && res.ok && typeof res.updatedAt === 'number') {
+            lastUiPrefsGen = res.updatedAt;
+          }
+        }).catch(function () {});
+    }
+    if (!isUiPrefsReceiver) {
+      window.addEventListener('totk-ui-prefs-changed', function () {
+        if (uiPrefsPushTimer) clearTimeout(uiPrefsPushTimer);
+        uiPrefsPushTimer = setTimeout(function () {
+          var _appUP = window.TOTK_APP || {};
+          if (typeof _appUP.getUiPrefs === 'function') pushUiPrefs(_appUP.getUiPrefs());
+        }, 250);
+      });
+    }
+    window.TOTK_SET_DISPLAY_SYNC = function (on) {
+      uiPrefsSyncEnabled = !!on;
+      try { localStorage.setItem('totkmap.syncDisplay.v1', uiPrefsSyncEnabled ? '1' : '0'); } catch (e) {}
+      if (isUiPrefsReceiver && uiPrefsSyncEnabled) {
+        lastUiPrefsGen = -1;
+        lastUiPrefsFetch = 0;
+      }
+    };
     window.LIVENAV = {
       online: function () { return pos.online; },
       navigate: navigate,

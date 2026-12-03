@@ -503,3 +503,90 @@ export function watchUpdate(tick = 600) {
   const t = setInterval(refreshUpdateState, tick)
   return () => clearInterval(t)
 }
+
+// ---- 游戏内无边框小地图浮窗（Edge/Chrome --app + Win32 去顶栏置顶）----
+export const overlay = reactive({
+  open: false,
+  visible: false,
+  locked: true,
+  clickThrough: false,
+  url: '',
+  actualSource: '',
+  browser: '',
+  hotkeyOk: false,
+  error: '',
+  busy: false,
+  config: {
+    source: 'local',
+    x: -1,
+    y: -1,
+    width: 380,
+    height: 380,
+    opacity: 100,
+    clickThrough: false,
+    syncDisplay: true,
+    shape: 'rect',
+    hotkey: 'F8'
+  }
+})
+
+function applyOverlayStatus(st) {
+  if (!st) return overlay
+  overlay.open = !!st.open
+  overlay.visible = !!st.visible
+  overlay.locked = st.locked !== false
+  overlay.clickThrough = !!st.clickThrough
+  overlay.url = st.url || ''
+  overlay.actualSource = st.actualSource || ''
+  overlay.browser = st.browser || ''
+  overlay.hotkeyOk = !!st.hotkeyOk
+  overlay.error = st.error || ''
+  if (st.config) Object.assign(overlay.config, st.config)
+  return overlay
+}
+
+export async function refreshOverlayStatus() {
+  const fn = window.go?.main?.App?.OverlayStatus
+  if (!fn) return overlay
+  try { applyOverlayStatus(await fn()) } catch (e) { /* 忽略抖动 */ }
+  return overlay
+}
+
+export async function openOverlay() {
+  const fn = window.go?.main?.App?.OpenOverlay
+  if (!fn) { overlay.error = '浏览器调试模式不支持浮窗'; return overlay }
+  overlay.busy = true
+  try { return applyOverlayStatus(await fn()) } finally { overlay.busy = false }
+}
+
+export async function closeOverlay() {
+  const fn = window.go?.main?.App?.CloseOverlay
+  if (!fn) return overlay
+  try { return applyOverlayStatus(await fn()) } catch (e) { return overlay }
+}
+
+export async function toggleOverlayVisible() {
+  const fn = window.go?.main?.App?.ToggleOverlayVisible
+  if (!fn) return overlay
+  try { return applyOverlayStatus(await fn()) } catch (e) { return overlay }
+}
+
+export async function setOverlayLocked(locked) {
+  const fn = window.go?.main?.App?.SetOverlayLocked
+  if (!fn) return overlay
+  try { return applyOverlayStatus(await fn(!!locked)) } catch (e) { return overlay }
+}
+
+export async function updateOverlayConfig(patch) {
+  const next = { ...overlay.config, ...(patch || {}) }
+  Object.assign(overlay.config, next)
+  const fn = window.go?.main?.App?.UpdateOverlayConfig
+  if (!fn) return overlay
+  try { return applyOverlayStatus(await fn(next)) } catch (e) { return overlay }
+}
+
+export async function resetOverlayPosition() {
+  const fn = window.go?.main?.App?.ResetOverlayPosition
+  if (!fn) return overlay
+  try { return applyOverlayStatus(await fn()) } catch (e) { return overlay }
+}
