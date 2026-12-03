@@ -13,7 +13,9 @@
   /* HUD 显示样式：用独立 class 前缀 tk-hud-*，不碰现有样式 */
   var HUD_CSS = [
     'body.tk-hud-mode,body.tk-hud-mode html{margin:0!important;padding:0!important;width:100%!important;height:100%!important;overflow:hidden!important}',
-    'body.tk-hud-mode #panel,body.tk-hud-mode #panelToggle,body.tk-hud-mode #navPanel{display:none!important}',
+    /* 面板默认收起（沿用 app.js 的 .collapsed class），不强制 display:none：
+       点 « 展开按钮 / 导航按钮时面板能正常弹出 */
+    'body.tk-hud-mode #panel:not(.collapsed){transform:none!important}',
     'body.tk-hud-mode #map{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important}',
     'body.tk-hud-mode .leaflet-control-zoom{margin-top:6px!important;margin-right:6px!important}',
     'body.tk-hud-mode .leaflet-control-attribution{display:none!important}'
@@ -44,6 +46,9 @@
   function initHudPage() {
     document.body.classList.add('tk-hud-mode');
     injectStyle(HUD_CSS);
+    // 默认收起左侧栏（可点 « 展开），不再 display:none 强制隐藏
+    var panel = document.getElementById('panel');
+    if (panel) panel.classList.add('collapsed');
 
     // 接收 HUD 壳推来的配置，写回本地存储并重载（一次会话只应用一次）
     var applied = false;

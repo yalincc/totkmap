@@ -163,6 +163,20 @@ func (a *App) ReloadMap() {
 	runtime.WindowExecJS(a.ctx, "location.reload()")
 }
 
+// Resize 调整窗口尺寸（iframe 铺满时 Wails 边缘缩放失效，用按钮代替）。
+func (a *App) Resize(dw, dh int) {
+	w, h := runtime.WindowGetSize(a.ctx)
+	w += dw
+	h += dh
+	if w < 240 { w = 240 }
+	if h < 200 { h = 200 }
+	if w > 1400 { w = 1400 }
+	if h > 1400 { h = 1400 }
+	runtime.WindowSetSize(a.ctx, w, h)
+	a.cfg.Width, a.cfg.Height = w, h
+	a.cfg.save()
+}
+
 // GetWebConfig 从核心 /hud/config 读网站导出的显示配置。
 // 老核心无此端点 → 返回 ok:false，HUD 用默认配置（兼容垫片）。
 func (a *App) GetWebConfig() map[string]any {
