@@ -15,8 +15,10 @@
     display: flex; align-items: center; justify-content: space-between;
     padding: 0 10px; font-size: 12px; z-index: 20;
     cursor: grab; border-bottom: 1px solid rgba(232,217,168,0.25);
+    --wails-draggable: drag;
   }
   #dragbar:active { cursor: grabbing; }
+  #dragbar button { --wails-draggable: no-drag; }
   #dragbar .title { font-weight: 600; letter-spacing: 0.5px; }
   #dragbar .btns { display: flex; gap: 6px; }
   #dragbar button {
@@ -26,7 +28,7 @@
   }
   #dragbar button:hover { background: rgba(232,217,168,0.18); }
 
-  #mapframe { position: absolute; top: 26px; left: 0; right: 0; bottom: 0; width: 100%; border: 0; background: transparent; }
+  #mapframe { position: absolute; top: 26px; left: 0; right: 0; bottom: 0; width: 100%; height: calc(100% - 26px); border: 0; background: transparent; }
 
   #chip {
     position: absolute; bottom: 8px; left: 8px; z-index: 20;
@@ -103,24 +105,8 @@
     });
   }
 
-  // 拖拽标题栏：Wails 无原生 drag API，用 mousemove + WindowSetPosition 模拟。
-  var dragging = false, offX = 0, offY = 0;
-  $('dragbar').addEventListener('mousedown', function (e) {
-    if (e.target.tagName === 'BUTTON') return;
-    dragging = true;
-    offX = e.clientX; offY = e.clientY;
-    e.preventDefault();
-  });
-  window.addEventListener('mousemove', function (e) {
-    if (!dragging || !window.runtime) return;
-    window.runtime.WindowGetPosition().then(function (p) {
-      window.runtime.WindowSetPosition(p[0] + e.clientX - offX, p[1] + e.clientY - offY);
-    });
-    offX = e.clientX; offY = e.clientY;
-  });
+  // 拖拽用 Wails 原生 --wails-draggable: drag（见 CSS），这里只在鼠标松开时保存位置。
   window.addEventListener('mouseup', function () {
-    if (!dragging) return;
-    dragging = false;
     hint.classList.add('hidden');
     if (app && app.SavePosition) app.SavePosition();
   });

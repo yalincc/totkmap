@@ -18,7 +18,12 @@ var (
 	procGetAsyncKeyState = user32.NewProc("GetAsyncKeyState")
 	procSetWindowPos    = user32.NewProc("SetWindowPos")
 	procFindWindow      = user32.NewProc("FindWindowW")
-	procGetCurrentThreadId = kernel32.NewProc("GetCurrentThreadId")
+	procGetSystemMetrics   = user32.NewProc("GetSystemMetrics")
+)
+
+const (
+	smCxScreen = 0 // 主屏宽
+	smCyScreen = 1 // 主屏高
 )
 
 const (
@@ -76,6 +81,13 @@ func hotkeyHeld() bool {
 	a, _, _ := procGetAsyncKeyState.Call(vkMenu)
 	h, _, _ := procGetAsyncKeyState.Call(vkH)
 	return c&0x8000 != 0 && a&0x8000 != 0 && h&0x8000 != 0
+}
+
+// screenSize 返回主屏宽高。
+func screenSize() (int, int) {
+	w, _, _ := procGetSystemMetrics.Call(smCxScreen)
+	h, _, _ := procGetSystemMetrics.Call(smCyScreen)
+	return int(w), int(h)
 }
 
 // pinTopmost 确保窗口始终置顶（穿透切换会短暂改变 Z 序，补一次）。

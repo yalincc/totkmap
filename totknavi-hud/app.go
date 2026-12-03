@@ -41,9 +41,29 @@ func (a *App) startup(ctx context.Context) {
 		pinTopmost(a.hwnd)
 	}
 	runtime.WindowSetAlwaysOnTop(ctx, true)
-	if a.cfg.X >= 0 && a.cfg.Y >= 0 {
-		runtime.WindowSetPosition(ctx, a.cfg.X, a.cfg.Y)
-	}
+	// 位置：有存档用存档；无存档默认屏幕右下角（离边 20px）。
+	// 延迟一拍等窗口完成创建，否则 WindowSetPosition 可能作用在旧句柄上。
+	go func() {
+		time.Sleep(300 * time.Millisecond)
+		x, y := a.cfg.X, a.cfg.Y
+		if x < 0 || y < 0 {
+			sw, sh := screenSize()
+			x = sw - a.cfg.Width - 20
+			y = sh - a.cfg.Height - 20
+			if x < 0 { x = 0 }
+			if y < 0 { y = 0 }
+		}
+		runtime.WindowSetPosition(ctx, x, y)
+		a.cfg.X, a.cfg.Y = x, y
+		a.cfg.save()
+		if a.hwnd == 0 {
+			a.hwnd = findHwnd("TOTKnavi HUD")
+		}
+		if a.hwnd != 0 {
+			setClickThrough(a.hwnd, false)
+			pinTopmost(a.hwnd)
+		}
+	}()
 	// 全局热键轮询：穿透后窗口收不到键盘，只能靠 GetAsyncKeyState。
 	go a.watchHotkey()
 }

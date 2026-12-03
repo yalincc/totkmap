@@ -12,8 +12,9 @@
 
   /* HUD 显示样式：用独立 class 前缀 tk-hud-*，不碰现有样式 */
   var HUD_CSS = [
+    'body.tk-hud-mode,body.tk-hud-mode html{margin:0!important;padding:0!important;width:100%!important;height:100%!important;overflow:hidden!important}',
     'body.tk-hud-mode #panel,body.tk-hud-mode #panelToggle,body.tk-hud-mode #navPanel{display:none!important}',
-    'body.tk-hud-mode #map{position:absolute!important;left:0!important;top:0!important;width:100vw!important;height:100vh!important}',
+    'body.tk-hud-mode #map{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important}',
     'body.tk-hud-mode .leaflet-control-zoom{margin-top:6px!important;margin-right:6px!important}',
     'body.tk-hud-mode .leaflet-control-attribution{display:none!important}'
   ].join('');
