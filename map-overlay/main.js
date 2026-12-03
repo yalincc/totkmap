@@ -72,6 +72,11 @@ app.whenReady().then(() => {
     toggleClickThrough();
   });
 
+  // 关闭窗口（无按钮，用热键）
+  globalShortcut.register('Control+Alt+Q', () => {
+    if (win) win.close();
+  });
+
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
