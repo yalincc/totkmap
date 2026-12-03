@@ -1,0 +1,136 @@
+/* ============ TOTKmap · HUD 叠层同步模块 ============
+ *
+ * 职责两件事：
+ *   1. 地图页（?hud=1）：隐藏大面板，只留地图核心区；接收 HUD 壳 postMessage 的配置并应用。
+ *   2. 设置页（settings.html）：提供「同步到 HUD」按钮，把显示相关配置推送到核心。
+ *
+ * 兼容：不认识 ?hud=1 的老网页忽略参数即可；老核心无 /hud/config 时静默失败。
+ * 本文件独立，不改 style.css 基线（HUD 样式内联注入）。
+ */
+(function () {
+  'use strict';
+
+  /* HUD 显示样式：用独立 class 前缀 tk-hud-*，不碰现有样式 */
+  var HUD_CSS = [
+    'body.tk-hud-mode #panel,body.tk-hud-mode #panelToggle,body.tk-hud-mode #navPanel{display:none!important}',
+    'body.tk-hud-mode #map{position:absolute!important;left:0!important;top:0!important;width:100vw!important;height:100vh!important}',
+    'body.tk-hud-mode .leaflet-control-zoom{margin-top:6px!important;margin-right:6px!important}',
+    'body.tk-hud-mode .leaflet-control-attribution{display:none!important}'
+  ].join('');
+
+  /* 会被同步到 HUD 的 localStorage 键（显示相关，纯数据） */
+  var SYNC_KEYS = [
+    'totkmap.settings.v1',
+    'totkmap.adv.v1',
+    'totkmap.live.follow.v1',
+    'totkmap.live.autolayer.v1',
+    'totkmap.live.arrive.v1',
+    'totkmap.live.hold.v1',
+    'totkmap.lang.v1'
+  ];
+
+  function isHudPage() {
+    return /[?&]hud=1(?:&|$)/.test(location.search);
+  }
+
+  function injectStyle(css) {
+    var s = document.createElement('style');
+    s.textContent = css;
+    document.head.appendChild(s);
+  }
+
+  /* ---------- 地图页：HUD 模式 + 接收配置 ---------- */
+  function initHudPage() {
+    document.body.classList.add('tk-hud-mode');
+    injectStyle(HUD_CSS);
+
+    // 接收 HUD 壳推来的配置，写回本地存储并重载（一次会话只应用一次）
+    var applied = false;
+    window.addEventListener('message', function (e) {
+      var d = e.data;
+      if (applied || !d || d.__totkHud !== true || !d.config) return;
+      applied = true;
+      try {
+        Object.keys(d.config).forEach(function (k) {
+          if (SYNC_KEYS.indexOf(k) >= 0 && d.config[k] != null) {
+            localStorage.setItem(k, typeof d.config[k] === 'string' ? d.config[k] : JSON.stringify(d.config[k]));
+          }
+        });
+        location.reload();
+      } catch (err) { /* 隐私模式忽略 */ }
+    });
+  }
+
+  /* ---------- 设置页：同步按钮 ---------- */
+  function collectConfig() {
+    var cfg = {};
+    SYNC_KEYS.forEach(function (k) {
+      var v = localStorage.getItem(k);
+      if (v != null) {
+        try { cfg[k] = JSON.parse(v); } catch (e) { cfg[k] = v; }
+      }
+    });
+    return cfg;
+  }
+
+  function pushToCore() {
+    var api = 'http://127.0.0.1:8766/hud/config';
+    return fetch(api, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(collectConfig())
+    }).then(function (r) { return r.json(); })
+      .then(function (j) { return !!(j && j.ok); })
+      .catch(function () { return false; });
+  }
+
+  function initSettingsButton() {
+    // 在「定位与视野」pane 顶部插入按钮，避免改 settings.html 基线
+    var pane = document.querySelector('.sp-pane[data-pane="nav"]');
+    if (!pane || document.getElementById('spHudSyncBtn')) return;
+    var wrap = document.createElement('div');
+    wrap.className = 'sp-card';
+    wrap.innerHTML =
+      '<h2 class="sp-card-title">HUD 叠层</h2>' +
+      '<div class="sp-item">' +
+      '<div class="sp-item-label"><span>把当前显示设置同步到游戏内 HUD</span></div>' +
+      '<button type="button" id="spHudSyncBtn" class="sp-primary-btn">同步到 HUD</button>' +
+      '</div>';
+    pane.insertBefore(wrap, pane.firstChild);
+
+    var btn = document.getElementById('spHudSyncBtn');
+    btn.addEventListener('click', function () {
+      var old = btn.textContent;
+      btn.textContent = '同步中…';
+      btn.disabled = true;
+      pushToCore().then(function (ok) {
+        btn.textContent = ok ? '已同步 ✓' : '同步失败（定位器未运行？）';
+        btn.disabled = false;
+        setTimeout(function () { btn.textContent = old; }, 2500);
+      });
+    });
+  }
+
+  /* 暴露给外部（调试 / 其他模块复用） */
+  window.TOTK_HUD_SYNC = {
+    isHudPage: isHudPage,
+    collectConfig: collectConfig,
+    pushToCore: pushToCore,
+    syncKeys: SYNC_KEYS
+  };
+
+  if (isHudPage()) {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initHudPage);
+    } else {
+      initHudPage();
+    }
+  }
+  if (document.getElementById('spNav')) {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initSettingsButton);
+    } else {
+      initSettingsButton();
+    }
+  }
+})();

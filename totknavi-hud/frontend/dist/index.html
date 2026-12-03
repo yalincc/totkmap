@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TOTKnavi HUD</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
+  body { font-family: "Microsoft YaHei", sans-serif; user-select: none; }
+
+  #dragbar {
+    position: absolute; top: 0; left: 0; right: 0; height: 26px;
+    background: rgba(20,20,24,0.78); color: #e8d9a8;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 10px; font-size: 12px; z-index: 20;
+    cursor: grab; border-bottom: 1px solid rgba(232,217,168,0.25);
+  }
+  #dragbar:active { cursor: grabbing; }
+  #dragbar .title { font-weight: 600; letter-spacing: 0.5px; }
+  #dragbar .btns { display: flex; gap: 6px; }
+  #dragbar button {
+    background: rgba(255,255,255,0.08); color: #e8d9a8;
+    border: 1px solid rgba(232,217,168,0.3); border-radius: 4px;
+    font-size: 11px; padding: 2px 7px; cursor: pointer;
+  }
+  #dragbar button:hover { background: rgba(232,217,168,0.18); }
+
+  #mapframe { position: absolute; top: 26px; left: 0; right: 0; bottom: 0; width: 100%; border: 0; background: transparent; }
+
+  #chip {
+    position: absolute; bottom: 8px; left: 8px; z-index: 20;
+    background: rgba(20,20,24,0.72); color: #cfc7a8;
+    font-size: 11px; padding: 3px 8px; border-radius: 10px;
+    pointer-events: none; opacity: 0; transition: opacity 0.2s;
+  }
+  #chip.show { opacity: 1; }
+
+  #hint {
+    position: absolute; inset: 26px 0 0 0; z-index: 15;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: #b8b097; font-size: 13px; line-height: 1.9; text-align: center;
+    background: rgba(16,16,20,0.82); padding: 20px;
+  }
+  #hint .k { color: #e8d9a8; font-weight: 600; }
+  #hint.hidden { display: none; }
+</style>
+</head>
+<body>
+  <div id="dragbar">
+    <span class="title">TOTKnavi HUD</span>
+    <span class="btns">
+      <button id="btn-pass" title="切换点击穿透 (Ctrl+Alt+H)">穿透</button>
+      <button id="btn-reload" title="重载地图">刷新</button>
+      <button id="btn-close" title="关闭 HUD">×</button>
+    </span>
+  </div>
+
+  <iframe id="mapframe" src="about:blank" allow="clipboard-read; clipboard-write"></iframe>
+
+  <div id="chip">纯显示模式 · Ctrl+Alt+H 恢复</div>
+
+  <div id="hint">
+    <div class="k">TOTKnavi HUD</div>
+    <div>拖拽顶部标题栏校准位置</div>
+    <div><span class="k">Ctrl+Alt+H</span> 切换纯显示 / 可操作</div>
+    <div id="hint-status">正在连接定位服务…</div>
+  </div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var frame = $('mapframe');
+  var chip = $('chip');
+  var hint = $('hint');
+  var hintStatus = $('hint-status');
+  var app = window.go && window.go.main && window.go.main.App;
+
+  function loadMap() {
+    if (!app || !app.GetMapURL) { setTimeout(loadMap, 300); return; }
+    app.GetMapURL().then(function (u) {
+      frame.src = u;
+      hintStatus.textContent = '地图地址：' + u;
+    }).catch(function (e) {
+      hintStatus.textContent = '读取地图地址失败：' + e;
+    });
+  }
+
+  function refreshPassBtn() {
+    if (!app || !app.GetClickThrough) return;
+    app.GetClickThrough().then(function (on) {
+      $('btn-pass').textContent = on ? '恢复' : '穿透';
+      chip.classList.toggle('show', !!on);
+    });
+  }
+
+  function togglePass() {
+    if (!app) return;
+    app.ToggleClickThrough().then(function (on) {
+      $('btn-pass').textContent = on ? '恢复' : '穿透';
+      chip.classList.toggle('show', !!on);
+    });
+  }
+
+  // 拖拽标题栏：Wails 无原生 drag API，用 mousemove + WindowSetPosition 模拟。
+  var dragging = false, offX = 0, offY = 0;
+  $('dragbar').addEventListener('mousedown', function (e) {
+    if (e.target.tagName === 'BUTTON') return;
+    dragging = true;
+    offX = e.clientX; offY = e.clientY;
+    e.preventDefault();
+  });
+  window.addEventListener('mousemove', function (e) {
+    if (!dragging || !window.runtime) return;
+    window.runtime.WindowGetPosition().then(function (p) {
+      window.runtime.WindowSetPosition(p[0] + e.clientX - offX, p[1] + e.clientY - offY);
+    });
+    offX = e.clientX; offY = e.clientY;
+  });
+  window.addEventListener('mouseup', function () {
+    if (!dragging) return;
+    dragging = false;
+    hint.classList.add('hidden');
+    if (app && app.SavePosition) app.SavePosition();
+  });
+
+  $('btn-pass').addEventListener('click', togglePass);
+  $('btn-reload').addEventListener('click', function () { if (app) app.ReloadMap(); });
+  $('btn-close').addEventListener('click', function () { if (window.runtime) window.runtime.Quit(); });
+
+  // 后端热键事件（穿透后前端收不到键盘），同步按钮状态。
+  if (window.runtime && window.runtime.EventsOn) {
+    window.runtime.EventsOn('hud:clickthrough', function (on) {
+      $('btn-pass').textContent = on ? '恢复' : '穿透';
+      chip.classList.toggle('show', !!on);
+    });
+  }
+
+  // 地图加载成功即隐藏提示层 + 推送网站配置
+  frame.addEventListener('load', function () {
+    hint.classList.add('hidden');
+    if (!app || !app.GetWebConfig) return;
+    app.GetWebConfig().then(function (res) {
+      if (!res || !res.ok || !res.config) return;
+      // iframe 与核心同源，用 postMessage 把配置递给它
+      if (frame.contentWindow) {
+        frame.contentWindow.postMessage({ __totkHud: true, config: res.config }, '*');
+      }
+    }).catch(function () { /* 老核心无端点，静默降级 */ });
+  });
+
+  loadMap();
+  refreshPassBtn();
+})();
+</script>
+</body>
+</html>

@@ -202,6 +202,8 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		} else {
 			writeJSON(w, map[string]any{"ok": false})
 		}
+	case "/hud/config":
+		s.handleHudConfig(w, r)
 	default:
 		writeJSON(w, map[string]any{"ok": false, "error": "unknown endpoint"})
 	}
