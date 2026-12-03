@@ -1,14 +1,15 @@
 {
   "schema": 1,
-  "generated": "2026-12-02T22:46:50+0800",
+  "generated": "2026-12-03T14:10:53+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
-    "version": "v4.0.0-rc2",
-    "build": "629e3cfa",
+    "version": "v4.0.0-rc3",
+    "build": "2a5f2f6d",
     "notes": [
-      "存档同步新增背包防具扫描（`/progress.pouchArmors`），配合地图端支持 0~4 星强化防具与商店/小游戏/救人套装自动打勾",
-      "新增 MOD 存档只读结构自适配，常规增加物品/扩包类 MOD 存档不再报错，可正常同步原版探索度与标点",
-      "修复在线增量更新因 Windows CRLF 换行符与未入库备份文件导致的校验失败/404 问题，打包与清单脚本新增 Git 白名单与 LF 硬门禁"
+      "新增游戏内原生无边框置顶小地图浮窗（基于原生 `WS_POPUP` + WebView2，零白边、仅增 29 KB）：支持方形/圆形（暗金细圆环）切换、调整位置/锁定原地对齐、全局热键显隐（不抢游戏焦点）、鼠标穿透与不透明度调节",
+      "新增主浏览器 → 浮窗/手机显示分类实时同步（`/ui-prefs` + 可开关控制）：自动同步探索分类、任务图标、材料 Tab 与勾选、隐藏已完成/名称/轮廓，未定位时同步切层、游戏中按角色所在层为准",
+      "「打开地图」与「小窗」统一共用「优先本地 / 在线」地图源（装有离线地图时自动按需拉起本地服务秒开），网页端隐藏按钮（👁）移至 📱 手机镜像下方并在隐藏态底部居中显示实时坐标胶囊",
+      "根治定位核心 `handlePos()` 递归读锁导致的 `/pos` 与停止定位偶发卡死问题"
     ],
     "files": [
       {
@@ -28,13 +29,13 @@
       },
       {
         "p": "totknavi-core.exe",
-        "h": "3e616ae990c53bd2369cf17109c0c126da77a7989a9b34eb0d02f169860aaf4a",
-        "s": 8207872
+        "h": "667d77081dd494ab7276a17e03790d568e743ae7defc7291f316049476b01f4e",
+        "s": 8213504
       },
       {
         "p": "totknavi.exe",
-        "h": "7102acdd0469150e43554c4f330e57c9ca0d90643b732ec0ed3123319690235d",
-        "s": 12955136
+        "h": "81603554ab86e1b40e8a1a3acc0b792c7ad184838ee42e69aa989a0d42daf5a7",
+        "s": 13022720
       },
       {
         "p": "xnavi-mirror-v0.2.0.apk",
@@ -43,11 +44,11 @@
       }
     ],
     "count": 6,
-    "bytes": 21231184
+    "bytes": 21304400
   },
   "map": {
     "version": "V2.9.5",
-    "build": "dc6fa78b",
+    "build": "ccc23fe8",
     "notes": [
       "修复「隐藏已完成」模式下大妖精之泉、魔人像、左纳乌制造机、驿站等常驻功能设施被误隐藏的问题",
       "按 ROMFS 3D 坐标 1:1 重建全部 6 类 249 只 Boss 标点与存档映射，修复西诺克斯/岩石巨人上下层哈希互换、#02 莫尔德拉吉克漏绑与地下古栗欧克错层",
@@ -1979,8 +1980,8 @@
       },
       {
         "p": "data/i18n/en.js",
-        "h": "8d942045741f37445f75e99245690e77baea9374a22ab1a9712cbe19cdfe7234",
-        "s": 24584
+        "h": "f123b5f9bac597995fe3dc699c11eb2800a504be1e9222e45452bc9a21e4240b",
+        "s": 24621
       },
       {
         "p": "data/i18n/markers_en.js",
@@ -1999,8 +2000,8 @@
       },
       {
         "p": "data/i18n/zh.js",
-        "h": "7b0e20627e4e556b85039cfa0eaf1dd8a50324a33c422bc8e9161360cd88ffbe",
-        "s": 25499
+        "h": "a2fa5285e3591ff3c568a649d0b7f85863d64aac53de185afb237ce06cb59241",
+        "s": 25548
       },
       {
         "p": "data/korok_challenge_paths.js",
@@ -2089,8 +2090,8 @@
       },
       {
         "p": "index.html",
-        "h": "51ace972ff668ee4c487ca3bf9addb6c3161778b2f0a59addeebd5a55f31d77f",
-        "s": 43285
+        "h": "d3df8810afcd845bf3778b06d1a062221eb68cbcb4879cba993e81d920db977f",
+        "s": 43539
       },
       {
         "p": "js/adv-settings.js",
@@ -2099,8 +2100,8 @@
       },
       {
         "p": "js/app.js",
-        "h": "92706051262fce64fa4bd571ec0595a0ab5c49c952f942b228fe6c1a37076f3c",
-        "s": 236761
+        "h": "3ea1e0d98d0327738fb548dbe6ab0f952c14fe3033bba5d4ab7a43e614c8b825",
+        "s": 240879
       },
       {
         "p": "js/armor/armor-enhance.js",
@@ -2128,6 +2129,11 @@
         "s": 12025
       },
       {
+        "p": "js/hud-sync.js",
+        "h": "dbcc99a99fb34016cb9bd79cdbcc3971cb33c07b0edb047c1b215d0ec86c52fc",
+        "s": 12456
+      },
+      {
         "p": "js/i18n.js",
         "h": "c449814030cfd7533c902837c29761227c854f6a87d31a1d300ea45c80f0b4dc",
         "s": 15987
@@ -2144,8 +2150,8 @@
       },
       {
         "p": "js/live.js",
-        "h": "c67c37555194595cd6eb486367228838da30704819c3d4613def78cc6f4c8974",
-        "s": 58405
+        "h": "5523b86dc37afdca7c254177aab4c4d632decf097663084fca4eb7a58a107834",
+        "s": 61383
       },
       {
         "p": "js/mat-auto.js",
@@ -2189,8 +2195,8 @@
       },
       {
         "p": "js/task/task-panel.js",
-        "h": "7b1dacde27079d6350436f093d5ddcdfc628e961bc81123fea6b271546117d60",
-        "s": 36193
+        "h": "109514d839b940e4104e3bcfb4282d7f0bcc0e1fc7f03c84acc60bd9f4fda75b",
+        "s": 36775
       },
       {
         "p": "js/totk-canvas-layer.js",
@@ -2229,12 +2235,12 @@
       },
       {
         "p": "settings.html",
-        "h": "1e1f0386fd3fc4efe798dc4f9de915e31027f430f297cea8ac3187dbd16404c8",
-        "s": 25156
+        "h": "d0ec91b2a8ac280d564767d65aaea6c25eb2ea1701acc5860220d47c5b676eb2",
+        "s": 25290
       },
       {
         "p": "sw.js",
-        "h": "614affad84abd1cd5ad7cec8ad641695a8112851b1ad6468d8eb3d72787248b5",
+        "h": "a6f50d37ef00d2702df45fc3439811eceee659c7bf28f1129842ba2a160d80c5",
         "s": 4394
       },
       {
@@ -5223,8 +5229,8 @@
         "s": 4422
       }
     ],
-    "count": 1033,
-    "bytes": 38393422,
+    "count": 1034,
+    "bytes": 38414030,
     "filesUrl": "https://totk.yalin.site/",
     "urlMode": "path"
   }
