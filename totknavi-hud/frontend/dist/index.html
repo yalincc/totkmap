@@ -116,7 +116,11 @@
   $('btn-pass').addEventListener('click', togglePass);
   $('btn-smaller').addEventListener('click', function () { if (app) app.Resize(-60, -60); });
   $('btn-bigger').addEventListener('click', function () { if (app) app.Resize(60, 60); });
-  $('btn-reload').addEventListener('click', function () { if (app) app.ReloadMap(); });
+  $('btn-reload').addEventListener('click', function () {
+    if (!app || !app.GetMapURL) return;
+    configPushed = false; // 允许刷新后重新推一次配置
+    app.GetMapURL().then(function (u) { frame.src = u; });
+  });
   $('btn-close').addEventListener('click', function () { if (window.runtime) window.runtime.Quit(); });
 
   // 后端热键事件（穿透后前端收不到键盘），同步按钮状态。

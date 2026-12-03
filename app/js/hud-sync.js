@@ -18,8 +18,9 @@
     'body.tk-hud-mode #panel.hud-panel-open{transform:none!important}',
     'body.tk-hud-mode #panelToggle{left:0!important;z-index:960;display:flex!important}',
     'body.tk-hud-mode .bottom-bar{left:0!important;right:0!important;justify-content:center;gap:4px;padding:0 6px}',
-    /* 导航面板：原版 left:366px 在 420px 窗口里跑出屏幕，改到左边缘居中 */
-    'body.tk-hud-mode .nav-panel{left:8px!important;bottom:56px!important;right:8px!important;width:auto!important;max-width:none!important}',
+    /* 导航面板：原版 left:366px + @media(720px) 的 translateX(-50%) 会把它推到屏幕外，
+       HUD 模式下钉在左边缘并清掉 transform */
+    'body.tk-hud-mode .nav-panel{left:8px!important;right:8px!important;bottom:56px!important;width:auto!important;max-width:none!important;transform:none!important}',
     'body.tk-hud-mode #map{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important}',
     'body.tk-hud-mode .leaflet-control-zoom{margin-top:6px!important;margin-right:6px!important}',
     'body.tk-hud-mode .leaflet-control-attribution{display:none!important}'

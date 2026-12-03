@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/url"
+	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -146,7 +148,15 @@ func (a *App) SetOpacity(v float64) {
 }
 
 // GetMapURL 返回 iframe 要加载的地图地址（核心托管）。
-func (a *App) GetMapURL() string { return a.mapURL }
+// 附加 _t 时间戳：绕过 WebView2/Service Worker 对 hud-sync.js 的顽固缓存，
+// 否则改了脚本内容页面仍加载旧版（表现为修复"没生效"）。live.js 忽略未知参数。
+func (a *App) GetMapURL() string {
+	sep := "?"
+	if strings.Contains(a.mapURL, "?") {
+		sep = "&"
+	}
+	return a.mapURL + sep + "_t=" + strconv.FormatInt(time.Now().UnixMilli(), 10)
+}
 
 // SetMapURL 允许改成在线站地址（如 https://totk.yalin.site/?hud=1）。
 func (a *App) SetMapURL(raw string) {
