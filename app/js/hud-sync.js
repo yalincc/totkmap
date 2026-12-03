@@ -154,4 +154,47 @@
       initSettingsButton();
     }
   }
+
+  /* ---------- 隐藏界面（只留地图 + 眼睛按钮） ----------
+   * 最短路径：body.clean-mode 一个 class 收口，CSS 全隐藏，眼睛按钮留着恢复。
+   * 不碰 style.css 基线；状态存 localStorage，刷新后保持。
+   */
+  var CLEAN_KEY = 'totkmap.cleanmode.v1';
+  var CLEAN_CSS = [
+    'body.clean-mode #panel,body.clean-mode #panelToggle,body.clean-mode .bottom-bar,body.clean-mode #navPanel{display:none!important}',
+    'body.clean-mode #zoomPct,body.clean-mode #zoomIn,body.clean-mode #zoomOut,body.clean-mode #zoomFit,body.clean-mode #zoomLocate,body.clean-mode #btnMirror{display:none!important}',
+    'body.clean-mode .leaflet-control-scale,body.clean-mode .leaflet-control-attribution{display:none!important}',
+    'body.clean-mode #map{left:0!important;top:0!important;width:100%!important;height:100%!important}',
+    'body.clean-mode #zoomControls{right:10px!important;bottom:10px!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}',
+    'body.clean-mode #btnClean{width:38px!important;height:38px!important;font-size:18px!important;opacity:.7;background:rgba(20,20,24,.72)!important;color:#e8d9a8!important;border:1px solid rgba(232,217,168,.3)!important;border-radius:50%!important}',
+    'body.clean-mode #btnClean:hover{opacity:1!important}'
+  ].join('');
+
+  function initCleanMode() {
+    var btn = document.getElementById('btnClean');
+    if (!btn) return;
+    injectStyle(CLEAN_CSS);
+    var on = false;
+    try { on = localStorage.getItem(CLEAN_KEY) === '1'; } catch (e) {}
+    function apply() {
+      document.body.classList.toggle('clean-mode', on);
+      var t = window.I18N && window.I18N.t ? window.I18N.t('map.clean') : '隐藏界面（只留地图）';
+      btn.title = t;
+      btn.textContent = on ? '👁' : '👁';
+    }
+    apply();
+    btn.addEventListener('click', function () {
+      on = !on;
+      apply();
+      try { localStorage.setItem(CLEAN_KEY, on ? '1' : '0'); } catch (e) {}
+    });
+  }
+
+  if (document.getElementById('btnClean')) {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initCleanMode);
+    } else {
+      initCleanMode();
+    }
+  }
 })();

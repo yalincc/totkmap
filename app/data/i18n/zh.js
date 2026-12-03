@@ -108,6 +108,7 @@ window.TOTK_I18N.zh = {
   "map.zoomIn": "放大",
   "map.zoomOut": "缩小",
   "map.fit": "回到全图",
+  "map.clean": "隐藏界面（只留地图）",
   "map.locate": "定位（实时服务在线→玩家，否则监视堡垒）",
   "map.mirror": "手机镜像：同一 WiFi 下扫码，手机打开同一地图",
   "mirror.head": "📱 手机镜像 · 同一 WiFi",

@@ -108,6 +108,7 @@ window.TOTK_I18N.en = {
   "map.zoomIn": "Zoom In",
   "map.zoomOut": "Zoom Out",
   "map.fit": "Fit to Map",
+  "map.clean": "Hide UI (map only)",
   "map.locate": "Locate Player (Follows live position if active, else Lookout Landing)",
   "map.mirror": "Mobile Mirror: Scan QR on same Wi-Fi to open on phone",
   "mirror.head": "📱 Mobile Mirror · Same Wi-Fi",
