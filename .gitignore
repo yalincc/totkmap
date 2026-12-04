@@ -80,8 +80,19 @@ xnavi/build-check.txt
 归档/
 _archive/
 tools/
+# 例外：导航程序的构建/发布脚本要随仓库走（2026-12-04）
+!totknavi-rc/tools/
+!totknavi-rc/tools/**
 release/
 app.rar
+
+# 旧三线导航与浮层实验：本地保留，不参与仓库（2026-12-04 起只维护 totknavi-rc）
+totknavi/
+totknavi-gui/
+totknavi-pc/
+totknavi-hud/
+map-overlay/
+__pycache__/
 
 # 证书体系跟发布包（TOTKNavi zip）走，不入库（本地 certs/ 完整保留）
 certs/
