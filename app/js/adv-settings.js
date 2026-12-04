@@ -168,6 +168,7 @@ window.TOTK_ADV = (function () {
         }
         applyMobileUI();
         getCustomImage();
+        if (typeof window._totkNotifyUiPrefs === 'function') window._totkNotifyUiPrefs();
         var m = getMap();
         if (m) {
           if (typeof m._resize === 'function') m._resize();
@@ -288,13 +289,16 @@ window.TOTK_ADV = (function () {
     }
 
     var customEl = (A.shape === 'custom') ? getCustomImage() : null;
+    var drawAngle = (typeof heading === 'number' && isFinite(heading))
+      ? heading
+      : ((typeof fovAngle === 'number' && isFinite(fovAngle)) ? fovAngle : -90);
     if (A.shape === 'custom' && customEl && customEl.complete && customEl.naturalWidth > 0) {
       var sz = Math.round(24 * A.size);
-      var rot = ((typeof heading === 'number' && isFinite(heading) ? heading : -90) + A.customRot) * Math.PI / 180;
+      var rot = (drawAngle + A.customRot) * Math.PI / 180;
       ctx.translate(px, py);
       ctx.rotate(rot);
       ctx.drawImage(customEl, -sz / 2, -sz / 2, sz, sz);
-    } else if (A.shape === 'dot' || typeof heading !== 'number' || !isFinite(heading)) {
+    } else if (A.shape === 'dot') {
       ctx.fillStyle = A.color;
       ctx.beginPath();
       ctx.arc(px, py, baseDot, 0, Math.PI * 2);
@@ -307,7 +311,7 @@ window.TOTK_ADV = (function () {
       ctx.stroke();
     } else {
       ctx.translate(px, py);
-      ctx.rotate(heading * Math.PI / 180);
+      ctx.rotate(drawAngle * Math.PI / 180);
       ctx.beginPath();
       if (A.shape === 'triangle') {
         ctx.moveTo(baseRad * 1.55, 0);
@@ -352,6 +356,7 @@ window.TOTK_ADV = (function () {
   function applyChange(mode) {
     // mode: 'dynamic' | 'static' | 'resize'
     save();
+    if (typeof window._totkNotifyUiPrefs === 'function') window._totkNotifyUiPrefs();
     applyMobileUI();
     syncModalUI();
     renderPreview();

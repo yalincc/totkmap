@@ -477,7 +477,7 @@ function copyText(t) {
               <span class="row-lbl">游戏进程</span>
               <div class="row-ctl">
                 <select v-model="pcPid" class="field" @change="applyPc">
-                  <option value="">未检测到 Savage Wind</option>
+                  <option value="">未检测到王国之泪 PC 版</option>
                   <option v-for="p in pcProcs" :key="p.pid" :value="String(p.pid)">
                     #{{ p.pid }}{{ p.loaded ? ' · 已加载游戏' : ' · 未就绪' }}
                   </option>

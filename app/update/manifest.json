@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated": "2026-12-03T14:10:53+0800",
+  "generated": "2026-12-04T16:47:31+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
     "version": "v4.0.0-rc3",
-    "build": "2a5f2f6d",
+    "build": "d8f61df1",
     "notes": [
       "新增游戏内原生无边框置顶小地图浮窗（基于原生 `WS_POPUP` + WebView2，零白边、仅增 29 KB）：支持方形/圆形（暗金细圆环）切换、调整位置/锁定原地对齐、全局热键显隐（不抢游戏焦点）、鼠标穿透与不透明度调节",
       "新增主浏览器 → 浮窗/手机显示分类实时同步（`/ui-prefs` + 可开关控制）：自动同步探索分类、任务图标、材料 Tab 与勾选、隐藏已完成/名称/轮廓，未定位时同步切层、游戏中按角色所在层为准",
@@ -29,12 +29,12 @@
       },
       {
         "p": "totknavi-core.exe",
-        "h": "667d77081dd494ab7276a17e03790d568e743ae7defc7291f316049476b01f4e",
+        "h": "2b3d7c168f26f0560c3a0b305bef4bf2e055ba2035f426e2519d1669b7f94b76",
         "s": 8213504
       },
       {
         "p": "totknavi.exe",
-        "h": "81603554ab86e1b40e8a1a3acc0b792c7ad184838ee42e69aa989a0d42daf5a7",
+        "h": "6a124e100c82cc457115ee9cad626eb4dc76577fdc9ae0f9e142cfb47119723c",
         "s": 13022720
       },
       {
@@ -48,7 +48,7 @@
   },
   "map": {
     "version": "V2.9.5",
-    "build": "ccc23fe8",
+    "build": "2c5a48a6",
     "notes": [
       "修复「隐藏已完成」模式下大妖精之泉、魔人像、左纳乌制造机、驿站等常驻功能设施被误隐藏的问题",
       "按 ROMFS 3D 坐标 1:1 重建全部 6 类 249 只 Boss 标点与存档映射，修复西诺克斯/岩石巨人上下层哈希互换、#02 莫尔德拉吉克漏绑与地下古栗欧克错层",
@@ -1925,7 +1925,7 @@
       },
       {
         "p": "data/explore_save_map.js",
-        "h": "399d6d0d7c07ca84fed50d39ede507b3bef581d66e736f8fa1c91176e7856a6c",
+        "h": "c07ab577eb1059e7971c299f16a7305dcc9b32bc039809fd0002f2cd32a49f54",
         "s": 100600
       },
       {
@@ -2090,18 +2090,18 @@
       },
       {
         "p": "index.html",
-        "h": "d3df8810afcd845bf3778b06d1a062221eb68cbcb4879cba993e81d920db977f",
+        "h": "8000f2ec022f672e3c5064ff553b97b566b154bdc63ae307a0a41d140cb75e42",
         "s": 43539
       },
       {
         "p": "js/adv-settings.js",
-        "h": "b932acd6216bc19cc6ef4bb66e072191989fd057f675fade777b5c4687bec499",
-        "s": 47332
+        "h": "34bc897b9af2658b736c222a8186dcc5e7f92e1116e8e2f51d42f545d2ae88a9",
+        "s": 47568
       },
       {
         "p": "js/app.js",
-        "h": "3ea1e0d98d0327738fb548dbe6ab0f952c14fe3033bba5d4ab7a43e614c8b825",
-        "s": 240879
+        "h": "782ab5b5ff1f540b2e9452854d57b444a4c91d6e5397b2dd9191f9afd8c1fc93",
+        "s": 241718
       },
       {
         "p": "js/armor/armor-enhance.js",
@@ -2235,7 +2235,7 @@
       },
       {
         "p": "settings.html",
-        "h": "d0ec91b2a8ac280d564767d65aaea6c25eb2ea1701acc5860220d47c5b676eb2",
+        "h": "2423afa06b6ecd0a0a01b16892865f4609cd28d0cbfe82bea58953456b29419e",
         "s": 25290
       },
       {
@@ -5230,7 +5230,7 @@
       }
     ],
     "count": 1034,
-    "bytes": 38414030,
+    "bytes": 38415105,
     "filesUrl": "https://totk.yalin.site/",
     "urlMode": "path"
   }

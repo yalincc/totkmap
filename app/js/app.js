@@ -4566,7 +4566,12 @@
         showTaskNames: !!state.showTaskNames,
         areaOn: !!state.areaOn,
         doneMode: SETTINGS.doneMode || 'default',
-        hideDoneTypes: SETTINGS.hideDoneTypes || {}
+        hideDoneTypes: SETTINGS.hideDoneTypes || {},
+        adv: (window.TOTK_ADV && window.TOTK_ADV.s) ? {
+          fov: window.TOTK_ADV.s.fov,
+          arrow: window.TOTK_ADV.s.arrow,
+          display: window.TOTK_ADV.s.display
+        } : null
       };
     },
     applyRemoteUiPrefs: function (d) {
@@ -4620,6 +4625,17 @@
         }
         if (typeof d.doneMode === 'string' || d.hideDoneTypes) {
           SETTINGS.save();
+        }
+        if (d.adv && typeof d.adv === 'object' && window.TOTK_ADV && typeof window.TOTK_ADV.setState === 'function') {
+          var curAdv = window.TOTK_ADV.clone ? window.TOTK_ADV.clone(window.TOTK_ADV.getState()) : JSON.parse(JSON.stringify(window.TOTK_ADV.getState()));
+          if (d.adv.fov) curAdv.fov = d.adv.fov;
+          if (d.adv.arrow) curAdv.arrow = d.adv.arrow;
+          if (d.adv.display) curAdv.display = d.adv.display;
+          window.TOTK_ADV.setState(curAdv);
+          if (map) {
+            if (map._invalidateStatic) map._invalidateStatic();
+            if (map._schedDraw) map._schedDraw();
+          }
         }
         if (typeof syncNameSwitchUI === 'function') syncNameSwitchUI();
         if (typeof refreshLabels === 'function') refreshLabels();
