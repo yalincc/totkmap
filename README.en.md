@@ -15,7 +15,7 @@ A Simplified Chinese interactive map plus real-time player navigation for *The L
 | Way | How |
 |---|---|
 | **Online** | Open <https://totk.yalin.site/> |
-| **Local / offline** | Download the `totkmap-` package from [Releases](https://github.com/yalincc/totkmap/releases), extract, then open `app/index.html`. Tiles / icons / data are all local — works offline |
+| **Local / offline** | Download the major-version `totkmap-` package from [Releases](https://github.com/yalincc/totkmap/releases) (e.g. `v2.9.0`), extract, then open `app/index.html`. Tiles / icons / data are all local — works offline. Small patches do not get a Release; opening the page online syncs incrementally to the latest |
 | **Self-hosted** | Drop the whole `app/` folder at the root of any static server (Nginx / EdgeOne Pages / GitHub Pages, etc.). A static server (e.g. VS Code Live Server, `python -m http.server`) is recommended for faster tile loading |
 
 > Progress, custom markers, and layer selections are auto-saved in browser local storage — nothing is lost when you close the page.
@@ -56,6 +56,7 @@ TOTKmap/
 All navigation capability now lives in the single `totknavi-rc/` mainline; those folders remain only on disk and in git history (`git log --all -- totknavi/`) and are no longer updated here.
 
 **Download guide** (two separate lines, combine as needed):
+- Map packages ship per major version (`totkmap-vX.Y.0`); small patches are delivered through online incremental updates, so Releases never shows a patch number
 - Map only → download the **`totkmap-`** package from Releases (or just use the online version)
 - Desktop navigation → also download the **`totknavi-`** package, then place the map package's `app/` next to the executable
 - Version-independent: a new map with an old navigator, or an old map with a new navigator, both work fine

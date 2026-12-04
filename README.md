@@ -15,7 +15,7 @@
 | 方式 | 操作 |
 |---|---|
 | **在线版** | 打开 <https://totk.yalin.site/> |
-| **本地 / 离线使用** | 从 [Releases](https://github.com/yalincc/totkmap/releases) 下载 `totkmap-` 前缀的地图包，解压后浏览器打开 `app/index.html`；瓦片 / 图标 / 数据全部本地，断网可用 |
+| **本地 / 离线使用** | 从 [Releases](https://github.com/yalincc/totkmap/releases) 下载 `totkmap-` 前缀的大版本离线包（如 `v2.9.0`），解压后浏览器打开 `app/index.html`；瓦片 / 图标 / 数据全部本地，断网可用。日常小修补不发 Release，联网打开时会自动增量同步到最新 |
 | **自行部署** | 把 `app/` 整个文件夹放到任意静态服务器（Nginx / EdgeOne Pages / GitHub Pages 等）根目录即可。推荐用静态服务器打开（如 VS Code Live Server、`python -m http.server`），瓦片加载比 `file://` 更快 |
 
 > 完成进度、自定义标记、图层选择自动保存在浏览器本地存储中，关页不丢。
@@ -56,6 +56,7 @@ TOTKmap/
 导航能力已全部并入 `totknavi-rc/` 单一主线，上述目录仅存在于本地与 git 历史（`git log --all -- totknavi/` 可查），不再随仓库更新。
 
 **下载指引**（两条线分开下，按需组合）：
+- 地图包按大版本（`totkmap-vX.Y.0`）发布，日常补丁通过在线增量更新下发，Releases 里不会出现小版本号
 - 只要地图 → Releases 里下载 **`totkmap-` 前缀**的离线地图包（或直接用在线版）
 - 要桌面实时导航 → 再下载 **`totknavi-` 前缀**的导航包，解压后把地图包的 `app/` 放到程序同目录即可联动
 - 两者版本独立：新版地图配旧版导航、旧版地图配新版导航都能正常工作
