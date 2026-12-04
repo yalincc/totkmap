@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-04T20:10:36+0800",
+  "generated": "2026-12-04T20:27:38+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
     "version": "v4.0.0-rc3",
@@ -48,7 +48,7 @@
   },
   "map": {
     "version": "V2.9.6",
-    "build": "f5056dc2",
+    "build": "9bad44a8",
     "notes": [],
     "files": [
       {
@@ -1888,8 +1888,8 @@
       },
       {
         "p": "data/changelog.js",
-        "h": "f1a3c3eef0ebbc42bf9b52ad9f2c591fbe59bbb8c50835e711ec68c7a017dfef",
-        "s": 6566
+        "h": "d624e6a402234cc1f5ea5b59425703ba889ef6281b4f49b0f83408cab2abec3f",
+        "s": 7017
       },
       {
         "p": "data/chests_official.js",
@@ -2083,8 +2083,8 @@
       },
       {
         "p": "index.html",
-        "h": "a8e5d191eb464fb198eec95b02f4518272461f16cc196e88a3bda44fb232f7cc",
-        "s": 43539
+        "h": "662edebe50cda0428cbf9549c3d27b4a2f963e5462191fcf92b6e32607c2ffe2",
+        "s": 43540
       },
       {
         "p": "js/adv-settings.js",
@@ -5223,7 +5223,7 @@
       }
     ],
     "count": 1034,
-    "bytes": 38400964,
+    "bytes": 38401416,
     "filesUrl": "https://totk.yalin.site/",
     "urlMode": "path"
   }
