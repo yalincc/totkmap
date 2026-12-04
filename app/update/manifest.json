@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-04T16:47:31+0800",
+  "generated": "2026-12-04T20:10:36+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
     "version": "v4.0.0-rc3",
@@ -47,16 +47,9 @@
     "bytes": 21304400
   },
   "map": {
-    "version": "V2.9.5",
-    "build": "2c5a48a6",
-    "notes": [
-      "修复「隐藏已完成」模式下大妖精之泉、魔人像、左纳乌制造机、驿站等常驻功能设施被误隐藏的问题",
-      "按 ROMFS 3D 坐标 1:1 重建全部 6 类 249 只 Boss 标点与存档映射，修复西诺克斯/岩石巨人上下层哈希互换、#02 莫尔德拉吉克漏绑与地下古栗欧克错层",
-      "升级非宝箱防具套装识别（支持 0~4 星强化变体与滑翔/依盖/商店套装整套匹配），TOTKnavi 后端同步接入背包防具识别",
-      "修复地表洞穴入口总数（190 → 189，移除蟹蟹岛假入口并补齐古代卓拉祭殿哈希与坐标）及双倍克洛格侧栏计数翻倍（98 / 2）",
-      "新增 MOD 存档只读结构自适配（常规增物 MOD 可正常同步探索进度）；顶部搜索框新增宽松坐标直达定位（自动识别高度切层）与最近搜索历史记录",
-      "上线 `app/update/` 在线增量更新源与 LF 换行符规范，配套 TOTKnavi v4.0.0 实现离线地图数据按需增量更新"
-    ],
+    "version": "V2.9.6",
+    "build": "f5056dc2",
+    "notes": [],
     "files": [
       {
         "p": "assets/armor/Armor_001_Head.png",
@@ -1855,8 +1848,8 @@
       },
       {
         "p": "data/area_cave.js",
-        "h": "f36a3ae113bf0e7ce2c85fd7edb07cdf01e01fd5d75097a72d61867bde4c6482",
-        "s": 222821
+        "h": "678520c4dc0985a4fc09c7eb11dd52c2410e5785cf6947531144ab66b9157ba4",
+        "s": 224177
       },
       {
         "p": "data/area_depths.js",
@@ -1890,7 +1883,7 @@
       },
       {
         "p": "data/catalogs.js",
-        "h": "8d61e0bf871333c43a4f30aa821e155a6e54dded836be2751ff6fa567b187251",
+        "h": "65b944e2cdcf93f74a2560e12256288c629757cb343aa4426040222941b17f41",
         "s": 25200
       },
       {
@@ -1925,8 +1918,8 @@
       },
       {
         "p": "data/explore_save_map.js",
-        "h": "c07ab577eb1059e7971c299f16a7305dcc9b32bc039809fd0002f2cd32a49f54",
-        "s": 100600
+        "h": "3378d9befda8bc1e80ce1376d80d173bd5ec843d352c2db75ac1a577bb2559ac",
+        "s": 100620
       },
       {
         "p": "data/fuse-names.js",
@@ -1985,8 +1978,8 @@
       },
       {
         "p": "data/i18n/markers_en.js",
-        "h": "4cf90be83e87ce80e2028f3002cb7bb54ee3b45ce1ec2005db4f39dac9713f16",
-        "s": 103643
+        "h": "8f9f66b0da5fe870474afefbec586cf369e9a82eda3d3f0100ba8276ea548727",
+        "s": 89170
       },
       {
         "p": "data/i18n/names_en.js",
@@ -2030,8 +2023,8 @@
       },
       {
         "p": "data/markers.js",
-        "h": "7e240baa4e215c4559922e321a8bc621d88c557c366d01378133fef0643e4527",
-        "s": 764604
+        "h": "bca4dbddda7d55c218b3285cec737984231c110793a54233d3db706d227e3fb2",
+        "s": 763560
       },
       {
         "p": "data/mat-names.js",
@@ -2090,7 +2083,7 @@
       },
       {
         "p": "index.html",
-        "h": "8000f2ec022f672e3c5064ff553b97b566b154bdc63ae307a0a41d140cb75e42",
+        "h": "a8e5d191eb464fb198eec95b02f4518272461f16cc196e88a3bda44fb232f7cc",
         "s": 43539
       },
       {
@@ -2100,7 +2093,7 @@
       },
       {
         "p": "js/app.js",
-        "h": "782ab5b5ff1f540b2e9452854d57b444a4c91d6e5397b2dd9191f9afd8c1fc93",
+        "h": "27da38efee41bdeaa6f6886fc87c968940c31bb53a5296e5da49682dca6c5e38",
         "s": 241718
       },
       {
@@ -5230,7 +5223,7 @@
       }
     ],
     "count": 1034,
-    "bytes": 38415105,
+    "bytes": 38400964,
     "filesUrl": "https://totk.yalin.site/",
     "urlMode": "path"
   }
