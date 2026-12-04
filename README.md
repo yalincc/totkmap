@@ -38,6 +38,8 @@ TOTKmap/
 │   ├── frontend/                   ← 界面（双模式主题）
 │   └── tools/release.ps1           ← 一键构建 → 白名单打包 → 更新清单 → 哈希自检
 ├── docs/                           ← 对外文档（功能详解 / 发布说明规范 / PC 定位手册）
+├── bluemap_cai/                    ← 玩家蓝图素材库（开发中，尚未上线）
+├── MAP-README.txt                  ← 离线地图包内说明（随压缩包分发）
 ├── README.md  README.en.md         ← 中英文说明
 ├── CHANGELOG.md                    ← 版本变更记录
 └── .gitignore                      ← 入库边界定义

@@ -38,6 +38,8 @@ TOTKmap/
 │   ├── frontend/                   ← UI (dual themes)
 │   └── tools/release.ps1           ← Build → whitelist package → update manifest → hash self-check
 ├── docs/                           ← Public docs (features / release-notes guide / PC positioning manual)
+├── bluemap_cai/                    ← Community blueprint assets (work in progress, not launched)
+├── MAP-README.txt                  ← Readme shipped inside the offline map package
 ├── README.md  README.en.md         ← Chinese / English docs
 ├── CHANGELOG.md                    ← Version history
 └── .gitignore                      ← Repository boundary definition
