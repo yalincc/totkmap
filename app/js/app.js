@@ -61,7 +61,7 @@
   var AREA_SKY = window.TOTK_AREA_SKY || [];
   var AREA_DEPTHS = window.TOTK_AREA_DEPTHS || [];
 
-  var VERSION = 'TOTKMAP V2.9.6';
+  var VERSION = 'TOTKMAP V2.9.7';
   /* V2.8 克洛格谜题类型中文名（兜底；正式文案走 i18n 的 korok.type.*）
    * 由 tools/build_korok_info.py 依据 ROMFS 克洛格 actor 自动标注，
    * 分类参考游民星空「呀哈哈机关解密方法汇总」。 */
@@ -1931,28 +1931,38 @@
     if (!data || !data.length) return;
     var grp = L.layerGroup();
     var style = AREA_STYLE[key];
+    function addPolyItem(item, itemStyle, isCaveItem) {
+      var hasName = (isCaveItem && !!item.name);
+      var pStyle = hasName ? itemStyle : Object.assign({}, itemStyle, { interactive: false });
+      var p = L.polygon(item.rings, pStyle);
+      if (hasName) {
+        var cName = window.I18N ? (window.I18N.nameOf(item.name) || item.name) : item.name;
+        p.bindTooltip(cName, { sticky: true, direction: 'top' });
+        /* 鼠标划过洞穴/井内部的装备、宝箱、呀哈哈标点时自动收起轮廓名提示，不抢焦点不遮挡 */
+        p.on('mousemove', function () {
+          if (state.canvasLayer && state.canvasLayer._hoveredMarker) {
+            if (p.isTooltipOpen()) p.closeTooltip();
+          } else if (!p.isTooltipOpen()) {
+            p.openTooltip();
+          }
+        });
+      }
+      grp.addLayer(p);
+    }
     data.forEach(function (item) {
       if (key === 'depths') {
         item.polys.forEach(function (poly) { grp.addLayer(L.polygon(poly, style)); });
+      } else if (key === 'cave') {
+        if (item.layer !== 20) addPolyItem(item, style, true);
       } else {
-        var hasName = (key === 'cave' && !!item.name);
-        var pStyle = hasName ? style : Object.assign({}, style, { interactive: false });
-        var p = L.polygon(item.rings, pStyle);
-        if (hasName) {
-          var cName = window.I18N ? (window.I18N.nameOf(item.name) || item.name) : item.name;
-          p.bindTooltip(cName, { sticky: true, direction: 'top' });
-          /* 鼠标划过洞穴/井内部的装备、宝箱、呀哈哈标点时自动收起轮廓名提示，不抢焦点不遮挡 */
-          p.on('mousemove', function () {
-            if (state.canvasLayer && state.canvasLayer._hoveredMarker) {
-              if (p.isTooltipOpen()) p.closeTooltip();
-            } else if (!p.isTooltipOpen()) {
-              p.openTooltip();
-            }
-          });
-        }
-        grp.addLayer(p);
+        addPolyItem(item, style, false);
       }
     });
+    if (key === 'sky' && AREA_CAVE && AREA_CAVE.length) {
+      AREA_CAVE.forEach(function (item) {
+        if (item.layer === 20) addPolyItem(item, AREA_STYLE.cave, true);
+      });
+    }
     grp.addTo(map);
     state.areaLayers.current = grp;
   }

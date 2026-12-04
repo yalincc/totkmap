@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-04T20:27:38+0800",
+  "generated": "2026-12-04T23:50:44+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
     "version": "v4.0.0-rc3",
@@ -47,8 +47,8 @@
     "bytes": 21304400
   },
   "map": {
-    "version": "V2.9.6",
-    "build": "9bad44a8",
+    "version": "V2.9.7",
+    "build": "69d2ea0f",
     "notes": [],
     "files": [
       {
@@ -1848,8 +1848,8 @@
       },
       {
         "p": "data/area_cave.js",
-        "h": "678520c4dc0985a4fc09c7eb11dd52c2410e5785cf6947531144ab66b9157ba4",
-        "s": 224177
+        "h": "35724d0ad3226a76c3ce69bc89bb86fc7f73d46f67706ee0ba0be157c45632b3",
+        "s": 224918
       },
       {
         "p": "data/area_depths.js",
@@ -1888,8 +1888,8 @@
       },
       {
         "p": "data/changelog.js",
-        "h": "d624e6a402234cc1f5ea5b59425703ba889ef6281b4f49b0f83408cab2abec3f",
-        "s": 7017
+        "h": "458d1262d088b9d38315c06a8d333c203c43a7706deccaf297e103bc55ea425e",
+        "s": 7245
       },
       {
         "p": "data/chests_official.js",
@@ -2083,7 +2083,7 @@
       },
       {
         "p": "index.html",
-        "h": "662edebe50cda0428cbf9549c3d27b4a2f963e5462191fcf92b6e32607c2ffe2",
+        "h": "588ff62a34cb669458b13d1701ad2d8e568246280463d24076d3d6312453b18e",
         "s": 43540
       },
       {
@@ -2093,8 +2093,8 @@
       },
       {
         "p": "js/app.js",
-        "h": "27da38efee41bdeaa6f6886fc87c968940c31bb53a5296e5da49682dca6c5e38",
-        "s": 241718
+        "h": "c54028e950d2ecedb65af28dc6d6b0c60ea39c9532e6b35e2a2ab06c2d71b921",
+        "s": 242080
       },
       {
         "p": "js/armor/armor-enhance.js",
@@ -5223,7 +5223,7 @@
       }
     ],
     "count": 1034,
-    "bytes": 38401416,
+    "bytes": 38402747,
     "filesUrl": "https://totk.yalin.site/",
     "urlMode": "path"
   }
