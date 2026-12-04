@@ -83,6 +83,8 @@ tools/
 # 例外：导航程序的构建/发布脚本要随仓库走（2026-12-04）
 !totknavi-rc/tools/
 !totknavi-rc/tools/**
+# 例外：发布包内排错文档，打包脚本要求存在于仓库副本（2026-12-04）
+!totknavi-rc/docs/TROUBLESHOOTING.md
 release/
 app.rar
 
