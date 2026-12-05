@@ -323,6 +323,8 @@ window.TOTK_I18N.en = {
   "pill.sign": "Signs",
   "pill.task": "Quests",
   "pill.boss": "Subjugation",
+  "pill.bubbul": "Bubbulfrogs",
+  "pill.cave": "Caves",
 
   // Category Groups
   "group.位置": "Locations",

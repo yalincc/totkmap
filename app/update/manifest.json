@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-05T16:21:02+0800",
+  "generated": "2026-12-06T00:41:47+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
     "version": "v4.0.0-rc3",
@@ -47,9 +47,13 @@
     "bytes": 21304400
   },
   "map": {
-    "version": "V2.9.8",
-    "build": "a6b48f21",
-    "notes": [],
+    "version": "V2.9.9",
+    "build": "febdf83d",
+    "notes": [
+      "修正初始空岛 6 处洞窟入口坐标与高度，归位至官方洞口位置",
+      "微调空岛 4 处洞窟轮廓，洞口与魔犹伊全部贴合轮廓",
+      "隐藏分类新增魔犹伊与洞穴入口，可单独控制显示"
+    ],
     "files": [
       {
         "p": "assets/armor/Armor_001_Head.png",
@@ -1848,8 +1852,8 @@
       },
       {
         "p": "data/area_cave.js",
-        "h": "35724d0ad3226a76c3ce69bc89bb86fc7f73d46f67706ee0ba0be157c45632b3",
-        "s": 224918
+        "h": "67baef6a7f292d6d77de5afc80c317d781a3154faea8264e5e885be24ea5cf22",
+        "s": 224962
       },
       {
         "p": "data/area_depths.js",
@@ -1888,8 +1892,8 @@
       },
       {
         "p": "data/changelog.js",
-        "h": "7ddbbfe8752bb193fc03e6bba9dd04e21cc4aeafa9ee6e53c736959734fe3e8e",
-        "s": 7704
+        "h": "5786f3d339a7f0c94c634f6c2bbf3d6ae004c530bcea8266378328917036d811",
+        "s": 8060
       },
       {
         "p": "data/chests_official.js",
@@ -1973,8 +1977,8 @@
       },
       {
         "p": "data/i18n/en.js",
-        "h": "f123b5f9bac597995fe3dc699c11eb2800a504be1e9222e45452bc9a21e4240b",
-        "s": 24621
+        "h": "6bb4456ee98f9d7a3cd6b8fc956a0af70e166eb78742bfdad25072d690b14ea1",
+        "s": 24677
       },
       {
         "p": "data/i18n/markers_en.js",
@@ -1993,8 +1997,8 @@
       },
       {
         "p": "data/i18n/zh.js",
-        "h": "a2fa5285e3591ff3c568a649d0b7f85863d64aac53de185afb237ce06cb59241",
-        "s": 25548
+        "h": "1524ee0e8262af240626d5b676bad532520cf52acbb5003f110b772b70659c93",
+        "s": 25609
       },
       {
         "p": "data/korok_challenge_paths.js",
@@ -2023,8 +2027,8 @@
       },
       {
         "p": "data/markers.js",
-        "h": "0cb7b11516e0ecd72b8058b59512e25f65d306ee8506521f05cc0e8e74c6373f",
-        "s": 763867
+        "h": "67a373ad509b5ae43bfdd38d96879c9b7ccfc01209339e2eb1a6809f396e8c97",
+        "s": 763817
       },
       {
         "p": "data/mat-names.js",
@@ -2083,8 +2087,8 @@
       },
       {
         "p": "index.html",
-        "h": "ed48aadf616569a29faf1c877d2e81acbc29607545203fc3424b9ea27784312a",
-        "s": 43540
+        "h": "76d8408ed9534aae9c12a2382cc7b4bceb793e273310844b83ba8bb027782e66",
+        "s": 43764
       },
       {
         "p": "js/adv-settings.js",
@@ -2093,8 +2097,8 @@
       },
       {
         "p": "js/app.js",
-        "h": "49b41c1673531a47214df5f7e3187269bb8dde5e5c9c490fc1b05df64cc0359d",
-        "s": 242008
+        "h": "2c4003d47826a6c7d181837183697e56c1dce667abcf40ab916c9d1e8392f16c",
+        "s": 242176
       },
       {
         "p": "js/armor/armor-enhance.js",
@@ -5223,7 +5227,7 @@
       }
     ],
     "count": 1034,
-    "bytes": 38402942,
+    "bytes": 38403801,
     "filesUrl": "https://totk.yalin.site/",
     "urlMode": "path"
   }

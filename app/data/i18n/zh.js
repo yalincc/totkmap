@@ -325,6 +325,8 @@ window.TOTK_I18N.zh = {
   "pill.sign": "立牌",
   "pill.task": "任务",
   "pill.boss": "讨伐",
+  "pill.bubbul": "魔犹伊",
+  "pill.cave": "洞穴入口",
 
   // 分类大组
   "group.位置": "位置",

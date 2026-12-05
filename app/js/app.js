@@ -16,7 +16,8 @@
    * 重置默认（老大定）：图标 28、定位点 28、红色、不透明、完成标记显示。 */
   var DEF_HIDE_TYPES = {
     shrine: true, tower: true, root: true, korok: true, chest: true,
-    equip: true, sign: true, task: true, boss: true
+    equip: true, sign: true, task: true, boss: true,
+    bubbul: true, cave: false
   };
   var SETTINGS = (function () {
     var DEF = {
@@ -61,7 +62,7 @@
   var AREA_SKY = window.TOTK_AREA_SKY || [];
   var AREA_DEPTHS = window.TOTK_AREA_DEPTHS || [];
 
-  var VERSION = 'TOTKMAP V2.9.8';
+  var VERSION = 'TOTKMAP V2.9.9';
   /* V2.8 克洛格谜题类型中文名（兜底；正式文案走 i18n 的 korok.type.*）
    * 由 tools/build_korok_info.py 依据 ROMFS 克洛格 actor 自动标注，
    * 分类参考游民星空「呀哈哈机关解密方法汇总」。 */
@@ -715,6 +716,8 @@
     // 官方格廉斯勋章 6 类 BOSS（明确排除日常刷取的人马/莱尼尔）
     if (catName === '独眼巨人' || catName === '岩石巨人' || catName === '方块魔像' ||
         catName === '莫尔德拉吉克' || catName === '巨霸伽马' || catName === '古栗欧克') return 'boss';
+    if (catName === '魔犹伊' || catName === '魔犹伊遗失物') return 'bubbul';
+    if (catName === '洞穴入口') return 'cave';
     return null;
   }
 
