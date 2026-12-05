@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-04T23:50:44+0800",
+  "generated": "2026-12-05T16:21:02+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
     "version": "v4.0.0-rc3",
@@ -47,8 +47,8 @@
     "bytes": 21304400
   },
   "map": {
-    "version": "V2.9.7",
-    "build": "69d2ea0f",
+    "version": "V2.9.8",
+    "build": "a6b48f21",
     "notes": [],
     "files": [
       {
@@ -1873,8 +1873,8 @@
       },
       {
         "p": "data/armors.js",
-        "h": "4ec781c464c22201e91b90a31435167cd6b390929fc73815d95fe44580448a4e",
-        "s": 129416
+        "h": "5d4905b87704eb0e3257aa779d66a29baaeaf180c2ecc016868f0d0f7fb4b5f3",
+        "s": 129946
       },
       {
         "p": "data/blueprints-preset.js",
@@ -1883,18 +1883,18 @@
       },
       {
         "p": "data/catalogs.js",
-        "h": "65b944e2cdcf93f74a2560e12256288c629757cb343aa4426040222941b17f41",
+        "h": "4f8314f76853addd9fde587b941e784ad7c60ca25ab448a3fa430eecb9850634",
         "s": 25200
       },
       {
         "p": "data/changelog.js",
-        "h": "458d1262d088b9d38315c06a8d333c203c43a7706deccaf297e103bc55ea425e",
-        "s": 7245
+        "h": "7ddbbfe8752bb193fc03e6bba9dd04e21cc4aeafa9ee6e53c736959734fe3e8e",
+        "s": 7704
       },
       {
         "p": "data/chests_official.js",
-        "h": "9c3685fd32ddccb5a8cd44cfdd0fba321bc252ac537441949fdf6984b8ebf88e",
-        "s": 404274
+        "h": "e4254a4e253f1ae82a346ab65318164de61204d8919990cd79a3c71014ea3385",
+        "s": 403333
       },
       {
         "p": "data/dispenser_info.js",
@@ -1918,8 +1918,8 @@
       },
       {
         "p": "data/explore_save_map.js",
-        "h": "3378d9befda8bc1e80ce1376d80d173bd5ec843d352c2db75ac1a577bb2559ac",
-        "s": 100620
+        "h": "f38dc4901ec5c67726b584210a07afac1796812d23fe978d2facc320209674fe",
+        "s": 100532
       },
       {
         "p": "data/fuse-names.js",
@@ -2023,8 +2023,8 @@
       },
       {
         "p": "data/markers.js",
-        "h": "bca4dbddda7d55c218b3285cec737984231c110793a54233d3db706d227e3fb2",
-        "s": 763560
+        "h": "0cb7b11516e0ecd72b8058b59512e25f65d306ee8506521f05cc0e8e74c6373f",
+        "s": 763867
       },
       {
         "p": "data/mat-names.js",
@@ -2083,7 +2083,7 @@
       },
       {
         "p": "index.html",
-        "h": "588ff62a34cb669458b13d1701ad2d8e568246280463d24076d3d6312453b18e",
+        "h": "ed48aadf616569a29faf1c877d2e81acbc29607545203fc3424b9ea27784312a",
         "s": 43540
       },
       {
@@ -2093,8 +2093,8 @@
       },
       {
         "p": "js/app.js",
-        "h": "c54028e950d2ecedb65af28dc6d6b0c60ea39c9532e6b35e2a2ab06c2d71b921",
-        "s": 242080
+        "h": "49b41c1673531a47214df5f7e3187269bb8dde5e5c9c490fc1b05df64cc0359d",
+        "s": 242008
       },
       {
         "p": "js/armor/armor-enhance.js",
@@ -5223,7 +5223,7 @@
       }
     ],
     "count": 1034,
-    "bytes": 38402747,
+    "bytes": 38402942,
     "filesUrl": "https://totk.yalin.site/",
     "urlMode": "path"
   }

@@ -61,7 +61,7 @@
   var AREA_SKY = window.TOTK_AREA_SKY || [];
   var AREA_DEPTHS = window.TOTK_AREA_DEPTHS || [];
 
-  var VERSION = 'TOTKMAP V2.9.7';
+  var VERSION = 'TOTKMAP V2.9.8';
   /* V2.8 克洛格谜题类型中文名（兜底；正式文案走 i18n 的 korok.type.*）
    * 由 tools/build_korok_info.py 依据 ROMFS 克洛格 actor 自动标注，
    * 分类参考游民星空「呀哈哈机关解密方法汇总」。 */
@@ -715,15 +715,12 @@
     // 官方格廉斯勋章 6 类 BOSS（明确排除日常刷取的人马/莱尼尔）
     if (catName === '独眼巨人' || catName === '岩石巨人' || catName === '方块魔像' ||
         catName === '莫尔德拉吉克' || catName === '巨霸伽马' || catName === '古栗欧克') return 'boss';
-    // 常驻功能设施：解锁后玩家仍需反复访问（强化防具/换装备/扭蛋/住宿），绝不随「隐藏已完成」隐藏
-    if (catName === '大妖精之泉' || catName === '魔人像' || catName === '左纳乌制造机' || catName === '驿站') return 'never';
     return null;
   }
 
   function isDoneHidden(hideType) {
     if (SETTINGS.doneMode !== 'hide') return false;
-    if (hideType === 'never') return false;
-    if (!hideType) return true;
+    if (!hideType) return false;
     if (!SETTINGS.hideDoneTypes) return true;
     return !!SETTINGS.hideDoneTypes[hideType];
   }
@@ -1908,9 +1905,10 @@
 
   /* ---------------- 区域轮廓图层（单总开关，按当前层自动选对应轮廓） ---------------- */
   var AREA_STYLE = {
-    cave:   { color: '#f3e79b', weight: 1, fillColor: '#f3e79b', fillOpacity: 0.06, dashArray: '4,3', className: 'area-cave-poly' },
-    sky:    { color: '#66ccff', weight: 1, fillColor: '#66ccff', fillOpacity: 0.12, interactive: false },
-    depths: { color: '#ff4444', weight: 1.5, fill: false, dashArray: '4,3', interactive: false }
+    cave:    { color: '#f3e79b', weight: 1, fillColor: '#f3e79b', fillOpacity: 0.06, dashArray: '4,3', className: 'area-cave-poly' },
+    skyCave: { color: '#ff8c1a', weight: 2.2, fillColor: '#ff9f1c', fillOpacity: 0.24, dashArray: '5,4', className: 'area-cave-poly' },
+    sky:     { color: '#66ccff', weight: 1, fillColor: '#66ccff', fillOpacity: 0.12, interactive: false },
+    depths:  { color: '#ff4444', weight: 1.5, fill: false, dashArray: '4,3', interactive: false }
   };
   // 当前层 → 对应轮廓 key
   var AREA_KEY_OF_LAYER = { 18: 'cave', 20: 'sky', 19: 'depths' };
@@ -1960,7 +1958,7 @@
     });
     if (key === 'sky' && AREA_CAVE && AREA_CAVE.length) {
       AREA_CAVE.forEach(function (item) {
-        if (item.layer === 20) addPolyItem(item, AREA_STYLE.cave, true);
+        if (item.layer === 20) addPolyItem(item, AREA_STYLE.skyCave, true);
       });
     }
     grp.addTo(map);
@@ -2652,12 +2650,13 @@
           b.classList.toggle('active', (b.dataset.v === 'show') === trailShow);
         });
       }
-      // 动态防溢出：展开后若下边缘超出视口底栏，自动上移卡片预留可见空间
-      if (!modal.classList.contains('hidden')) {
+      // 动态防溢出：仅在手动拖动后（bottom:auto）展开溢出时上移卡片，避免与贴底定位 bottom:52px 冲突拉伸高度
+      if (!modal.classList.contains('hidden') && modal.dataset.dragged === '1') {
         var bottom = modal.offsetTop + modal.offsetHeight;
         var maxBottom = window.innerHeight - 56;
         if (bottom > maxBottom) {
           modal.style.top = Math.max(8, maxBottom - modal.offsetHeight) + 'px';
+          modal.style.bottom = 'auto';
         }
       }
       renderManualProfileUI();
