@@ -1476,6 +1476,16 @@ html[lang="en"] .progress-section.collapsed .progress-more::after { content: 'Ex
 #ecSwHelpBtn:hover {
   color: #7dd3fc;
 }
+.ec-equip-link {
+  color: #eac27e;
+  text-decoration: none;
+  border-bottom: 1px dashed rgba(234,194,126,.55);
+  cursor: pointer;
+}
+.ec-equip-link:hover {
+  color: #fff;
+  border-bottom-color: #fff;
+}
 .sw-locate-link {
   color: #38bdf8;
   text-decoration: underline;

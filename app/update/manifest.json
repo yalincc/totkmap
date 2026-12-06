@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-06T22:52:26+0800",
+  "generated": "2026-12-06T23:58:22+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
     "version": "v4.0.0-rc3",
@@ -47,11 +47,12 @@
     "bytes": 21304400
   },
   "map": {
-    "version": "V3.0.3",
-    "build": "3030729b",
+    "version": "V3.0.4",
+    "build": "52b6ac8b",
     "notes": [
-      "紧急修复左侧栏「宝箱」与「龙的轨迹」分类在三层地图中消失的问题",
-      "修正地表与天空「双倍克洛格」分类计数显示翻倍的问题（恢复按对数显示）"
+      "从官方 ROMFS 提取 412 个特殊宝箱的获取类型与解法提示（含狗狗宝箱、任务/主线触发、战斗解锁、埋地/冰封/藤蔓/淤泥/沙堆障碍及 3 处易错过提醒）",
+      "规范重构宝箱详情卡片：去除重复描述与 GUID 噪音，位置行清晰区分「露天可见」与「洞窟 / 水井内」",
+      "清理 5 条误绑/孤儿映射并将 193 个宝箱装备标点坐标对齐至官方宝箱位置，支持宝箱 ↔ 装备卡片双向跳转与完成态双向同步"
     ],
     "files": [
       {
@@ -1851,8 +1852,8 @@
       },
       {
         "p": "css/style.css",
-        "h": "58bcad0b18b9ae4515af647b925d8a51d2668754133d5a05174d9c7c54b37411",
-        "s": 84465
+        "h": "be32011b4ec323b944c713ea3871b3e6ba1a4a2731a2a283ba8f41dfe81aadf5",
+        "s": 84666
       },
       {
         "p": "data/area_cave.js",
@@ -1896,8 +1897,13 @@
       },
       {
         "p": "data/changelog.js",
-        "h": "9bcdb41d670ffa00bd43bc4e593eef1b8a8d664e93c815cbb0a3d246c1263116",
-        "s": 8407
+        "h": "b2baa05ed67c2fa83bc49916598bccc55108bcacb4febe65c339d1895bc07d78",
+        "s": 8999
+      },
+      {
+        "p": "data/chest_trigger.js",
+        "h": "0d6fe2109e51430a7e2e4b7a2dfb39dbe6eec824266684728e2f7546cc19b10e",
+        "s": 22602
       },
       {
         "p": "data/chests_official.js",
@@ -1926,8 +1932,8 @@
       },
       {
         "p": "data/explore_save_map.js",
-        "h": "a30527ceb3985332d4847a38be8cd6deb758b869a4cf56e824ff795f3e3d8292",
-        "s": 100095
+        "h": "e39fe1694dee44d44f8351cc290bf6da9d7e06fbb7c72231e5e37ba86c5e3ce8",
+        "s": 100021
       },
       {
         "p": "data/fuse-names.js",
@@ -1981,8 +1987,8 @@
       },
       {
         "p": "data/i18n/en.js",
-        "h": "648077c5ee85692c2aef3936db77a537cb86ea6b3520fdf862107d28c7194aa4",
-        "s": 24742
+        "h": "b0144014bd26bf5b8a346486e9e7ff65d864ac7477f24e3c57e2ccf099d7e341",
+        "s": 26767
       },
       {
         "p": "data/i18n/markers_en.js",
@@ -2001,8 +2007,8 @@
       },
       {
         "p": "data/i18n/zh.js",
-        "h": "b6d66e2a14bcc80931fd5d11e30a5c1c971fcfdaed809204b12caa48d26aeacc",
-        "s": 25679
+        "h": "2ec3245bea76eeb52992d3de47b0a847da748bcbfa70102afcdd4342e7ccf63a",
+        "s": 27616
       },
       {
         "p": "data/korok_challenge_paths.js",
@@ -2031,8 +2037,8 @@
       },
       {
         "p": "data/markers.js",
-        "h": "b788a9889fb0f9cebf3597b378363b7fe65d8ea910b046bb62d7d77a16b9d0d1",
-        "s": 765339
+        "h": "8fef1c2faec9f4cc42f3287efa91f893bba4b91df877321567cc3d62c84573e4",
+        "s": 760285
       },
       {
         "p": "data/mat-names.js",
@@ -2096,8 +2102,8 @@
       },
       {
         "p": "index.html",
-        "h": "ee34917a25d2fb443c1ba1b58816ead3b0d49f857f90d4990877cf0f4f82ed7b",
-        "s": 43926
+        "h": "6e475569071d15e7fa868a4a26bc823ff69ec81e17769d66ab0542e9479d6020",
+        "s": 44200
       },
       {
         "p": "js/adv-settings.js",
@@ -2106,8 +2112,8 @@
       },
       {
         "p": "js/app.js",
-        "h": "9ef5aee1774476b59d049903f9addcaa4eeb6f4e34367d016972c80dee584140",
-        "s": 253490
+        "h": "8f3236460f1b6d0783cd3bfa283ee8fa33975ce962887e3e0a1b8c3fd34133f8",
+        "s": 258235
       },
       {
         "p": "js/armor/armor-enhance.js",
@@ -2246,7 +2252,7 @@
       },
       {
         "p": "sw.js",
-        "h": "b914142728b1de4994cc1d65d2ce19767cd325b71c3962fa01bb63292da1779b",
+        "h": "98d40797228439b197b6c8212a8cf4a89a52e5503f0cc98ff3969e39f71b8a8f",
         "s": 4394
       },
       {
@@ -5235,8 +5241,8 @@
         "s": 4422
       }
     ],
-    "count": 1036,
-    "bytes": 38442817,
+    "count": 1037,
+    "bytes": 38470065,
     "filesUrl": "https://totk.yalin.site/",
     "urlMode": "path"
   }

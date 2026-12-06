@@ -62,7 +62,7 @@
   var AREA_SKY = window.TOTK_AREA_SKY || [];
   var AREA_DEPTHS = window.TOTK_AREA_DEPTHS || [];
 
-  var VERSION = 'TOTKMAP V3.0.3';
+  var VERSION = 'TOTKMAP V3.0.4';
   /* V2.8 克洛格谜题类型中文名（兜底；正式文案走 i18n 的 korok.type.*）
    * 由 tools/build_korok_info.py 依据 ROMFS 克洛格 actor 自动标注，
    * 分类参考游民星空「呀哈哈机关解密方法汇总」。 */
@@ -359,14 +359,26 @@
         }
       }
     }
-    // 宝箱完成联动装备标点：若宝箱已开则内部装备同步标记完成并继承来源
+    // 宝箱 ↔ 装备双向完成态联动（仅限同坐标 1:1 绑定的 TOTK_CHEST_TO_EQUIP）
     if (window.TOTK_CHEST_TO_EQUIP) {
       for (var cId in window.TOTK_CHEST_TO_EQUIP) {
+        var eqList = window.TOTK_CHEST_TO_EQUIP[cId];
+        if (!eqList || !eqList.length) continue;
         if (set[cId]) {
-          var eqList = window.TOTK_CHEST_TO_EQUIP[cId];
           for (var eki = 0; eki < eqList.length; eki++) {
-            set[eqList[eki]] = true;
-            if (!src[eqList[eki]]) src[eqList[eki]] = src[cId] || 'save';
+            var eqId = eqList[eki];
+            if (cur.undone[eqId]) continue;
+            set[eqId] = true;
+            if (!src[eqId]) src[eqId] = src[cId] || 'save';
+          }
+        } else if (!cur.undone[cId]) {
+          for (var eki2 = 0; eki2 < eqList.length; eki2++) {
+            var eqId2 = eqList[eki2];
+            if (set[eqId2]) {
+              set[cId] = true;
+              if (!src[cId]) src[cId] = src[eqId2] || 'save';
+              break;
+            }
           }
         }
       }
@@ -1284,14 +1296,46 @@
   function openChestDetail(ch, evt) {
     state.current = ch;
     var doneId = ch.id;
-    var descText = '掉落物品：' + (ch.drop_zh || ch.drop) + '\n' +
-                   '位置类型：' + (ch.location_type_zh || '野外宝箱') + ' (' + (ch.height_desc || '') + ')\n' +
-                   'GUID: ' + (ch.guid || '');
     var keepPos = !!(evt && evt.keepPos);
+    var t = function (k, fb) { return window.I18N ? window.I18N.t(k, fb) : fb; };
+    var isEn = !!(window.I18N && window.I18N.getLang() === 'en');
+    var baseCat = window.I18N ? window.I18N.catOf('宝箱') : '宝箱';
+    var subCat = (ch.category && ch.category !== 'Other' && ch.category !== 'Empty')
+      ? t('chest.cat.' + ch.category, '')
+      : '';
+    var chipText = subCat ? (baseCat + ' · ' + subCat) : baseCat;
+    var chestPlace = ch.is_cave
+      ? t('chest.loc.cave', '洞窟 / 水井内')
+      : t('chest.loc.open', '露天可见');
+    var linkedEquip = null;
+    var eqIds = (window.TOTK_CHEST_TO_EQUIP || {})[ch.id];
+    if (eqIds && eqIds.length && window.TOTK_MARKERS) {
+      for (var ei = 0; ei < eqIds.length; ei++) {
+        var found = window.TOTK_MARKERS.find(function (mk) { return mk.id === eqIds[ei]; });
+        if (found) { linkedEquip = found; break; }
+      }
+    }
+    var tr = (window.TOTK_CHEST_TRIGGER || {})[ch.id] || null;
+    var chestType = tr ? t('chest.kind.' + tr.k, '') : '';
+    var chestSolve = '';
+    if (tr) {
+      if (isEn && tr.en) chestSolve = tr.en;
+      else if (!isEn && tr.zh) chestSolve = tr.zh;
+      else chestSolve = t('chest.solve.' + tr.s, '');
+    }
+    var chestNote = (tr && tr.m)
+      ? t('chest.missable', '⚠ 易错过：完成对应报社剧情事件后该宝箱会永久消失，建议提前开启')
+      : '';
     showExploreCard({
       name: ch.drop_zh || ch.drop || '宝箱',
       cat: '宝箱',
-      desc: descText,
+      chipText: chipText,
+      isChest: true,
+      chestPlace: chestPlace,
+      chestType: chestType,
+      chestSolve: chestSolve,
+      chestNote: chestNote,
+      linkedEquip: linkedEquip,
       m: { id: ch.id, no: ch.no, x: ch.z, y: ch.x, z: ch.altitude_y, altitude_y: ch.altitude_y, layer: ch.layer, name: ch.drop_zh || '宝箱' },
       isDone: !!state.done[doneId],
       evt: keepPos ? null : evt,
@@ -1299,15 +1343,43 @@
     });
   }
 
+  var _equipToChestCache = null;
+  function getEquipToChestMap() {
+    if (_equipToChestCache) return _equipToChestCache;
+    var rev = {};
+    if (window.TOTK_CHEST_TO_EQUIP) {
+      for (var cId in window.TOTK_CHEST_TO_EQUIP) {
+        var arr = window.TOTK_CHEST_TO_EQUIP[cId];
+        if (!arr) continue;
+        for (var i = 0; i < arr.length; i++) {
+          var mid = String(arr[i]);
+          if (!rev[mid]) rev[mid] = [];
+          rev[mid].push(cId);
+        }
+      }
+    }
+    _equipToChestCache = rev;
+    return rev;
+  }
+
   function openDetail(m, evt) {
     state.current = m;
     var cat = catById(state.layer, m.cat);
     /* V2.6.0：营地标点的完成态挂在起点呀哈哈上（korokStartId） */
     var doneId = m.korokStartId || m.id;
+    var linkedChest = null;
+    var cIds = getEquipToChestMap()[String(m.id)];
+    if (cIds && cIds.length && Array.isArray(window.TOTK_CHESTS_OFFICIAL)) {
+      for (var ci = 0; ci < cIds.length; ci++) {
+        var foundCh = window.TOTK_CHESTS_OFFICIAL.find(function (c) { return c.id === cIds[ci]; });
+        if (foundCh) { linkedChest = foundCh; break; }
+      }
+    }
     showExploreCard({
       name: m.name || m.full,
       cat: cat ? cat.name : '未知分类',
       desc: m.desc || '',
+      linkedChest: linkedChest,
       m: m,
       isDone: !!state.done[doneId],
       evt: evt
@@ -3978,16 +4050,28 @@
   /* ============================================================
      V1.8.0 M3：独立探索卡片 + 探索队列桥接（材料卡片体系保持原样）
      ============================================================ */
-  /* 统一设置单个标点的完成状态（写入当前激活手动方案，再与存档层合并） */
+  /* 统一设置单个标点的完成状态（写入当前激活手动方案，再与存档层合并；含宝箱↔装备双向联动） */
   function setMarkerDoneState(doneId, isDone) {
     var cur = getActiveManualProfile();
-    if (isDone) {
-      cur.done[doneId] = true;
-      delete cur.undone[doneId];
-    } else {
-      delete cur.done[doneId];
-      if (state.saveDone && state.saveDone[doneId]) cur.undone[doneId] = true;
-      else delete cur.undone[doneId];
+    var allIds = [doneId];
+    if (window.TOTK_CHEST_TO_EQUIP && window.TOTK_CHEST_TO_EQUIP[doneId]) {
+      var eqs = window.TOTK_CHEST_TO_EQUIP[doneId];
+      for (var ei = 0; ei < eqs.length; ei++) allIds.push(eqs[ei]);
+    }
+    var revChests = getEquipToChestMap()[String(doneId)];
+    if (revChests) {
+      for (var ci = 0; ci < revChests.length; ci++) allIds.push(revChests[ci]);
+    }
+    for (var ai = 0; ai < allIds.length; ai++) {
+      var tid = allIds[ai];
+      if (isDone) {
+        cur.done[tid] = true;
+        delete cur.undone[tid];
+      } else {
+        delete cur.done[tid];
+        if (state.saveDone && state.saveDone[tid]) cur.undone[tid] = true;
+        else delete cur.undone[tid];
+      }
     }
     rebuildMergedDone();
     if (Array.isArray(MARKERS)) {
@@ -3998,13 +4082,9 @@
         }
       }
     }
-    if (window.TOTK_CHEST_TO_EQUIP && window.TOTK_CHEST_TO_EQUIP[doneId]) {
-      var equips = window.TOTK_CHEST_TO_EQUIP[doneId];
-      for (var ei = 0; ei < equips.length; ei++) {
-        applyDoneToMarker(equips[ei]);
-      }
+    for (var bi = 0; bi < allIds.length; bi++) {
+      applyDoneToMarker(allIds[bi]);
     }
-    applyDoneToMarker(doneId);
     if (typeof window._syncManualProfileUI === 'function') window._syncManualProfileUI();
   }
 
@@ -4350,7 +4430,7 @@
     var m = opts.m || {};
     var ea = window.EXPLORE_AUTO;
     var autoOn = !!(ea && ea.isRunning() && ea.current() && ea.current().id === m.id);
-    $('ecChip').textContent = window.I18N ? window.I18N.catOf(opts.cat) : (opts.cat || '');
+    $('ecChip').textContent = opts.chipText || (window.I18N ? window.I18N.catOf(opts.cat) : (opts.cat || ''));
     $('ecName').textContent = window.I18N ? window.I18N.nameOf(m.name ? m : opts.name) : opts.name;
     /* ---------- V2.8 克洛格：序号 + 类型 + 解法 ----------
      * 序号取 gamertw 的 Korok 编号（与官方 900 encounters 一一对应，中文站编号好对照）；
@@ -4382,18 +4462,54 @@
     }
     var elSolve = $('ecSolve'), elSolveRow = $('ecSolveRow');
     if (elSolve) {
-      var solveText = isKorok ? String(m.desc || '').trim() : '';
+      var solveText = opts.chestSolve || (isKorok ? String(m.desc || '').trim() : '');
       elSolve.textContent = solveText;
       if (elSolveRow) elSolveRow.style.display = solveText ? '' : 'none';
     }
     var elType = $('ecType'), elTypeRow = $('ecTypeRow');
     if (elType) {
       var typeKey = isKorok ? (kInfo.type || 'other') : '';
-      elType.textContent = typeKey
+      elType.textContent = opts.chestType || (typeKey
         ? (window.I18N ? window.I18N.t('korok.type.' + typeKey, TYPE_CN_FALLBACK[typeKey] || typeKey)
                        : (TYPE_CN_FALLBACK[typeKey] || typeKey))
-        : '';
+        : '');
       if (elTypeRow) elTypeRow.style.display = elType.textContent ? '' : 'none';
+    }
+    /* 宝箱 ↔ 关联装备/防具卡片双向跳转（简洁形式：装备↗ / 宝箱↗） */
+    var elEqRow = $('ecEquipRow'), elEqLabel = $('ecEquipLabel'), elEqLink = $('ecEquipLink');
+    if (elEqRow && elEqLink) {
+      var eqM = opts.linkedEquip || null;
+      var chM = opts.linkedChest || null;
+      if (eqM) {
+        var isArmorEq = window.ArmorEnhance && window.ArmorEnhance.isArmorCat(eqM.cat);
+        if (elEqLabel) {
+          elEqLabel.textContent = window.I18N
+            ? window.I18N.t(isArmorEq ? 'chest.linkArmor' : 'chest.linkEquip', isArmorEq ? '防具' : '装备')
+            : (isArmorEq ? '防具' : '装备');
+        }
+        var eqName = window.I18N ? window.I18N.nameOf(eqM) : (eqM.name || eqM.full || '');
+        elEqLink.textContent = (eqName || (isArmorEq ? '防具' : '装备')) + ' ↗';
+        elEqLink.onclick = function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          openDetail(eqM, null);
+        };
+        elEqRow.style.display = '';
+      } else if (chM) {
+        if (elEqLabel) {
+          elEqLabel.textContent = window.I18N ? window.I18N.catOf('宝箱') : '宝箱';
+        }
+        elEqLink.textContent = (chM.no || (window.I18N ? window.I18N.catOf('宝箱') : '宝箱')) + ' ↗';
+        elEqLink.onclick = function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          openChestDetail(chM, null);
+        };
+        elEqRow.style.display = '';
+      } else {
+        elEqLink.onclick = null;
+        elEqRow.style.display = 'none';
+      }
     }
     /* 图片位：有图才显示（图源尚未接入，img 字段目前全为 null） */
     var elImg = $('ecKorokImg'), elImgTag = $('ecKorokImgEl');
@@ -4494,21 +4610,23 @@
           ? (window.TOTK_SHRINES_GUIDE_EN[m.name] || window.TOTK_SHRINES_GUIDE_EN[m.id])
           : null);
 
-    var noteRaw = (isTower && window.I18N)
-      ? window.I18N.towerNoteOf(m.name, sec.note)
-      : (sGuide && sGuide.note ? sGuide.note : sec.note);
+    var noteRaw = opts.isChest
+      ? (opts.chestNote || '')
+      : ((isTower && window.I18N)
+        ? window.I18N.towerNoteOf(m.name, sec.note)
+        : (sGuide && sGuide.note ? sGuide.note : sec.note));
 
     /* 2026-11-12：特殊NPC等非神庙标点的 desc 通用上屏展示（如管家魔像显示「解锁蓝图功能」）
-     * 克洛格已在上方「解法」行（ecSolveRow）展示 m.desc，此处排除 isKorok 避免重复 */
+     * 克洛格已在上方「解法」行（ecSolveRow）展示 m.desc，此处排除 isKorok 与 isChest 避免重复 */
     var isDescFallback = false;
-    if (!isKorok && !noteRaw && m.desc && m.desc.trim()) {
+    if (!isKorok && !opts.isChest && !noteRaw && m.desc && m.desc.trim()) {
       noteRaw = m.desc.trim();
       isDescFallback = true;
     }
 
-    var placeRaw = sGuide && sGuide.place
+    var placeRaw = opts.chestPlace || (sGuide && sGuide.place
       ? sGuide.place
-      : (window.I18N ? window.I18N.placeOf(sec.place) : sec.place);
+      : (window.I18N ? window.I18N.placeOf(sec.place) : sec.place));
     $('ecPlaceRow').style.display = placeRaw ? '' : 'none';
     $('ecPlace').textContent = placeRaw;
 
