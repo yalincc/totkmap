@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>TOTKmap · 常见问题（FAQ）</title>
+  <style>
+    :root {
+      --bg: #0d0f12;
+      --card: #15191f;
+      --card-2: #1b2028;
+      --border: #2c333d;
+      --gold: #eac27e;
+      --gold-dim: rgba(234, 194, 126, .16);
+      --text: #e8ecf1;
+      --muted: #9aa3ad;
+      --sub: #7a8490;
+      --accent: #4ecdc4;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      color: var(--gold);
+      letter-spacing: .3px;
+    }
+    .brand .sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 13px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--gold); color: var(--gold); }
+    .toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 20px;
+      padding: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .toc a {
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: var(--card-2);
+      color: var(--gold);
+      font-size: 13px;
+      text-decoration: none;
+      border: 1px solid transparent;
+    }
+    .toc a:hover { border-color: var(--gold); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 18px 16px;
+      margin-bottom: 16px;
+      scroll-margin-top: 14px;
+    }
+    .card:target {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px rgba(234, 194, 126, .35);
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 17px;
+      color: var(--gold);
+      line-height: 1.4;
+    }
+    .lead {
+      margin: 0 0 12px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    ol, ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+    li {
+      margin-bottom: 10px;
+    }
+    li:last-child { margin-bottom: 0; }
+    strong { color: #fff; }
+    code {
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: #222831;
+      color: var(--gold);
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 13px;
+      word-break: break-all;
+    }
+    .tip {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--gold-dim);
+      border-left: 3px solid var(--gold);
+      font-size: 13px;
+      color: #f0dec0;
+    }
+    details {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+    }
+    summary {
+      cursor: pointer;
+      color: var(--gold);
+      font-size: 13px;
+      font-weight: 600;
+      user-select: none;
+    }
+    details ul {
+      margin-top: 10px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--sub);
+    }
+    [data-lang="en"] { display: none; }
+    body.en [data-lang="zh"] { display: none; }
+    body.en [data-lang="en"] { display: block; }
+    body.en span[data-lang="en"], body.en a[data-lang="en"] { display: inline; }
+    @media (max-width: 600px) {
+      .wrap { padding: 14px 12px 44px; }
+      .card { padding: 14px; }
+      .brand h1 { font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <h1 data-lang="zh">TOTKmap · 常见问题</h1>
+        <h1 data-lang="en">TOTKmap · FAQ</h1>
+        <span class="sub" data-lang="zh">手机镜像 · 实时定位排查指南</span>
+        <span class="sub" data-lang="en">Mobile Mirror &amp; Live Tracking Guide</span>
+      </div>
+      <div class="actions">
+        <button id="langToggle" class="btn" type="button">EN / 中文</button>
+        <a class="btn" href="./" data-lang="zh">← 返回地图</a>
+        <a class="btn" href="./" data-lang="en">← Back to Map</a>
+      </div>
+    </header>
+
+    <nav class="toc" data-lang="zh">
+      <a href="#hotspot">📱 热点 / 手机镜像连不上</a>
+      <a href="#locate">🎯 如何快速锁定位置</a>
+      <a href="#calibrate">🧭 一直锁不住怎么办</a>
+      <a href="#wakelock">🔆 手机自动息屏</a>
+    </nav>
+    <nav class="toc" data-lang="en">
+      <a href="#hotspot">📱 Mobile Mirror / Hotspot Won't Connect</a>
+      <a href="#locate">🎯 Fast Position Lock</a>
+      <a href="#calibrate">🧭 Calibration Fallback</a>
+      <a href="#wakelock">🔆 Prevent Screen Sleep</a>
+    </nav>
+
+    <!-- 1. 手机热点 / 手机镜像连不上 -->
+    <section id="hotspot" class="card">
+      <div data-lang="zh">
+        <h2>1. 电脑连手机热点 / 同一 WiFi，扫码打不开手机镜像怎么办？</h2>
+        <p class="lead">这是 Windows 防火墙或网络切换导致的常见问题，按下面 4 步逐一排查（90% 在第 1 步就能解决）：</p>
+        <ol>
+          <li>
+            <strong>把热点改成「专用网络」（最常见）</strong><br>
+            电脑打开 <code>设置 → 网络和 Internet → WLAN → 点击当前连着的手机热点名称</code>，把「网络配置文件类型」从 <strong>公用网络</strong> 改成 <strong>专用网络</strong>（公用网络下 Windows 防火墙会直接拦截手机访问）。
+          </li>
+          <li>
+            <strong>连好热点后再重启导航程序</strong><br>
+            如果是先开导航、再切换手机热点，二维码里的 IP 还是旧的。连好热点后<strong>彻底退出并重新打开 TOTKnavi</strong>，再用手机重新扫码。
+          </li>
+          <li>
+            <strong>关闭电脑和手机上的梯子 / 加速器 / VPN</strong><br>
+            电脑开 TUN 模式代理或游戏加速器会让二维码生成虚拟网卡 IP；手机开梯子会把局域网地址劫持走。两边都先关闭再试。
+          </li>
+          <li>
+            <strong>确认电脑没同时插网线，或反向开热点</strong><br>
+            电脑同时插着网线和连热点时，程序会优先取网线 IP，先拔掉网线再重启导航；极少数安卓手机自身限制访问连着自己热点的设备，建议改为<strong>电脑和手机连同一个路由器 WiFi</strong>，或<strong>电脑开移动热点、手机连电脑</strong>（同样设为专用网络）。
+          </li>
+        </ol>
+        <details>
+          <summary>进阶排查（前 4 步仍打不开时点此展开）</summary>
+          <ul>
+            <li><strong>核对 IP 是否一致</strong>：电脑按 <code>Win + R</code> 输入 <code>cmd</code> 回车，运行 <code>ipconfig</code>，查看「无线局域网适配器 WLAN」的 <strong>IPv4 地址</strong>，确认与二维码下方 IP 一致；若不一致，手动把手机网址里的 IP 改成该地址（如 <code>http://你的IP:8766/botw/?follow=1&amp;game=totk</code>）。</li>
+            <li><strong>检查防火墙放行列表</strong>：打开 <code>Windows 安全中心 → 防火墙和网络保护 → 允许应用通过防火墙</code>，找到 <code>totknavi-core.exe</code>，确认「专用」和「公用」均已勾选。</li>
+            <li><strong>检查 AP 隔离</strong>：若路由器或手机热点开启了「AP 隔离 / 客户端隔离」，关闭后设备间才能互通。</li>
+          </ul>
+        </details>
+      </div>
+
+      <div data-lang="en">
+        <h2>1. Mobile Mirror / Phone Hotspot Won't Connect</h2>
+        <p class="lead">Usually caused by Windows Firewall or a network switch. Follow these 4 steps (Step 1 fixes ~90% of cases):</p>
+        <ol>
+          <li>
+            <strong>Switch the Wi-Fi / Hotspot profile to "Private" (Most Common)</strong><br>
+            On Windows, open <code>Settings → Network &amp; internet → Wi-Fi → click your hotspot name</code> and change Network profile type from <strong>Public</strong> to <strong>Private</strong>. Public networks block inbound port <code>8766</code> by default.
+          </li>
+          <li>
+            <strong>Restart TOTKnavi after connecting to the hotspot</strong><br>
+            If TOTKnavi started before you switched to the hotspot, the QR code still holds the old IP. Fully quit and reopen TOTKnavi, then scan again.
+          </li>
+          <li>
+            <strong>Disable VPN / TUN Proxy / Game Accelerators on both PC &amp; Phone</strong><br>
+            TUN-mode proxies on PC produce virtual adapter IPs; a VPN on your phone can hijack local LAN addresses. Turn both off and retry.
+          </li>
+          <li>
+            <strong>Unplug Ethernet or reverse the hotspot</strong><br>
+            If Ethernet is plugged in alongside Wi-Fi, unplug it and restart TOTKnavi. Some Android phones restrict self-hotspot client routing—use the <strong>same router Wi-Fi</strong> or turn on <strong>Windows Mobile Hotspot</strong> and connect your phone to PC instead.
+          </li>
+        </ol>
+        <details>
+          <summary>Advanced checks (if still timing out)</summary>
+          <ul>
+            <li>Run <code>ipconfig</code> in Command Prompt and confirm the WLAN IPv4 matches the IP shown under the QR code.</li>
+            <li>In Windows Defender Firewall → <em>Allow an app through firewall</em>, ensure <code>totknavi-core.exe</code> is allowed on Private (and Public).</li>
+            <li>Disable AP / Client Isolation on your router or hotspot if enabled.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <!-- 2. 快速锁定林克位置 -->
+    <section id="locate" class="card">
+      <div data-lang="zh">
+        <h2>2. 如何快速锁定林克位置？</h2>
+        <ol>
+          <li><strong>如果游戏加载的不是最新存档</strong>：先在游戏中<strong>保存一次</strong>，保存后<strong>林克先不要动</strong>；</li>
+          <li>在 TOTKnavi 中点击「<strong>开始定位</strong>」；</li>
+          <li>按提示<strong>移动一下林克</strong>（触发移动确认）；</li>
+          <li><strong>3~5 秒即可快速锁定</strong>。</li>
+        </ol>
+        <div class="tip">提示：先保存会写入存档锚点，程序能直接据此定位，省去全内存扫描。传送、读档或换场景后如锁定失效，按第 1 步重来即可。</div>
+      </div>
+
+      <div data-lang="en">
+        <h2>2. How to Lock Link's Position Quickly?</h2>
+        <ol>
+          <li>If the game isn't on the latest save, <strong>save once in-game</strong> and keep Link still;</li>
+          <li>Click <strong>Start Tracking</strong> in TOTKnavi;</li>
+          <li><strong>Move Link slightly</strong> when prompted;</li>
+          <li>Position locks within <strong>3–5 seconds</strong>.</li>
+        </ol>
+        <div class="tip">Tip: Saving updates the save anchor so TOTKnavi skips full-memory scanning. After teleporting or reloading a save, repeat Step 1 if tracking drops.</div>
+      </div>
+    </section>
+
+    <!-- 3. 一直无法锁定位置 -->
+    <section id="calibrate" class="card">
+      <div data-lang="zh">
+        <h2>3. 一直无法锁定林克位置怎么办？</h2>
+        <p class="lead">使用 TOTKnavi 内置的「坐标校准」兜底：</p>
+        <ol>
+          <li><strong>保持定位运行</strong>（不要关闭）；</li>
+          <li>在游戏中<strong>打开地图</strong>，记下右下角当前的<strong>游戏坐标（X / Y / Z 高度）</strong>；</li>
+          <li>在 TOTKnavi 的「<strong>坐标校准</strong>」里输入这三个数字；</li>
+          <li>点击「<strong>提交校准</strong>」，一般 <strong>3~5 秒即可锁定</strong>。</li>
+        </ol>
+      </div>
+
+      <div data-lang="en">
+        <h2>3. Still Can't Lock Position? Use Coordinate Calibration</h2>
+        <ol>
+          <li>Keep tracking running;</li>
+          <li>Open the in-game map and note the current <strong>X / Y / Z coordinates</strong> in the bottom-right corner;</li>
+          <li>Enter those three numbers in TOTKnavi's <strong>Coordinate Calibration</strong> panel;</li>
+          <li>Click <strong>Submit Calibration</strong>—it typically locks within <strong>3–5 seconds</strong>.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 4. 手机自动息屏 -->
+    <section id="wakelock" class="card">
+      <div data-lang="zh">
+        <h2>4. 手机镜像屏幕还是会自动变暗 / 息屏怎么办？</h2>
+        <ul>
+          <li><strong>省事法（推荐）</strong>：手机打开 <code>设置 → 显示 → 自动锁屏</code> 调长，或在开发者选项中开启「<strong>充电时屏幕不休眠（保持唤醒）</strong>」；</li>
+          <li><strong>彻底法</strong>：在手机上安装一次导航包内自带的本地 HTTPS 证书（<code>certs/</code> 目录附教程），装一次后浏览器防息屏永久生效。</li>
+        </ul>
+      </div>
+
+      <div data-lang="en">
+        <h2>4. Phone Screen Still Dims / Sleeps?</h2>
+        <ul>
+          <li><strong>Quickest</strong>: Extend auto-lock timeout in phone Display settings, or enable <strong>Stay awake while charging</strong> in Developer Options.</li>
+          <li><strong>Permanent</strong>: Install the local self-signed HTTPS certificate included in the TOTKnavi <code>certs/</code> folder once so browser Wake Lock stays active.</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer>TOTKmap · TOTKnavi FAQ</footer>
+  </div>
+
+  <script>
+    (function () {
+      var qs = new URLSearchParams(location.search);
+      var saved = '';
+      try { saved = localStorage.getItem('totk_lang') || ''; } catch (e) {}
+      var isEn = qs.get('lang') === 'en' || (!qs.get('lang') && saved === 'en');
+      function apply(en) {
+        document.body.classList.toggle('en', en);
+        document.documentElement.lang = en ? 'en' : 'zh-CN';
+        document.title = en ? 'TOTKmap · FAQ' : 'TOTKmap · 常见问题（FAQ）';
+      }
+      apply(isEn);
+      document.getElementById('langToggle').addEventListener('click', function () {
+        isEn = !isEn;
+        apply(isEn);
+      });
+    })();
+  </script>
+</body>
+</html>

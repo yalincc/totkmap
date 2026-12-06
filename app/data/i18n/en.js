@@ -116,6 +116,7 @@ window.TOTK_I18N.en = {
   "mirror.copied": "Copied to clipboard",
   "mirror.hint": "On phone: Follow red dot / Tap icons to navigate / Synchronized progress",
   "mirror.subHint": "Screen dims? Extend screen timeout in phone settings or enable Stay Awake while charging.",
+  "mirror.faqLink": "Can't connect? Hotspot / Firewall FAQ ↗",
 
   // Detail Cards (Explore & Generic)
   "card.region": "Region",

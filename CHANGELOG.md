@@ -7,6 +7,17 @@
 > **摘要块 = 发布正文**：每个版本开头那段「摘要」就是 GitHub Release 正文的内容源，发布时直接复制，
 > 不另起炉灶改写。规范见 [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md)（V2.7.0 起生效，旧版本不回填）。
 
+## TOTKMAP V3.0.2 — 新增常见问题页面与手机镜像排查入口（2026-12-06）
+
+> **摘要（Release 正文用这几条 · TOTKmap V3.0.2）**
+> - 新增中英文常见问题（FAQ）页面，覆盖手机热点/同一 WiFi 镜像连不上、快速锁定、坐标校准与防息屏排查指南
+> - 手机镜像二维码面板底部新增「连不上？查看热点 / 防火墙排查」直达入口
+
+- 新增独立离线/在线通用 FAQ 页面 `app/faq.html`（暗色主题、PC+手机双端适配、中英文切换、锚点直达），同步沉淀 `docs/FAQ.md` 供用户答疑与客服机器人检索。
+- 手机镜像面板（`app/index.html` / `app/css/style.css` / `app/data/i18n/{zh,en}.js`）新增直达 `faq.html#hotspot` 排查入口。
+
+---
+
 ## TOTKMAP V3.0.1 — 全站坐标 ROMFS 权威校对、空岛洞窟官方轮廓与跨层搜索升级（2026-12-06）
 
 > **摘要（Release 正文用这几条 · TOTKmap V3.0.1）**

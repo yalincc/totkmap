@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-06T20:23:02+0800",
+  "generated": "2026-12-06T21:33:24+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
     "version": "v4.0.0-rc3",
@@ -47,13 +47,11 @@
     "bytes": 21304400
   },
   "map": {
-    "version": "V3.0.1",
-    "build": "6aa3e60c",
+    "version": "V3.0.2",
+    "build": "e23954e8",
     "notes": [
-      "以 ROMFS 官方数据全量校准洞窟入口(197)、水井(58)、魔犹伊(147)、左纳乌制造机(30)、神殿、地底魔人像、Boss 及防具/武器高度坐标",
-      "从 ROMFS 物理碰撞网格提取初始空岛 5 座洞窟精确官方 2D 轮廓，替换原粗略多边形",
-      "清洗异次元恶灵 3 件套跨层归属、武器/弓箭串类与重复/幽灵点，修复 10 个宝箱孤儿与 6 组错绑存档映射",
-      "全面升级搜索：修复点击最近搜索失效 Bug，支持全三层跨层搜索、仅当前层胶囊切换、地名/防具套装/材料联动与 50 条分页展开"
+      "新增中英文常见问题（FAQ）页面，覆盖手机热点/同一 WiFi 镜像连不上、快速锁定、坐标校准与防息屏排查指南",
+      "手机镜像二维码面板底部新增「连不上？查看热点 / 防火墙排查」直达入口"
     ],
     "files": [
       {
@@ -1853,8 +1851,8 @@
       },
       {
         "p": "css/style.css",
-        "h": "c1a5bfc2a9ff5de041a25f69eac6f415880623be2d7f183afc4025abcea5e9e8",
-        "s": 84210
+        "h": "58bcad0b18b9ae4515af647b925d8a51d2668754133d5a05174d9c7c54b37411",
+        "s": 84465
       },
       {
         "p": "data/area_cave.js",
@@ -1898,8 +1896,8 @@
       },
       {
         "p": "data/changelog.js",
-        "h": "11a170bc25a27128b2ec457253f353c0676323562755ea526df75354f24fd3d0",
-        "s": 7711
+        "h": "735941e6ee0a298cff1703d320129dfcaa9738102996e29e2aa6b54671023083",
+        "s": 8091
       },
       {
         "p": "data/chests_official.js",
@@ -1983,8 +1981,8 @@
       },
       {
         "p": "data/i18n/en.js",
-        "h": "6bb4456ee98f9d7a3cd6b8fc956a0af70e166eb78742bfdad25072d690b14ea1",
-        "s": 24677
+        "h": "648077c5ee85692c2aef3936db77a537cb86ea6b3520fdf862107d28c7194aa4",
+        "s": 24742
       },
       {
         "p": "data/i18n/markers_en.js",
@@ -2003,8 +2001,8 @@
       },
       {
         "p": "data/i18n/zh.js",
-        "h": "1524ee0e8262af240626d5b676bad532520cf52acbb5003f110b772b70659c93",
-        "s": 25609
+        "h": "b6d66e2a14bcc80931fd5d11e30a5c1c971fcfdaed809204b12caa48d26aeacc",
+        "s": 25679
       },
       {
         "p": "data/korok_challenge_paths.js",
@@ -2092,9 +2090,14 @@
         "s": 2549
       },
       {
+        "p": "faq.html",
+        "h": "fc313ea90695d0b121845677b40cc41bfaed81ab86a9c8f1d050ac7524f4258d",
+        "s": 15137
+      },
+      {
         "p": "index.html",
-        "h": "501f623967279e4aead76692bc2aec427dec8643e2f1288d4d6db1a957b6d01d",
-        "s": 43768
+        "h": "b3a0ec778ac9bee95698bd8a57270a29b02d078c6cb8cd246911b89a888c1707",
+        "s": 43926
       },
       {
         "p": "js/adv-settings.js",
@@ -2103,7 +2106,7 @@
       },
       {
         "p": "js/app.js",
-        "h": "184113711c61019cfc0fd3a51c068c7b177fd4abda7c0a43aa61b285b6768363",
+        "h": "7810cdbd1a49d2ee2c25909ee3d940b73dc89503deffb53ba00b090e529ec87b",
         "s": 253490
       },
       {
@@ -2243,7 +2246,7 @@
       },
       {
         "p": "sw.js",
-        "h": "ea76152b62c23052a4d14f738c3ea11accc6b3c36510feb39f394d36162ced3b",
+        "h": "e68223af891dd320f2f9efd01857ce1fb17349dfb8e0c0f64cd789dd9cceaa9c",
         "s": 4394
       },
       {
@@ -5232,8 +5235,8 @@
         "s": 4422
       }
     ],
-    "count": 1035,
-    "bytes": 38426431,
+    "count": 1036,
+    "bytes": 38442496,
     "filesUrl": "https://totk.yalin.site/",
     "urlMode": "path"
   }
