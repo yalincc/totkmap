@@ -1,18 +1,15 @@
 /* 左纳乌制造机产出表（V2.8 批次，2026-10-28）
  * ============================================================
- * 覆盖 markers.js cat 65/89/111 共 31 台：
- *   - 30 台真「左纳乌装置制造机」：p = [装置key, 概率%]（按概率降序）
- *   - 1 台特例 2003「电池制造机」= 监视堡垒电池格兑换魔像（cell:1），
- *     它不是扭蛋制造机，坐标 (-220,+188) 与监视堡垒魔像 (-217,+194) 精确匹配
- *     （Prima 口径），社区 4 源（zeldawiki/Polygon/ProGameGuides/HardcoreGamer）
- *     的制造机总表均无此点。
+ * 覆盖 markers.js cat 65/89/111 共 30 台真「左纳乌装置制造机」：
+ *   - p = [装置key, 概率%]（按概率降序）
+ *   - 原 2003「电池制造机」已于 V2.9.10 移除（与 2110 重复且非扭蛋制造机）
  *
  * 数据来源与配对方法（tools/ 一次性脚本已删，过程见工作日志）：
  *   - 道具池/概率：zeldawiki.wiki Device Dispenser 全表（唯一带概率的源），
  *     与 Polygon / ProGameGuides / HardcoreGamer 交叉核对；Wellspring 一台
  *     Polygon 为离群值（Balloon/Mirror/Spring），取其余三源一致的
  *     Fan/HoverStone/Wing/Battery/Stabilizer。
- *   - 坐标配对：31 台全部与社区表一一闭合，最差 21m（Kakariko），
+ *   - 坐标配对：30 台全部与社区表一一闭合，最差 21m（Kakariko），
  *     其余 1~52m；并用 actors.jsonl.gz 落点体检 31/31 有实体（零翻转）。
  *     坐标口径：marker m.y=X（东正）、m.x=内部Z（北负）；社区攻略为
  *     UI 口径（北正）= -m.x。
@@ -24,7 +21,6 @@ window.TOTK_DISPENSER_INFO = {
   '2097': {p:[['stabilizer',35],['balloon',25],['bigwheel',20],['fan',20]]},          /* 卡卡利科村 */
   '2095': {p:[['bigwheel',30],['stake',25],['spring',15],['pot',15],['battery',15]]},  /* 迪格多多索桥 */
   '2037': {p:[['steering',20],['smallwheel',20],['fan',15],['balloon',15],['bigwheel',15],['rocket',15]]}, /* 阿卡莱湖畔/哈德森工地 */
-  '2003': {cell:1},                                                                     /* 监视堡垒电池格魔像（特例） */
   /* ---- 地底（cat 89）---- */
   '3536': {p:[['bigwheel',20],['steering',20],['wing',15],['rocket',15],['smallwheel',15],['constructhead',15]]}, /* 左腿仓库 */
   '2641': {p:[['bigwheel',40],['battery',30],['pot',15],['steering',15]]},             /* 死神山大地底 */
