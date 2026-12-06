@@ -62,7 +62,7 @@
   var AREA_SKY = window.TOTK_AREA_SKY || [];
   var AREA_DEPTHS = window.TOTK_AREA_DEPTHS || [];
 
-  var VERSION = 'TOTKMAP V3.0.0';
+  var VERSION = 'TOTKMAP V3.0.1';
   /* V2.8 克洛格谜题类型中文名（兜底；正式文案走 i18n 的 korok.type.*）
    * 由 tools/build_korok_info.py 依据 ROMFS 克洛格 actor 自动标注，
    * 分类参考游民星空「呀哈哈机关解密方法汇总」。 */
@@ -1491,9 +1491,16 @@
     this.classList.add('hidden');
   });
 
-  /* ---------------- 搜索（含宽松坐标定位 + 最近搜索历史） ---------------- */
+  /* ---------------- 搜索（全三层跨层 + 当前层筛选胶囊 + 地名/防具套装/材料联动 + 分页展开 + 最近搜索） ---------------- */
   var SEARCH_HIST_KEY = 'totkmap_search_history_v1';
   var SEARCH_HIST_MAX = 10;
+  var SEARCH_PAGE_SIZE = 50;
+  var searchScope = 'all'; // 'all' | 'layer'
+  var searchLimit = SEARCH_PAGE_SIZE;
+  var searchLastQuery = '';
+  var searchCachedAll = [];
+  var searchCachedCoord = null;
+  var searchActiveIdx = -1;
 
   function loadSearchHistory() {
     try {
@@ -1517,13 +1524,60 @@
     return arr;
   }
 
+  /* 预构建防具套装/效果别名索引：name -> 额外检索词（支持搜“能源”命中左纳尼乌姆套装等） */
+  var armorExtraByName = (function () {
+    var map = {};
+    var SET_ALIASES = {
+      '左纳尼乌姆之': '能源 左纳乌 电池 energy zonaite',
+      '左纳尼乌姆': '能源 左纳乌 电池 energy zonaite',
+      '滑翔': '飞天 飞行 免摔 glide',
+      '蛙': '防滑 攀岩 青蛙 froggy',
+      '鬼神': '攻击 fierce deity',
+      '蛮族': '攻击 barbarian',
+      '异次元恶灵': '潜行 骨武器 evil spirit',
+      '幻影': '攻击 phantom',
+      '矿工': '发光 照明 miner',
+      '暗黑': '黑暗 夜间 dark'
+    };
+    var list = window.TOTK_ARMORS || [];
+    for (var i = 0; i < list.length; i++) {
+      var a = list[i];
+      if (!a || !a.name) continue;
+      var extra = [];
+      if (a.set) {
+        extra.push(a.set + '套装', a.set);
+        if (SET_ALIASES[a.set]) extra.push(SET_ALIASES[a.set]);
+      }
+      if (a.effect) extra.push(a.effect);
+      if (a.desc) extra.push(a.desc);
+      if (extra.length) {
+        map[a.name] = (map[a.name] ? map[a.name] + ' ' : '') + extra.join(' ');
+      }
+    }
+    return map;
+  })();
+
+  function layerLabelOf(layer) {
+    return window.I18N
+      ? window.I18N.t('layer.' + (layer === 20 ? 'sky' : layer === 19 ? 'depths' : 'surface'))
+      : (layer === 20 ? '天空' : layer === 19 ? '地下' : '地上');
+  }
+
+  function highlightMatch(text, q) {
+    var s = String(text || '');
+    var ql = String(q || '').trim().toLowerCase();
+    if (!ql) return esc(s);
+    var idx = s.toLowerCase().indexOf(ql);
+    if (idx < 0) return esc(s);
+    return esc(s.slice(0, idx)) + '<mark class="sr-hl">' + esc(s.slice(idx, idx + ql.length)) + '</mark>' + esc(s.slice(idx + ql.length));
+  }
+
   /* 宽松解析游戏小地图坐标（支持 x,y,z / x y z / (x, y, z) / X1619 Z2888 H518 / 复制卡片坐标等）
    * 游戏 HUD 顺序：uiX(东+) , uiY(北+, 即 map.x = -uiY) , [可选 uiH(高度)] */
   function parseCoordQuery(raw) {
     if (!raw) return null;
     var s = String(raw).trim();
     if (!s) return null;
-    // 去掉常见前缀词、轴字母、括号、中英文分隔符后，剩下的必须只是数字
     var stripped = s
       .replace(/高度|海拔|坐标|alt(?:itude)?/gi, ' ')
       .replace(/[()（）\[\]【】]/g, ' ')
@@ -1568,6 +1622,7 @@
   function renderSearchHistory() {
     var box = $('searchResult');
     if (!box) return;
+    searchActiveIdx = -1;
     var hist = loadSearchHistory();
     if (!hist.length) { box.classList.add('hidden'); return; }
     var titleTxt = window.I18N ? window.I18N.t('search.historyTitle', '最近搜索') : '最近搜索';
@@ -1600,7 +1655,9 @@
       });
     });
     Array.prototype.forEach.call(box.querySelectorAll('.sr-hist-item'), function (el) {
-      el.addEventListener('click', function () {
+      el.addEventListener('click', function (e) {
+        /* 阻止冒泡到 document，避免 innerHTML 重绘后游离节点触发外部关闭 */
+        e.stopPropagation();
         var val = el.getAttribute('data-hist') || '';
         var inp = $('searchInput');
         if (inp) { inp.value = val; inp.focus(); }
@@ -1609,17 +1666,64 @@
     });
   }
 
+  function updateSearchActiveItem() {
+    var box = $('searchResult');
+    if (!box) return;
+    var items = box.querySelectorAll('.sr-item');
+    for (var i = 0; i < items.length; i++) {
+      items[i].classList.toggle('sr-active', i === searchActiveIdx);
+    }
+    if (searchActiveIdx >= 0 && items[searchActiveIdx]) {
+      try { items[searchActiveIdx].scrollIntoView({ block: 'nearest' }); } catch (e) {}
+    }
+  }
+
   var searchTimer = null;
-  $('searchInput').addEventListener('focus', function () {
-    if (!this.value.trim()) renderSearchHistory();
-  });
-  $('searchInput').addEventListener('click', function () {
-    if (!this.value.trim()) renderSearchHistory();
-  });
+  function reopenSearchOnFocus() {
+    var val = $('searchInput').value.trim();
+    if (!val) {
+      renderSearchHistory();
+    } else {
+      var box = $('searchResult');
+      if (box && box.classList.contains('hidden')) {
+        doSearch(val);
+      }
+    }
+  }
+  $('searchInput').addEventListener('focus', reopenSearchOnFocus);
+  $('searchInput').addEventListener('click', reopenSearchOnFocus);
   $('searchInput').addEventListener('keydown', function (e) {
+    var box = $('searchResult');
+    var isOpen = box && !box.classList.contains('hidden');
+    if (e.key === 'Escape') {
+      if (box) box.classList.add('hidden');
+      searchActiveIdx = -1;
+      return;
+    }
+    if (isOpen && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      var items = box.querySelectorAll('.sr-item');
+      if (items.length) {
+        e.preventDefault();
+        if (e.key === 'ArrowDown') {
+          searchActiveIdx = (searchActiveIdx + 1) % items.length;
+        } else {
+          searchActiveIdx = (searchActiveIdx - 1 + items.length) % items.length;
+        }
+        updateSearchActiveItem();
+      }
+      return;
+    }
     if (e.key === 'Enter') {
       var q = this.value.trim();
       if (!q) return;
+      if (isOpen && searchActiveIdx >= 0) {
+        var activeItems = box.querySelectorAll('.sr-item');
+        if (activeItems[searchActiveIdx]) {
+          e.preventDefault();
+          activeItems[searchActiveIdx].click();
+          return;
+        }
+      }
       var parsed = parseCoordQuery(q);
       if (parsed) {
         e.preventDefault();
@@ -1634,181 +1738,361 @@
     var q = this.value.trim();
     if (searchTimer) clearTimeout(searchTimer);
     if (!q) { renderSearchHistory(); return; }
-    searchTimer = setTimeout(function () { doSearch(q); }, 220);
+    searchTimer = setTimeout(function () { doSearch(q); }, 180);
   });
 
-  function doSearch(q) {
-    var ql = q.toLowerCase();
-    var coordHit = parseCoordQuery(q);
-    var nameHits = [];
-    var descHits = [];
+  function scoreTextMatch(primary, secondary, ql) {
+    var p = String(primary || '').toLowerCase();
+    if (p === ql) return 0;            // 精确匹配
+    if (p.indexOf(ql) === 0) return 1; // 前缀匹配
+    if (p.indexOf(ql) >= 0) return 2;  // 名称包含
+    var s = String(secondary || '').toLowerCase();
+    if (s.indexOf(ql) >= 0) return 3;  // 别名/套装/编号/英文包含
+    return 99;
+  }
+
+  function doSearch(q, keepLimit) {
+    var rawQ = String(q || '').trim();
+    if (!rawQ) { renderSearchHistory(); return; }
+    var ql = rawQ.toLowerCase();
+    if (!keepLimit || rawQ !== searchLastQuery) {
+      searchLimit = SEARCH_PAGE_SIZE;
+    }
+    searchLastQuery = rawQ;
+    searchActiveIdx = -1;
+
+    var coordHit = parseCoordQuery(rawQ);
+    var allHits = []; // { type, score, layer, curLayer, item, matchTag, order }
+    var seenMarkerIds = {};
+
+    /* 1. 标点全三层全量扫描（无早停截断，含克洛格编号 / 分类编号 / 残影武器池 / 防具套装别名） */
     var KI = window.TOTK_KOROK_INFO || {};
-    var korokNoMatch = /^(?:no\.?\s*)?0*(\d{1,4})$/i.exec(q.trim());
+    var korokNoMatch = /^(?:no\.?\s*)?0*(\d{1,4})$/i.exec(rawQ);
     var korokTargetNo = korokNoMatch ? parseInt(korokNoMatch[1], 10) : null;
-    if (korokTargetNo != null && korokTargetNo > 0 && korokTargetNo <= 1000) {
-      for (var ki = 0; ki < MARKERS.length; ki++) {
-        var km = MARKERS[ki];
-        var info = KI[km.id];
-        if (info && info.no === korokTargetNo) {
-          nameHits.push(km);
-        }
-      }
-    }
-    /* 分类编号直达（Gm-001/Sm-001/Gk-001/So-001/Sw-001/Gt-001，支持 gm1 / gm001 简写，跨层可搜） */
-    var markerCodeMatch = /^([gds])([mkowt])-?0*(\d{1,3})$/i.exec(q.trim());
-    if (markerCodeMatch) {
-      var targetCode = markerCodeMatch[1].toUpperCase() + markerCodeMatch[2].toLowerCase() + '-' + String(parseInt(markerCodeMatch[3], 10)).padStart(3, '0');
-      for (var mi = 0; mi < MARKERS.length; mi++) {
-        if (MARKERS[mi].no === targetCode) nameHits.push(MARKERS[mi]);
-      }
-    }
+    var markerCodeMatch = /^([gds])([mkowt])-?0*(\d{1,3})$/i.exec(rawQ);
+    var targetCode = markerCodeMatch
+      ? (markerCodeMatch[1].toUpperCase() + markerCodeMatch[2].toLowerCase() + '-' + String(parseInt(markerCodeMatch[3], 10)).padStart(3, '0'))
+      : null;
+
     for (var i = 0; i < MARKERS.length; i++) {
       var m = MARKERS[i];
-      if (m.layer !== state.layer) continue;
-      if (nameHits.indexOf(m) >= 0) continue;
-      var enName = window.I18N ? window.I18N.nameOf(m) : '';
-      var nameHay = ((m.no || '') + ' ' + (m.name || '') + ' ' + (m.full || '') + ' ' + enName).toLowerCase();
+      if (seenMarkerIds[m.id]) continue;
       var kInfo = KI[m.id];
-      if (kInfo && kInfo.no != null) {
-        nameHay += ' no.' + String(kInfo.no).padStart(4, '0') + ' ' + kInfo.no;
-      }
-      /* 残影士兵标点联动武器池检索：支持搜武器名（如近卫双手剑、王族之枪、洁净、无腐蚀等）秒中石柱 */
-      if ((m.cat >= 241 && m.cat <= 248) && window.TOTK_SHADOW_WEAPONS) {
-        var SW_POOL = window.TOTK_SHADOW_WEAPONS.pools;
-        var pList = (SW_POOL[m.macro] && SW_POOL[m.macro][m.kind]) || (SW_POOL['中央海拉鲁'] && SW_POOL['中央海拉鲁'][m.kind]) || [];
-        for (var pi = 0; pi < pList.length; pi++) {
-          nameHay += ' ' + pList[pi].name.toLowerCase() + ' ' + pList[pi].nameEn.toLowerCase();
+      var mScore = 99;
+      var mTag = '';
+
+      if (korokTargetNo != null && korokTargetNo > 0 && korokTargetNo <= 1000 && kInfo && kInfo.no === korokTargetNo) {
+        mScore = 0;
+      } else if (targetCode && m.no === targetCode) {
+        mScore = 0;
+      } else {
+        var enName = window.I18N ? window.I18N.nameOf(m) : '';
+        var secondary = (m.no || '') + ' ' + (m.full || '') + ' ' + enName;
+        if (kInfo && kInfo.no != null) {
+          secondary += ' no.' + String(kInfo.no).padStart(4, '0') + ' ' + kInfo.no;
         }
-        nameHay += ' 洁净 无腐蚀 残影 阴影 pristine shadow';
+        /* 防具套装名 & 别名联动（如“能源” -> 左纳尼乌姆三件套，兼容带括号别名） */
+        if (m.name) {
+          var baseArmorName = m.name.replace(/[（(][^）)]*[）)]/g, '').trim();
+          if (armorExtraByName[m.name]) secondary += ' ' + armorExtraByName[m.name];
+          else if (baseArmorName && armorExtraByName[baseArmorName]) secondary += ' ' + armorExtraByName[baseArmorName];
+        }
+        /* 残影士兵武器池检索 */
+        if ((m.cat >= 241 && m.cat <= 248) && window.TOTK_SHADOW_WEAPONS) {
+          var SW_POOL = window.TOTK_SHADOW_WEAPONS.pools;
+          var pList = (SW_POOL[m.macro] && SW_POOL[m.macro][m.kind]) || (SW_POOL['中央海拉鲁'] && SW_POOL['中央海拉鲁'][m.kind]) || [];
+          for (var pi = 0; pi < pList.length; pi++) {
+            secondary += ' ' + pList[pi].name + ' ' + pList[pi].nameEn;
+          }
+          secondary += ' 洁净 无腐蚀 残影 阴影 pristine shadow';
+        }
+        mScore = scoreTextMatch(m.name || '', secondary, ql);
+        if (mScore === 99 && m.desc && m.desc.toLowerCase().indexOf(ql) >= 0) {
+          mScore = 5;
+          mTag = 'desc';
+        }
       }
-      if (nameHay.indexOf(ql) >= 0) {
-        nameHits.push(m);
-      } else if (m.desc && m.desc.toLowerCase().indexOf(ql) >= 0) {
-        descHits.push(m);
+      if (mScore < 99) {
+        seenMarkerIds[m.id] = true;
+        allHits.push({
+          type: 'marker',
+          score: mScore,
+          layer: m.layer,
+          curLayer: m.layer === state.layer ? 0 : 1,
+          typeRank: 1,
+          item: m,
+          matchTag: mTag
+        });
       }
-      if (nameHits.length + descHits.length >= 40) break;
     }
-    var hits = nameHits.concat(descHits).slice(0, 30);
-    /* ---------- 宝箱搜索（编号 Gc-001/Dc-001/Sc-001 + 掉落物中英文）---------- */
-    var chestHits = [];
+
+    /* 2. 任务搜索（全三层，含 #N 档内序号） */
+    var TD = window.TaskData;
+    var taskHits = [];
+    var hashNo = /^#\s*(\d{1,3})$/.exec(rawQ);
+    if (hashNo && TD && TD.byNo) {
+      taskHits = TD.byNo(parseInt(hashNo[1], 10)) || [];
+    } else if (TD && TD.search) {
+      taskHits = TD.search(rawQ) || [];
+    }
+    for (var ti = 0; ti < taskHits.length; ti++) {
+      var t = taskHits[ti];
+      var tLayer = t.layer || 18;
+      var tInCur = (t.layers && t.layers.indexOf(state.layer) >= 0) || tLayer === state.layer;
+      var tEn = window.I18N ? (window.I18N.nameOf(t.name) || '') : '';
+      var tScore = hashNo ? 0 : scoreTextMatch(t.name || '', (t.key || '') + ' ' + tEn, ql);
+      if (tScore === 99) tScore = 3;
+      allHits.push({
+        type: 'task',
+        score: tScore,
+        layer: tInCur ? state.layer : tLayer,
+        curLayer: tInCur ? 0 : 1,
+        typeRank: 2,
+        item: t
+      });
+    }
+
+    /* 3. 官方地名搜索（areas.js 1,312 处，全三层） */
+    var seenAreaKey = {};
+    for (var ai = 0; ai < AREAS.length; ai++) {
+      var ar = AREAS[ai];
+      if (!ar || !ar.name) continue;
+      var arKey = ar.layer + '|' + ar.name;
+      if (seenAreaKey[arKey]) continue;
+      var arEn = window.I18N ? (window.I18N.nameOf(ar.name) || '') : '';
+      var aScore = scoreTextMatch(ar.name, arEn, ql);
+      if (aScore < 99) {
+        seenAreaKey[arKey] = true;
+        allHits.push({
+          type: 'area',
+          score: aScore,
+          layer: ar.layer,
+          curLayer: ar.layer === state.layer ? 0 : 1,
+          typeRank: 3,
+          item: ar
+        });
+      }
+    }
+
+    /* 4. 宝箱搜索（全三层，支持 Gc-001/Dc-001/Sc-001 编号 + 掉落物中英文） */
     var CHESTS = window.TOTK_CHESTS_OFFICIAL;
     if (CHESTS && Array.isArray(CHESTS)) {
-      var chestCodeMatch = /^([gds])c?-?0*(\d{1,3})$/i.exec(q.trim());
+      var chestCodeMatch = /^([gds])c?-?0*(\d{1,3})$/i.exec(rawQ);
       if (chestCodeMatch) {
         var cLayerChar = chestCodeMatch[1].toUpperCase();
         var cNum = parseInt(chestCodeMatch[2], 10);
         var cTargetLayer = cLayerChar === 'G' ? 18 : (cLayerChar === 'D' ? 19 : 20);
         for (var ci = 0; ci < CHESTS.length; ci++) {
           var ch = CHESTS[ci];
-          if (ch.layer !== cTargetLayer) continue;
-          if (ch.no) {
-            var parts = ch.no.split('-');
-            var chNum = parseInt(parts[1] || '0', 10);
-            if (chNum === cNum) chestHits.push(ch);
+          if (ch.layer !== cTargetLayer || !ch.no) continue;
+          var chParts = ch.no.split('-');
+          if (parseInt(chParts[1] || '0', 10) === cNum) {
+            allHits.push({
+              type: 'chest',
+              score: 0,
+              layer: ch.layer,
+              curLayer: ch.layer === state.layer ? 0 : 1,
+              typeRank: 4,
+              item: ch
+            });
           }
-          if (chestHits.length >= 20) break;
         }
       } else {
         for (var ci2 = 0; ci2 < CHESTS.length; ci2++) {
           var ch2 = CHESTS[ci2];
-          if (ch2.layer !== state.layer) continue;
           var enDrop = window.I18N && ch2.drop_zh ? (window.I18N.nameOf(ch2.drop_zh) || '') : '';
-          var chHay = ((ch2.no || '') + ' ' + (ch2.drop_zh || '') + ' ' + (ch2.drop || '') + ' ' + enDrop + ' ' + (ch2.location_type_zh || '') + ' 宝箱 chest').toLowerCase();
-          if (chHay.indexOf(ql) >= 0) {
-            chestHits.push(ch2);
-            if (chestHits.length >= 20) break;
+          var chSec = (ch2.no || '') + ' ' + (ch2.drop || '') + ' ' + enDrop + ' ' + (ch2.location_type_zh || '') + ' 宝箱 chest';
+          if (ch2.drop_zh && armorExtraByName[ch2.drop_zh]) {
+            chSec += ' ' + armorExtraByName[ch2.drop_zh];
+          }
+          var chScore = scoreTextMatch(ch2.drop_zh || ch2.drop || '', chSec, ql);
+          if (chScore < 99) {
+            allHits.push({
+              type: 'chest',
+              score: chScore + (chScore <= 2 ? 0.5 : 0), // 同为名称命中时，标点/地名略优先于普通杂物宝箱
+              layer: ch2.layer,
+              curLayer: ch2.layer === state.layer ? 0 : 1,
+              typeRank: 4,
+              item: ch2
+            });
           }
         }
       }
     }
-    /* ---------- 任务也要能搜（2026-10-07 补）----------
-     * ★ 缺口：搜索框只遍历 MARKERS（探索标点），**任务从来没接进来**。
-     *   输入框 placeholder 写着「搜索神庙/地名/任务/物品」，但「任务」是骗人的——
-     *   搜"WANTED"、搜"未建成的马厩"全都返回「未找到相关标点」，
-     *   而这些任务明明就在地图上那200 多个点里。
-     *
-     * 任务数据侧早就有 `TaskData.search()`（按 name + key 搜），
-     * 只是搜索框一直没调用它。这里把任务命中**混进同一份结果列表**，
-     * 标一个「任务」角标区分，不另开一个结果区。
-     *
-     * 跨层任务在当前层搜不到时也列出来（标层名），否则「未知的天空巨人」
-     * 之类只在天空层有坐标的任务，在地表层就彻底搜不到了。 */
-    var taskHits = [];
-    var TD = window.TaskData;
-    if (TD && TD.search) {
-      taskHits = TD.search(q) || [];
+
+    /* 5. 材料追踪快捷入口（110 种材料，全三层统计） */
+    var curMats = window.TOTK_MATERIALS || MATS;
+    if (curMats && Array.isArray(curMats.materials)) {
+      for (var mti = 0; mti < curMats.materials.length; mti++) {
+        var mat = curMats.materials[mti];
+        if (!mat || !mat.cn) continue;
+        var matEn = window.I18N ? (window.I18N.nameOf(mat.cn) || '') : '';
+        var matScore = scoreTextMatch(mat.cn, matEn + ' ' + (mat.cat || ''), ql);
+        if (matScore < 99) {
+          var cntCur = typeof matCountOnLayer === 'function' ? matCountOnLayer(mat.id, state.layer) : 0;
+          var cnt18 = typeof matCountOnLayer === 'function' ? matCountOnLayer(mat.id, 18) : 0;
+          var cnt19 = typeof matCountOnLayer === 'function' ? matCountOnLayer(mat.id, 19) : 0;
+          var cnt20 = typeof matCountOnLayer === 'function' ? matCountOnLayer(mat.id, 20) : 0;
+          var totMat = cnt18 + cnt19 + cnt20;
+          if (totMat <= 0) continue;
+          var bestLayer = cntCur > 0 ? state.layer : (cnt18 >= cnt19 && cnt18 >= cnt20 ? 18 : (cnt19 >= cnt20 ? 19 : 20));
+          allHits.push({
+            type: 'material',
+            score: matScore,
+            layer: bestLayer,
+            curLayer: cntCur > 0 ? 0 : 1,
+            typeRank: 0.5, // 材料快捷跳转精准命中时排靠前
+            item: mat,
+            matTotal: totMat,
+            matCurCount: cntCur,
+            matBestLayer: bestLayer
+          });
+        }
+      }
     }
-    /* ★ V2.3.1：「#N」按档内序号直达——四档各自第 N 个任务
-       （卡片标题 / 地图 tooltip 上看到的「#8」直接搜过来就能跳）。
-       命中直接覆盖关键词结果；没命中则退回普通关键词搜索。 */
-    var hashNo = /^#\s*(\d{1,3})$/.exec(q.trim());
-    if (hashNo && TD && TD.byNo) {
-      var bn = TD.byNo(parseInt(hashNo[1], 10));
-      if (bn.length) taskHits = bn;
-    }
+
+    /* 排序：匹配度 > 当前层优先 > 类型权重 */
+    allHits.sort(function (a, b) {
+      if (a.score !== b.score) return a.score - b.score;
+      if (a.curLayer !== b.curLayer) return a.curLayer - b.curLayer;
+      return a.typeRank - b.typeRank;
+    });
+
+    searchCachedAll = allHits;
+    searchCachedCoord = coordHit;
+    renderSearchResults(rawQ);
+  }
+
+  function renderSearchResults(q) {
     var box = $('searchResult');
-    if (!coordHit && !hits.length && !taskHits.length && !chestHits.length) {
-      box.innerHTML = '<div class="sr-empty">' + (window.I18N ? window.I18N.t('search.empty') : '未找到相关标点或任务') + '</div>';
+    if (!box) return;
+    var TD = window.TaskData;
+    var allHits = searchCachedAll || [];
+    var coordHit = searchCachedCoord;
+    var layerHits = allHits.filter(function (h) { return h.curLayer === 0; });
+    var filtered = searchScope === 'layer' ? layerHits : allHits;
+    var totalAll = allHits.length;
+    var totalLayer = layerHits.length;
+    var totalShown = filtered.length;
+    var isEn = window.I18N && window.I18N.getLang() === 'en';
+
+    /* 顶部控制条：总命中数 + 全部 / 仅当前层 快速切换胶囊 */
+    var headHtml = '<div class="sr-toolbar">' +
+      '<span class="sr-count">' + esc(isEn ? (totalShown + ' results') : ('共 ' + totalShown + ' 条')) + '</span>' +
+      '<div class="sr-scope">' +
+        '<button type="button" class="sr-pill' + (searchScope === 'all' ? ' active' : '') + '" data-scope="all">' +
+          esc(isEn ? ('All (' + totalAll + ')') : ('全部 ' + totalAll)) + '</button>' +
+        '<button type="button" class="sr-pill' + (searchScope === 'layer' ? ' active' : '') + '" data-scope="layer">' +
+          esc(isEn ? ('Current (' + totalLayer + ')') : ('仅' + layerLabelOf(state.layer) + ' ' + totalLayer)) + '</button>' +
+      '</div></div>';
+
+    if (!coordHit && !totalShown) {
+      var emptyMsg = searchScope === 'layer' && totalAll > 0
+        ? (isEn ? 'No results on current layer — try "All"' : '当前图层无结果，可切换「全部」查看其他图层')
+        : (window.I18N ? window.I18N.t('search.empty') : '未找到相关标点、地名、任务或材料');
+      box.innerHTML = (totalAll > 0 ? headHtml : '') + '<div class="sr-empty">' + esc(emptyMsg) + '</div>';
       box.classList.remove('hidden');
+      bindSearchToolbar(q);
       return;
     }
-    var html = '';
+
+    var html = headHtml;
     if (coordHit) {
       var cGoTxt = window.I18N ? window.I18N.t('search.coordGo', '定位到坐标') : '定位到坐标';
       var cLabel = Math.round(coordHit.uiX) + ', ' + Math.round(coordHit.uiY) + (coordHit.hasH ? ', ' + Math.round(coordHit.uiH) : '');
-      var cLayerTxt = window.I18N
-        ? window.I18N.t('layer.' + (coordHit.layer === 20 ? 'sky' : coordHit.layer === 19 ? 'depths' : 'surface'))
-        : (coordHit.layer === 20 ? '天空' : coordHit.layer === 19 ? '地底' : '地上');
       html += '<div class="sr-item" id="srCoordGo">' +
         '<span class="sr-hist-ic">📍</span>' +
         '<span class="sr-name">' + esc(cGoTxt + ' (' + cLabel + ')') + '</span>' +
-        '<span class="sr-cat sr-cat-coord">' + esc(cLayerTxt) + '</span>' +
+        '<span class="sr-cat sr-cat-coord">' + esc(layerLabelOf(coordHit.layer)) + '</span>' +
         '</div>';
     }
-    hits.forEach(function (m) {
-      var cat = catById(m.layer, m.cat);
-      var catName = cat ? (window.I18N ? window.I18N.catOf(cat.name) : cat.name) : '';
-      if (m.layer !== state.layer) {
-        var lTag = window.I18N ? window.I18N.t('layer.' + (m.layer === 20 ? 'sky' : m.layer === 19 ? 'depths' : 'surface')) : (m.layer === 20 ? '天空' : m.layer === 19 ? '地底' : '地上');
-        catName += (catName ? ' · ' : '') + lTag;
+
+    var page = filtered.slice(0, searchLimit);
+    for (var i = 0; i < page.length; i++) {
+      var h = page[i];
+      if (h.type === 'marker') {
+        var m = h.item;
+        var cat = catById(m.layer, m.cat);
+        var catName = cat ? (window.I18N ? window.I18N.catOf(cat.name) : cat.name) : '';
+        if (m.layer !== state.layer) {
+          catName += (catName ? ' · ' : '') + layerLabelOf(m.layer);
+        }
+        if (h.matchTag === 'desc') {
+          catName += (catName ? ' · ' : '') + (isEn ? 'Desc' : '描述匹配');
+        }
+        var dispName = formatMarkerDisplay(m);
+        html += '<div class="sr-item" data-id="' + m.id + '">' +
+          (cat && cat.icon ? '<img src="assets/icons/' + esc(cat.icon) + '" alt="">' : '') +
+          '<span class="sr-name">' + highlightMatch(dispName, q) + '</span>' +
+          '<span class="sr-cat' + (m.layer !== state.layer ? ' sr-cat-cross' : '') + '">' + esc(catName) + '</span>' +
+          '</div>';
+      } else if (h.type === 'task') {
+        var t = h.item;
+        var tLayerTxt = layerLabelOf(h.layer);
+        var noPre = t.no ? '#' + t.no + ' ' : '';
+        var tDisp = noPre + (window.I18N ? (window.I18N.nameOf(t.name) || t.name) : t.name);
+        html += '<div class="sr-item" data-tk-search="' + esc(t.key || t.name) + '">' +
+          '<span class="sr-name">' + highlightMatch(tDisp, q) + '</span>' +
+          '<span class="sr-cat sr-cat-task">' + esc(window.I18N ? window.I18N.catOf(t.group || '任务') : (t.group || '任务')) +
+          (tLayerTxt ? ' · ' + esc(tLayerTxt) : '') + '</span>' +
+          '</div>';
+      } else if (h.type === 'area') {
+        var ar = h.item;
+        var arDisp = window.I18N ? (window.I18N.nameOf(ar.name) || ar.name) : ar.name;
+        var arTag = (isEn ? 'Area' : '地名') + ' · ' + layerLabelOf(ar.layer);
+        html += '<div class="sr-item" data-area-idx="' + i + '">' +
+          '<span class="sr-hist-ic">🗺️</span>' +
+          '<span class="sr-name">' + highlightMatch(arDisp, q) + '</span>' +
+          '<span class="sr-cat sr-cat-area">' + esc(arTag) + '</span>' +
+          '</div>';
+      } else if (h.type === 'chest') {
+        var ch = h.item;
+        var dropDisp = ch.drop_zh || ch.drop || '宝箱';
+        if (window.I18N && ch.drop_zh) dropDisp = window.I18N.nameOf(ch.drop_zh) || dropDisp;
+        var cDisp = (ch.no ? ch.no + ' ' : '') + dropDisp;
+        var cCat = window.I18N ? window.I18N.catOf('宝箱') : '宝箱';
+        if (ch.layer !== state.layer) cCat += ' · ' + layerLabelOf(ch.layer);
+        html += '<div class="sr-item" data-chest-id="' + esc(ch.id) + '">' +
+          '<img src="assets/icons/origin_3845393_77466.png" alt="">' +
+          '<span class="sr-name">' + highlightMatch(cDisp, q) + '</span>' +
+          '<span class="sr-cat' + (ch.layer !== state.layer ? ' sr-cat-cross' : '') + '">' + esc(cCat) + '</span>' +
+          '</div>';
+      } else if (h.type === 'material') {
+        var mat = h.item;
+        var matDisp = window.I18N ? (window.I18N.nameOf(mat.cn) || mat.cn) : mat.cn;
+        var matTag = (isEn ? 'Material' : '材料追踪') + ' · ' + h.matTotal + (isEn ? ' pts' : '点');
+        html += '<div class="sr-item" data-mat-jump="' + mat.id + '" data-mat-layer="' + h.matBestLayer + '">' +
+          '<span class="sr-hist-ic">🌿</span>' +
+          '<span class="sr-name">' + highlightMatch(matDisp, q) + '</span>' +
+          '<span class="sr-cat sr-cat-mat">' + esc(matTag) + '</span>' +
+          '</div>';
       }
-      if (nameHits.indexOf(m) < 0) {
-        catName += (catName ? ' · ' : '') + (window.I18N && window.I18N.getLang() === 'en' ? 'Desc match' : '描述匹配');
-      }
-      var dispName = formatMarkerDisplay(m);
-      html += '<div class="sr-item" data-id="' + m.id + '">' +
-        (cat && cat.icon ? '<img src="assets/icons/' + esc(cat.icon) + '" alt="">' : '') +
-        '<span class="sr-name">' + esc(dispName) + '</span>' +
-        '<span class="sr-cat">' + esc(catName) + '</span>' +
-        '</div>';
-    });
-    taskHits.forEach(function (t) {
-      var tag = TD.layerName ? (window.I18N ? window.I18N.t('layer.' + (t.layer === 20 ? 'sky' : t.layer === 19 ? 'depths' : 'surface')) : TD.layerName(t.layer)) : '';
-      /* V2.3.1：结果带档内序号（「#8 马儿去向何方」），#N 搜索多档命中时可区分 */
-      var noPre = t.no ? '#' + t.no + ' ' : '';
-      html += '<div class="sr-item" data-tk-search="' + esc(t.key || t.name) + '">' +
-        '<span class="sr-name">' + esc(noPre + (window.I18N ? (window.I18N.nameOf(t.name) || t.name) : t.name)) + '</span>' +
-        '<span class="sr-cat sr-cat-task">' + esc(window.I18N ? window.I18N.catOf(t.group || '任务') : (t.group || '任务')) +
-        (tag ? ' · ' + esc(tag) : '') + '</span>' +
-        '</div>';
-    });
-    chestHits.forEach(function (ch) {
-      var dropDisp = ch.drop_zh || ch.drop || '宝箱';
-      if (window.I18N && ch.drop_zh) dropDisp = window.I18N.nameOf(ch.drop_zh) || dropDisp;
-      var cDisp = (ch.no ? ch.no + ' ' : '') + dropDisp;
-      var cCat = window.I18N ? window.I18N.catOf('宝箱') : '宝箱';
-      if (ch.layer !== state.layer) {
-        var clTag = window.I18N ? window.I18N.t('layer.' + (ch.layer === 20 ? 'sky' : ch.layer === 19 ? 'depths' : 'surface')) : (ch.layer === 20 ? '天空' : ch.layer === 19 ? '地底' : '地上');
-        cCat += ' · ' + clTag;
-      }
-      html += '<div class="sr-item" data-chest-id="' + esc(ch.id) + '">' +
-        '<img src="assets/icons/origin_3845393_77466.png" alt="">' +
-        '<span class="sr-name">' + esc(cDisp) + '</span>' +
-        '<span class="sr-cat">' + esc(cCat) + '</span>' +
-        '</div>';
-    });
+    }
+
+    var remain = totalShown - page.length;
+    if (remain > 0) {
+      var moreTxt = isEn
+        ? ('Show more (' + remain + ' remaining)')
+        : ('显示更多（还有 ' + remain + ' 条）');
+      html += '<button type="button" class="sr-more-btn" id="srLoadMore">' + esc(moreTxt) + '</button>';
+    }
+
     box.innerHTML = html;
     box.classList.remove('hidden');
+
+    bindSearchToolbar(q);
+
+    /* 显示更多（每次 +50） */
+    var moreBtn = $('srLoadMore');
+    if (moreBtn) {
+      moreBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var prevScroll = box.scrollTop;
+        searchLimit += SEARCH_PAGE_SIZE;
+        renderSearchResults(q);
+        box.scrollTop = prevScroll;
+      });
+    }
 
     /* 坐标直达结果 */
     var coordEl = $('srCoordGo');
@@ -1817,6 +2101,39 @@
         jumpToParsedCoord(coordHit, q);
       });
     }
+
+    /* 官方地名结果：切层 → 飞行定位 */
+    Array.prototype.forEach.call(box.querySelectorAll('[data-area-idx]'), function (el) {
+      el.addEventListener('click', function () {
+        addSearchHistory(q);
+        var idx = Number(el.getAttribute('data-area-idx'));
+        var hit = page[idx];
+        if (!hit || !hit.item) return;
+        var ar = hit.item;
+        box.classList.add('hidden');
+        $('searchInput').value = '';
+        gotoMarker({ x: ar.x, y: ar.y, layer: ar.layer, cat: null, name: ar.name });
+        toast((isEn ? 'Located: ' : '已定位至地名：') + (window.I18N ? (window.I18N.nameOf(ar.name) || ar.name) : ar.name));
+      });
+    });
+
+    /* 材料快捷跳转：切材料 Tab + 勾选该材料 + 必要时切层 */
+    Array.prototype.forEach.call(box.querySelectorAll('[data-mat-jump]'), function (el) {
+      el.addEventListener('click', function () {
+        addSearchHistory(q);
+        var mid = Number(el.getAttribute('data-mat-jump'));
+        var targetLayer = Number(el.getAttribute('data-mat-layer')) || state.layer;
+        box.classList.add('hidden');
+        $('searchInput').value = '';
+        if (targetLayer !== state.layer) switchLayer(targetLayer);
+        state.matSelected[mid] = true;
+        saveJson(LS_MAT, state.matSelected);
+        setTab('material');
+        if (typeof renderMatLayer === 'function') renderMatLayer(mid);
+        var mObj = (typeof matById !== 'undefined' && matById[mid]) ? matById[mid] : null;
+        toast((isEn ? 'Material tracked: ' : '已切换材料追踪并勾选「') + (mObj ? mObj.cn : '') + (isEn ? '' : '」'));
+      });
+    });
 
     /* 宝箱结果：切层 → 勾宝箱分类 → 飞行 + 光圈 → 开卡片 */
     Array.prototype.forEach.call(box.querySelectorAll('[data-chest-id]'), function (el) {
@@ -1849,18 +2166,7 @@
         if (!t) return;
         box.classList.add('hidden');
         $('searchInput').value = '';
-        /* TaskPanel.locate() 会：切到该任务所在层 → 勾上分类 → 重绘，
-           并返回该层内的真实 marker。
-           ★ 传 preferLayer = 任务主坐标所在层。
-           多目标任务（如「未知的天空巨人」layers=[18,20]：城堡交差 + 天空诸岛战斗）
-           必须在**它真正发生的那层**定位；不指定的话 locate() 会停在当前层，
-           停在错误层就等于没定位。 */
         if (window.TaskPanel && window.TaskPanel.locate) {
-          /* preferLayer 取**最高层**（20 天空 > 19 地底 > 18 地表）：
-             多任务里战斗/采集发生在高处，接任务/交任务在地面（城堡、村子）。
-             定位要带玩家**去打架的地方**，所以选最高那层。
-             （`t.layer` 字段是「第一个流程点」的层，对跨层任务往往是接任务那层，
-               例如「未知的天空巨人」layer=18 其实是海拉鲁城堡。） */
           var prefer = 18;
           (t.layers || []).forEach(function (x) { if (x > prefer) prefer = x; });
           var ll = window.TaskPanel.locate(t, { preferLayer: prefer });
@@ -1871,13 +2177,13 @@
             });
           }
         }
-        /* 等地图飞到位再开卡片，否则卡片会把光圈盖住（定位刚加的毛病） */
         setTimeout(function () {
           if (window.TaskCard) window.TaskCard.open(t, null);
         }, 820);
       });
     });
 
+    /* 探索标点结果：自动切层 + 飞行 + 开卡片 */
     Array.prototype.forEach.call(box.querySelectorAll('.sr-item[data-id]'), function (el) {
       el.addEventListener('click', function () {
         addSearchHistory(q);
@@ -1895,6 +2201,23 @@
           if (mk) mk.openTooltip();
           openDetail(m);
         }, 750);
+      });
+    });
+  }
+
+  function bindSearchToolbar(q) {
+    var box = $('searchResult');
+    if (!box) return;
+    Array.prototype.forEach.call(box.querySelectorAll('.sr-pill[data-scope]'), function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var sc = btn.getAttribute('data-scope');
+        if (sc && sc !== searchScope) {
+          searchScope = sc;
+          searchLimit = SEARCH_PAGE_SIZE;
+          searchActiveIdx = -1;
+          renderSearchResults(q);
+        }
       });
     });
   }
@@ -5286,7 +5609,7 @@
         box.innerHTML = html;
       }
       box.classList.remove('hidden');
-      Array.prototype.forEach.call(box.querySelectorAll('.sr-item[data-id]'), function (el) {
+      Array.prototype.forEach.call(box.querySelectorAll('.sr-item[data-mat]'), function (el) {
         el.addEventListener('click', function () {
           var mid = Number(el.getAttribute('data-mat'));
           state.matSelected[mid] = true;

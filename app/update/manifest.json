@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-06T16:46:37+0800",
+  "generated": "2026-12-06T20:23:02+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
     "version": "v4.0.0-rc3",
@@ -47,13 +47,13 @@
     "bytes": 21304400
   },
   "map": {
-    "version": "V3.0.0",
-    "build": "de169487",
+    "version": "V3.0.1",
+    "build": "6aa3e60c",
     "notes": [
-      "补齐初始空岛、古代卓拉祭殿与 3 口小井洞窟轮廓，校准空岛洞口坐标",
-      "清理地底魔人像、依盖队假宝箱与电池制造机重复点，换官方同款电池图标",
-      "新增魔犹伊与洞穴入口隐藏开关，修复常驻设施与设置弹窗显示问题",
-      "修复 46 处设计图存档匹配、异次元恶灵宝箱联动与定位图标同步"
+      "以 ROMFS 官方数据全量校准洞窟入口(197)、水井(58)、魔犹伊(147)、左纳乌制造机(30)、神殿、地底魔人像、Boss 及防具/武器高度坐标",
+      "从 ROMFS 物理碰撞网格提取初始空岛 5 座洞窟精确官方 2D 轮廓，替换原粗略多边形",
+      "清洗异次元恶灵 3 件套跨层归属、武器/弓箭串类与重复/幽灵点，修复 10 个宝箱孤儿与 6 组错绑存档映射",
+      "全面升级搜索：修复点击最近搜索失效 Bug，支持全三层跨层搜索、仅当前层胶囊切换、地名/防具套装/材料联动与 50 条分页展开"
     ],
     "files": [
       {
@@ -1853,13 +1853,13 @@
       },
       {
         "p": "css/style.css",
-        "h": "9e4bd39b9a5f15013a56df05dbc77ccda3dbf84270dd71a277941f42202e20ec",
-        "s": 82346
+        "h": "c1a5bfc2a9ff5de041a25f69eac6f415880623be2d7f183afc4025abcea5e9e8",
+        "s": 84210
       },
       {
         "p": "data/area_cave.js",
-        "h": "67baef6a7f292d6d77de5afc80c317d781a3154faea8264e5e885be24ea5cf22",
-        "s": 224962
+        "h": "d8f983594cfaa36b871362061a2610111481dcd25002f58c39bba0188f2a8757",
+        "s": 227799
       },
       {
         "p": "data/area_depths.js",
@@ -1893,13 +1893,13 @@
       },
       {
         "p": "data/catalogs.js",
-        "h": "21c3fa5334b3834c26dacb37e7b83935842edbc4ac03dc599d7c4ed6550925c8",
-        "s": 35035
+        "h": "1e444df65ffa9cd5a428d3814da8fecfad878b209f88aa210a933d59a84b6611",
+        "s": 25192
       },
       {
         "p": "data/changelog.js",
-        "h": "5cf263066afd11d75a27acf472cfa65b016a9c0fd0f7082d0cc65a9095d9a19d",
-        "s": 7074
+        "h": "11a170bc25a27128b2ec457253f353c0676323562755ea526df75354f24fd3d0",
+        "s": 7711
       },
       {
         "p": "data/chests_official.js",
@@ -1928,8 +1928,8 @@
       },
       {
         "p": "data/explore_save_map.js",
-        "h": "f38dc4901ec5c67726b584210a07afac1796812d23fe978d2facc320209674fe",
-        "s": 100532
+        "h": "a30527ceb3985332d4847a38be8cd6deb758b869a4cf56e824ff795f3e3d8292",
+        "s": 100095
       },
       {
         "p": "data/fuse-names.js",
@@ -2033,8 +2033,8 @@
       },
       {
         "p": "data/markers.js",
-        "h": "ba52310a05ef850bddf66f20ce9af135b66bd0f9ec8029c10918e004631814c3",
-        "s": 767519
+        "h": "b788a9889fb0f9cebf3597b378363b7fe65d8ea910b046bb62d7d77a16b9d0d1",
+        "s": 765339
       },
       {
         "p": "data/mat-names.js",
@@ -2053,8 +2053,8 @@
       },
       {
         "p": "data/pois.js",
-        "h": "a4b5551951f03525c3d12eef4ddf9108993928db71790f59d0e38a806cad005f",
-        "s": 155385
+        "h": "911ffbf3046e49fc9f09a315a160a2b334675b94c76a4aeb0946b70eb17ad403",
+        "s": 158960
       },
       {
         "p": "data/shadow-weapons.js",
@@ -2093,7 +2093,7 @@
       },
       {
         "p": "index.html",
-        "h": "b694c5ff411346bf4c59cdb1e614a0d63083e7f8df34b0c87b862174dd26147f",
+        "h": "501f623967279e4aead76692bc2aec427dec8643e2f1288d4d6db1a957b6d01d",
         "s": 43768
       },
       {
@@ -2103,8 +2103,8 @@
       },
       {
         "p": "js/app.js",
-        "h": "f42d050cb94d7981ec969d2bd6f2070452eecbf5108d9b861d9e025fdc5ff776",
-        "s": 242176
+        "h": "184113711c61019cfc0fd3a51c068c7b177fd4abda7c0a43aa61b285b6768363",
+        "s": 253490
       },
       {
         "p": "js/armor/armor-enhance.js",
@@ -2243,7 +2243,7 @@
       },
       {
         "p": "sw.js",
-        "h": "568a4f2e74a7178f47e31cdc8af05797637995a99ea10d5cf5d311f8c79ffaa1",
+        "h": "ea76152b62c23052a4d14f738c3ea11accc6b3c36510feb39f394d36162ced3b",
         "s": 4394
       },
       {
@@ -5233,7 +5233,7 @@
       }
     ],
     "count": 1035,
-    "bytes": 38418664,
+    "bytes": 38426431,
     "filesUrl": "https://totk.yalin.site/",
     "urlMode": "path"
   }

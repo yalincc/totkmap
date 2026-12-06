@@ -434,13 +434,41 @@ html, body {
 .search-result {
   position: absolute;
   top: 38px; left: 16px; right: 16px;
-  max-height: 260px;
+  max-height: min(360px, 56vh);
   overflow-y: auto;
   background: rgba(24,28,34,.98);
   border: 1px solid rgba(255,255,255,.12);
   border-radius: 8px;
   z-index: 20;
   box-shadow: 0 8px 24px rgba(0,0,0,.5);
+}
+.search-result .sr-toolbar {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 6px 10px;
+  background: rgba(20,24,30,.98);
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  font-size: 11.5px; color: #8c95a3;
+}
+.search-result .sr-count { flex: 0 0 auto; white-space: nowrap; }
+.search-result .sr-scope { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+.search-result .sr-pill {
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.1);
+  color: #aab2be;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  line-height: 1.4;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.search-result .sr-pill:hover { color: #e8ecf1; border-color: rgba(234,194,126,.4); }
+.search-result .sr-pill.active {
+  background: rgba(234,194,126,.2);
+  border-color: rgba(234,194,126,.65);
+  color: #f2d29b;
+  font-weight: 600;
 }
 .search-result .sr-item {
   display: flex;
@@ -453,13 +481,33 @@ html, body {
   border-bottom: 1px solid rgba(255,255,255,.05);
 }
 .search-result .sr-item:last-child { border-bottom: none; }
-.search-result .sr-item:hover { background: rgba(255,255,255,.08); }
+.search-result .sr-item:hover,
+.search-result .sr-item.sr-active { background: rgba(234,194,126,.13); }
 .search-result .sr-item img { width: 18px; height: 18px; flex: 0 0 auto; }
 .search-result .sr-item .sr-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.search-result .sr-item .sr-cat { font-size: 11.5px; color: #7c8591; flex: 0 0 auto; }
+.search-result .sr-item .sr-hl {
+  background: rgba(234,194,126,.28); color: #ffe3ad;
+  border-radius: 2px; padding: 0 1px;
+}
+.search-result .sr-item .sr-cat { font-size: 11.5px; color: #7c8591; flex: 0 0 auto; white-space: nowrap; }
+.search-result .sr-cat-cross {
+  color: #9ecbff; background: rgba(110,175,255,.12);
+  padding: 1px 6px; border-radius: 4px;
+}
 /* 任务命中项的角标：探索标点用图标区分，任务用文字角标（2026-10-07） */
 .search-result .sr-cat-task { color: #c4b0f0; background: rgba(184,160,232,.14);
   padding: 1px 6px; border-radius: 4px; }
+.search-result .sr-cat-area { color: #8ad8c0; background: rgba(102,204,170,.13);
+  padding: 1px 6px; border-radius: 4px; }
+.search-result .sr-cat-mat { color: #a7e38c; background: rgba(130,214,102,.14);
+  padding: 1px 6px; border-radius: 4px; }
+.search-result .sr-more-btn {
+  display: block; width: 100%; padding: 9px 12px;
+  background: rgba(255,255,255,.04); border: none;
+  border-top: 1px solid rgba(255,255,255,.08);
+  color: #eac27e; font-size: 12.5px; cursor: pointer; text-align: center;
+}
+.search-result .sr-more-btn:hover { background: rgba(234,194,126,.14); }
 .search-result .sr-empty { padding: 10px 12px; color: #7c8591; font-size: 13px; text-align: center; }
 .search-result .sr-cat-coord { color: #eac27e; background: rgba(234,194,126,.14); padding: 1px 6px; border-radius: 4px; }
 .search-result .sr-hist-head {
