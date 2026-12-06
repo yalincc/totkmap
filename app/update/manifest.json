@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-06T21:33:24+0800",
+  "generated": "2026-12-06T22:52:26+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
     "version": "v4.0.0-rc3",
@@ -47,11 +47,11 @@
     "bytes": 21304400
   },
   "map": {
-    "version": "V3.0.2",
-    "build": "e23954e8",
+    "version": "V3.0.3",
+    "build": "3030729b",
     "notes": [
-      "新增中英文常见问题（FAQ）页面，覆盖手机热点/同一 WiFi 镜像连不上、快速锁定、坐标校准与防息屏排查指南",
-      "手机镜像二维码面板底部新增「连不上？查看热点 / 防火墙排查」直达入口"
+      "紧急修复左侧栏「宝箱」与「龙的轨迹」分类在三层地图中消失的问题",
+      "修正地表与天空「双倍克洛格」分类计数显示翻倍的问题（恢复按对数显示）"
     ],
     "files": [
       {
@@ -1891,13 +1891,13 @@
       },
       {
         "p": "data/catalogs.js",
-        "h": "1e444df65ffa9cd5a428d3814da8fecfad878b209f88aa210a933d59a84b6611",
-        "s": 25192
+        "h": "3b3fdd0cb71b0b61b9764774af390c7f1f7ef23cc3fed3ab485e7b8a4b0066fb",
+        "s": 25197
       },
       {
         "p": "data/changelog.js",
-        "h": "735941e6ee0a298cff1703d320129dfcaa9738102996e29e2aa6b54671023083",
-        "s": 8091
+        "h": "9bcdb41d670ffa00bd43bc4e593eef1b8a8d664e93c815cbb0a3d246c1263116",
+        "s": 8407
       },
       {
         "p": "data/chests_official.js",
@@ -2096,7 +2096,7 @@
       },
       {
         "p": "index.html",
-        "h": "b3a0ec778ac9bee95698bd8a57270a29b02d078c6cb8cd246911b89a888c1707",
+        "h": "ee34917a25d2fb443c1ba1b58816ead3b0d49f857f90d4990877cf0f4f82ed7b",
         "s": 43926
       },
       {
@@ -2106,7 +2106,7 @@
       },
       {
         "p": "js/app.js",
-        "h": "7810cdbd1a49d2ee2c25909ee3d940b73dc89503deffb53ba00b090e529ec87b",
+        "h": "9ef5aee1774476b59d049903f9addcaa4eeb6f4e34367d016972c80dee584140",
         "s": 253490
       },
       {
@@ -2246,7 +2246,7 @@
       },
       {
         "p": "sw.js",
-        "h": "e68223af891dd320f2f9efd01857ce1fb17349dfb8e0c0f64cd789dd9cceaa9c",
+        "h": "b914142728b1de4994cc1d65d2ce19767cd325b71c3962fa01bb63292da1779b",
         "s": 4394
       },
       {
@@ -5236,7 +5236,7 @@
       }
     ],
     "count": 1036,
-    "bytes": 38442496,
+    "bytes": 38442817,
     "filesUrl": "https://totk.yalin.site/",
     "urlMode": "path"
   }
