@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-06T16:36:58+0800",
+  "generated": "2026-12-06T16:46:37+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
     "version": "v4.0.0-rc3",
@@ -47,9 +47,14 @@
     "bytes": 21304400
   },
   "map": {
-    "version": "V2.9.10",
-    "build": "a91af8bd",
-    "notes": [],
+    "version": "V3.0.0",
+    "build": "de169487",
+    "notes": [
+      "补齐初始空岛、古代卓拉祭殿与 3 口小井洞窟轮廓，校准空岛洞口坐标",
+      "清理地底魔人像、依盖队假宝箱与电池制造机重复点，换官方同款电池图标",
+      "新增魔犹伊与洞穴入口隐藏开关，修复常驻设施与设置弹窗显示问题",
+      "修复 46 处设计图存档匹配、异次元恶灵宝箱联动与定位图标同步"
+    ],
     "files": [
       {
         "p": "assets/armor/Armor_001_Head.png",
@@ -730,6 +735,11 @@
         "p": "assets/armor/Armor_230_Upper.png",
         "h": "400cd45490f829dbf29dd7a18bc51430d73ac22faee2ecc1df046bf09a590523",
         "s": 25234
+      },
+      {
+        "p": "assets/icons/battery_refinery.png",
+        "h": "7298b0c46ec965eba7d57879d1247b3b2262ad947921e0cf2fb94406431195a6",
+        "s": 2679
       },
       {
         "p": "assets/icons/cherry_blossom.png",
@@ -1888,8 +1898,8 @@
       },
       {
         "p": "data/changelog.js",
-        "h": "6a91f76b8f0043c62ed3e1d7a3452e455371153828d0d44d57baa57c919d676f",
-        "s": 8388
+        "h": "5cf263066afd11d75a27acf472cfa65b016a9c0fd0f7082d0cc65a9095d9a19d",
+        "s": 7074
       },
       {
         "p": "data/chests_official.js",
@@ -2083,8 +2093,8 @@
       },
       {
         "p": "index.html",
-        "h": "13241347c9b4c9b7af59582be67b57dbb0ab57ab8d4b41dc319f54d2035a7c56",
-        "s": 43769
+        "h": "b694c5ff411346bf4c59cdb1e614a0d63083e7f8df34b0c87b862174dd26147f",
+        "s": 43768
       },
       {
         "p": "js/adv-settings.js",
@@ -2093,8 +2103,8 @@
       },
       {
         "p": "js/app.js",
-        "h": "5fa985509897b0711bf40d13aa921a7a59e4420e53981716ac29417b3a35858d",
-        "s": 242177
+        "h": "f42d050cb94d7981ec969d2bd6f2070452eecbf5108d9b861d9e025fdc5ff776",
+        "s": 242176
       },
       {
         "p": "js/armor/armor-enhance.js",
@@ -2233,7 +2243,7 @@
       },
       {
         "p": "sw.js",
-        "h": "a6f50d37ef00d2702df45fc3439811eceee659c7bf28f1129842ba2a160d80c5",
+        "h": "568a4f2e74a7178f47e31cdc8af05797637995a99ea10d5cf5d311f8c79ffaa1",
         "s": 4394
       },
       {
@@ -5222,8 +5232,8 @@
         "s": 4422
       }
     ],
-    "count": 1034,
-    "bytes": 38417301,
+    "count": 1035,
+    "bytes": 38418664,
     "filesUrl": "https://totk.yalin.site/",
     "urlMode": "path"
   }
