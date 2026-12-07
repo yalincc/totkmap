@@ -29,7 +29,8 @@
 
   var ARRIVE_DIST = 100;    /* 进入 100m 三维空间距离弹出卡片 */
   var LEAVE_DIST = 120;     /* 离开 120m 三维空间距离自动收起卡片 */
-  var SWITCH_HYST = 15;     /* 动态切换更近标点的防抖差值（15m，防中线往复闪跳） */
+  var SWITCH_HYST = 25;     /* 动态切换更近标点的防抖差值（25m，防临近宝箱与中线往复闪跳） */
+  var NEAR_LOCK = 30;       /* 距离当前目标 <= 30m 时暂停抢切（防止清怪/开箱途中目标被抢走） */
   var PIN_RELEASE = 30;     /* 手动指定远处标点后，角色移动超过 30m 恢复动态就近吸附 */
 
   function isKorokCat(cat) {
@@ -38,6 +39,10 @@
 
   function isShrineCat(cat) {
     return cat === 63 || cat === 109;
+  }
+
+  function isChestCat(cat) {
+    return cat === 9901 || cat === 9902 || cat === 9903;
   }
 
   function online() { return !!(window.LIVENAV && window.LIVENAV.online()); }
@@ -59,9 +64,25 @@
     return Math.sqrt(dx * dx + dy * dy + dz * dz);
   }
 
-  /* 候选池：同层 + 未完成 + 同类别（克洛格与地上/天空神庙均跨子分类聚合，排除目的地营地 96/145 单独导航） */
+  /* 候选池：同层 + 未完成 + 同类别（克洛格、神庙与大世界宝箱均跨子分类聚合，排除目的地营地 96/145 单独导航） */
   function poolForLayer(layer, targetCat) {
     var st = A.state();
+    if (isChestCat(targetCat)) {
+      var chests = window.TOTK_CHESTS_OFFICIAL;
+      if (!Array.isArray(chests)) return [];
+      var chestCatId = layer === 20 ? 9903 : (layer === 19 ? 9902 : 9901);
+      var out = [];
+      for (var i = 0; i < chests.length; i++) {
+        var ch = chests[i];
+        if (ch.layer !== layer || st.done[ch.id]) continue;
+        out.push({
+          id: ch.id, no: ch.no, cat: chestCatId, isChest: true,
+          x: ch.z, y: ch.x, z: ch.altitude_y, altitude_y: ch.altitude_y,
+          layer: ch.layer, name: ch.drop_zh || ch.drop || '宝箱'
+        });
+      }
+      return out;
+    }
     var isKorok = isKorokCat(targetCat);
     var isShrine = isShrineCat(targetCat);
     return A.markers().filter(function (m) {
@@ -187,7 +208,7 @@
     }
     var d = dist(current, p);
     var multiLocked = !!(window.KOROK_NAV && typeof window.KOROK_NAV.isLocked === 'function' && window.KOROK_NAV.isLocked());
-    if (!pinPos && !multiLocked) {
+    if (!pinPos && !multiLocked && d > NEAR_LOCK) {
       var poolNow = poolForLayer(p.layer, current.cat);
       var best = nearest(poolNow, p);
       if (best && best.id !== current.id) {

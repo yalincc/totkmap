@@ -62,7 +62,7 @@
   var AREA_SKY = window.TOTK_AREA_SKY || [];
   var AREA_DEPTHS = window.TOTK_AREA_DEPTHS || [];
 
-  var VERSION = 'TOTKMAP V3.0.4';
+  var VERSION = 'TOTKMAP V3.0.5';
   /* V2.8 克洛格谜题类型中文名（兜底；正式文案走 i18n 的 korok.type.*）
    * 由 tools/build_korok_info.py 依据 ROMFS 克洛格 actor 自动标注，
    * 分类参考游民星空「呀哈哈机关解密方法汇总」。 */
@@ -1292,11 +1292,22 @@
     }
   }
 
+  function findChestById(mid) {
+    if (!mid || !Array.isArray(window.TOTK_CHESTS_OFFICIAL)) return null;
+    var s = String(mid);
+    for (var i = 0; i < window.TOTK_CHESTS_OFFICIAL.length; i++) {
+      if (String(window.TOTK_CHESTS_OFFICIAL[i].id) === s) return window.TOTK_CHESTS_OFFICIAL[i];
+    }
+    return null;
+  }
+
   /* V1.8.0 M3: 探索标点 → 独立探索卡片（与材料卡片完全分离，不共用模板/无图） */
   function openChestDetail(ch, evt) {
     state.current = ch;
     var doneId = ch.id;
     var keepPos = !!(evt && evt.keepPos);
+    var reposition = !!(evt && evt.reposition);
+    var chestCatId = ch.layer === 20 ? 9903 : (ch.layer === 19 ? 9902 : 9901);
     var t = function (k, fb) { return window.I18N ? window.I18N.t(k, fb) : fb; };
     var isEn = !!(window.I18N && window.I18N.getLang() === 'en');
     var baseCat = window.I18N ? window.I18N.catOf('宝箱') : '宝箱';
@@ -1336,10 +1347,11 @@
       chestSolve: chestSolve,
       chestNote: chestNote,
       linkedEquip: linkedEquip,
-      m: { id: ch.id, no: ch.no, x: ch.z, y: ch.x, z: ch.altitude_y, altitude_y: ch.altitude_y, layer: ch.layer, name: ch.drop_zh || '宝箱' },
+      m: { id: ch.id, no: ch.no, cat: chestCatId, isChest: true, x: ch.z, y: ch.x, z: ch.altitude_y, altitude_y: ch.altitude_y, layer: ch.layer, name: ch.drop_zh || '宝箱' },
       isDone: !!state.done[doneId],
-      evt: keepPos ? null : evt,
-      keepPos: keepPos
+      evt: (keepPos || reposition) ? null : evt,
+      keepPos: keepPos,
+      reposition: reposition
     });
   }
 
@@ -3989,16 +4001,7 @@
       if (window.TaskCard && window.TaskCard.current && window.TaskCard.current()) {
         window.TaskCard.open(window.TaskCard.current());
       }
-      if (state.current && state.current.cat) {
-        var cat = catById(state.layer, state.current.cat);
-        showExploreCard({
-          name: state.current.name || state.current.full,
-          cat: cat ? cat.name : '未知分类',
-          desc: state.current.desc,
-          m: state.current,
-          isDone: !!state.done[state.current.id]
-        });
-      }
+      refreshOpenCard();
     });
     window.I18N.updateDOM();
   }
@@ -4113,6 +4116,10 @@
     var card = $('exploreCard');
     if (!card || card.classList.contains('hidden') || !state.current) return;
     var m = state.current;
+    if (isChestLike(m)) {
+      var ch = findChestById(m.id);
+      if (ch) { openChestDetail(ch, { keepPos: true }); return; }
+    }
     var catObj = catById(state.layer, m.cat);
     showExploreCard({
       name: m.name || m.full,
@@ -4120,7 +4127,8 @@
       desc: m.desc || '',
       m: m,
       isDone: !!state.done[m.korokStartId || m.id],
-      evt: null
+      evt: null,
+      keepPos: true
     });
   }
 
@@ -4756,28 +4764,25 @@
       if (ea && ea.isRunning()) {
         if (autoOn) {
           ea.stop();
-          showExploreCard({
-            name: opts.name, cat: opts.cat, desc: opts.desc, m: m,
-            isDone: !!state.done[m.korokStartId || m.id], custom: opts.custom, evt: null
-          });
+          showExploreCard(Object.assign({}, opts, {
+            isDone: !!state.done[m.korokStartId || m.id], evt: null, keepPos: true
+          }));
           return;
         }
         if (ea.stopSilent) ea.stopSilent();
       }
       liveToggleNav({ id: m.id, name: m.name || '目标', x: m.x, y: m.y, z: (m.z != null ? m.z : m.altitude_y), layer: m.layer, type: opts.cat });
-      showExploreCard({
-        name: opts.name, cat: opts.cat, desc: opts.desc, m: m,
-        isDone: !!state.done[m.korokStartId || m.id], custom: opts.custom, evt: null
-      });
+      showExploreCard(Object.assign({}, opts, {
+        isDone: !!state.done[m.korokStartId || m.id], evt: null, keepPos: true
+      }));
     };
     btnAuto.textContent = autoOn ? (window.I18N ? window.I18N.t('card.collecting', '收集中') : '收集中') : (window.I18N ? window.I18N.t('card.collect', '收集') : '收集');
     btnAuto.onclick = function () {
       if (autoOn) {
         if (ea) ea.stop();
-        showExploreCard({
-          name: opts.name, cat: opts.cat, desc: opts.desc, m: m,
-          isDone: !!state.done[m.korokStartId || m.id], custom: opts.custom, evt: null
-        });
+        showExploreCard(Object.assign({}, opts, {
+          isDone: !!state.done[m.korokStartId || m.id], evt: null, keepPos: true
+        }));
       } else if (ea) {
         ea.start(m);
       }
@@ -4818,10 +4823,9 @@
           }
         }
 
-        showExploreCard({
-          name: opts.name, cat: opts.cat, desc: opts.desc, m: m,
-          isDone: !!state.done[doneId], custom: opts.custom, evt: null
-        });
+        showExploreCard(Object.assign({}, opts, {
+          isDone: !!state.done[doneId], evt: null, keepPos: true
+        }));
       };
     }
     /* 克洛格 / 宝箱卡片顶部 ‹ › 上一个 / 下一个（按序号顺序跳转，卡片保持原位） */
@@ -5111,7 +5115,12 @@
     pickCanvasEntries: pickCanvasEntries,
     /* 2026-10-28：自动同步改为「核心递存档、前端自己解析」，入口在这里 */
     applyAutoSave: applyAutoSave,
-    showCard: function (m) { state.current = m;
+    showCard: function (m) {
+      if (m && isChestLike(m)) {
+        var ch = findChestById(m.id);
+        if (ch) { openChestDetail(ch, { reposition: true }); return; }
+      }
+      state.current = m;
       showExploreCard({
         name: m.name || m.full,
         cat: (catById(state.layer, m.cat) || {}).name || '未知分类',
@@ -5121,6 +5130,10 @@
       });
     },
     showCardById: function (mid) {
+      if (mid && String(mid).indexOf('c_') === 0) {
+        var ch = findChestById(mid);
+        if (ch) { openChestDetail(ch, { reposition: true }); return; }
+      }
       if (!Array.isArray(MARKERS)) return;
       for (var i = 0; i < MARKERS.length; i++) {
         if (String(MARKERS[i].id) === String(mid)) {

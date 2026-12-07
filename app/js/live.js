@@ -85,9 +85,10 @@
   var arrivedShown = false;
   var singleCardArrived = false;                 // 单点导航 100m 自动弹卡状态
   var lastTargetSetTS = 0;                       // 前端最近一次设置/清除目标的时间戳（防轮询旧 /pos 覆盖）
-  var layerLock = null;                        // 手动层级锁定：null=自动，18/19/20=锁定该层（传送后恢复自动）
-  var lastMX = null, lastMY = null;            // 上一采样位置（传送检测）
-  var lastLayer = null;                        // 上一采样层（传送检测：层变化 = 传送/深穴，解除手动锁定）
+  var layerLock = null;                        // 临时手动查看层：null=自动，18/19/20=临时查看该层（角色移动>=2.5m/跨层/点回本层自动恢复）
+  var layerDriftPos = null;                    // 手动切层瞬间记录的玩家位置（同 followDrifted 机制）
+  var lastMX = null, lastMY = null;            // 上一采样位置
+  var lastLayer = null;                        // 上一采样层
   var autoLayerWarned = false;                 // 自动切层关闭提示（只提示一次）
   var teleportTS = 0;                           // 最近一次传送解锁时间戳（抑制紧随的切层 toast）
 
@@ -601,15 +602,16 @@
       }
       arrivedShown = arrivedShown && (target != null);
 
-      /* 传送检测：相邻采样位移 > 1000 游戏单位，或层变化（天空↔地上↔地底）= 传送/深穴/重启，
-         解除层级锁定（重启后 layerLock 残留而位移<1000 时，层变化是更可靠的信号） */
-      if (layerLock != null && lastMX != null) {
-        var dd = Math.sqrt((pos.mx - lastMX) * (pos.mx - lastMX) + (pos.my - lastMY) * (pos.my - lastMY));
+      /* 临时手动查看层自动恢复：角色真实移动 >= 2.5m（含跳洞/通天术垂直位移）或发生跨层，立刻恢复自动切层 */
+      if (layerLock != null) {
         var lc = (lastLayer != null && pos.layer !== lastLayer);
-        if (dd > 1000 || (lc && layerLock !== pos.layer)) {
+        var movedLayerDist = layerDriftPos
+          ? Math.hypot(pos.mx - layerDriftPos.mx, pos.my - layerDriftPos.my, (pos.gz || 0) - layerDriftPos.gz)
+          : Infinity;
+        if (lc || movedLayerDist >= 2.5) {
           layerLock = null;
+          layerDriftPos = null;
           teleportTS = Date.now();
-          toast('检测到传送/层变化，已恢复自动层级切换');
           updateLockUI();
         }
       }
@@ -755,9 +757,9 @@
     setStatus();
   }
 
-  /* ---------------- 手动层级锁定（V1.8.1）：自动切层 + 手动接管，传送后恢复 ---------------- */
+  /* ---------------- 临时手动切层（同拖动地图：角色移动/跨层/点回本层即恢复自动切层） ---------------- */
   function renderLayer() {
-    return (layerLock != null) ? layerLock : pos.layer;
+    return pos.layer;
   }
   function updateLockUI() {
     var sw = document.getElementById('layerSwitch');
@@ -767,12 +769,14 @@
     });
   }
   function setLayerLock(id) {
-    if (layerLock === id) {
+    if (!pos.online || !pos.located || !autoLayer || id === pos.layer || layerLock === id) {
       layerLock = null;
-      toast('已解除层级锁定，恢复自动切换');
+      layerDriftPos = null;
     } else {
       layerLock = id;
-      toast('已锁定' + (LAYER_NAME[id] || id) + '层（传送后恢复自动）');
+      layerDriftPos = (pos.mx != null && pos.my != null)
+        ? { mx: pos.mx, my: pos.my, gz: pos.gz || 0 }
+        : null;
     }
     lastDrawKey = '';
     redraw();
@@ -1060,7 +1064,8 @@
     arrivedShown = false;
     singleCardArrived = false;
     lastDrawKey = '';
-    drawGuide();
+    redraw();
+    if (map && map.draw) map.draw({ dynamicOnly: true });
     setStatus();
     notifyQueueEnd();
     if (window.TOTK_APP && typeof window.TOTK_APP.refreshOpenCard === 'function') {
