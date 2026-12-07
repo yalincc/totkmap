@@ -143,12 +143,15 @@
     var wz = -gy;
 
     if (h >= 400.0) {
-      // 1. 身边 200m 内有 3D 天空标点，绝对归天空 20
-      var mRes = nearestClientMarker(wx, wz, h, 200.0);
+      // 1. 身边 250m 内最近的 3D 标点优先裁决（区分高海拔雪山顶 layer=18 与低空空岛 layer=20）
+      var mRes = nearestClientMarker(wx, wz, h, 250.0);
       if (mRes && mRes.layer === 20) return 20;
-      // 2. 命中空岛多边形边界
-      if (inClientSkyPoly(wx, gy)) return 20;
-      // 3. 其余跳离空岛、悬空下坠情况归地上 18（方便俯瞰地面）
+      if (mRes && mRes.layer === 18) return 18;
+      // 2. 高于海拉鲁地表最高山峰（~750m），高空空岛与跨岛飞行稳归天空 20
+      if (h >= 750.0) return 20;
+      // 3. 400~750m 命中空岛多边形边界（TOTK_AREA_SKY 坐标轴为地图序 [wz, wx]）
+      if (inClientSkyPoly(wz, wx)) return 20;
+      // 4. 其余跳离空岛下坠或高海拔地表归地上 18
       return 18;
     }
 
@@ -160,6 +163,70 @@
     }
 
     return 18;
+  }
+
+  /* 前端神庙入口防漂移兜底（复用 TOTK_MARKERS 的 152 座神庙 + 15 座鸟望台，不依赖后端 data/shrine_entrances.json） */
+  var _shrineLandmarks = null;
+  var _towerLandmarks = null;
+  var clientShrineHold = null;
+  var prevRawPos = null;
+
+  function ensureShrineLandmarks() {
+    if (_shrineLandmarks) return;
+    var mks = window.TOTK_MARKERS;
+    if (!Array.isArray(mks) || !mks.length) return;
+    _shrineLandmarks = [];
+    _towerLandmarks = [];
+    for (var i = 0; i < mks.length; i++) {
+      var m = mks[i];
+      if (m.cat === 63 || m.cat === 109) _shrineLandmarks.push(m);
+      else if (m.cat === 62) _towerLandmarks.push(m);
+    }
+  }
+  function nearLandmark2D(mx, my, list, radius) {
+    if (!list || !list.length) return null;
+    var r2 = radius * radius;
+    for (var i = 0; i < list.length; i++) {
+      var m = list[i];
+      var dx = m.x - mx, dy = m.y - my;
+      if (dx * dx + dy * dy <= r2) return m;
+    }
+    return null;
+  }
+  function isClientShrineScale(gx, gy, gz) {
+    return Math.abs(gx) < 450 && Math.abs(gy) < 450 && Math.abs(gz) < 800;
+  }
+  function applyClientShrineHold(raw) {
+    if (raw.source === 'shrine') {
+      clientShrineHold = null;
+      return raw;
+    }
+    ensureShrineLandmarks();
+    var inScale = isClientShrineScale(raw.gx, raw.gy, raw.gz);
+    if (clientShrineHold) {
+      var dEnt = Math.hypot(raw.mx - clientShrineHold.mx, raw.my - clientShrineHold.my, raw.gz - clientShrineHold.gz);
+      if (!inScale || dEnt < 35 || nearLandmark2D(raw.mx, raw.my, _shrineLandmarks, 45) || nearLandmark2D(raw.mx, raw.my, _towerLandmarks, 60)) {
+        clientShrineHold = null;
+        prevRawPos = raw;
+        return raw;
+      }
+      return clientShrineHold;
+    }
+    if (inScale && prevRawPos) {
+      var jump = Math.hypot(raw.mx - prevRawPos.mx, raw.my - prevRawPos.my, raw.gz - prevRawPos.gz);
+      if (jump > 100 && nearLandmark2D(prevRawPos.mx, prevRawPos.my, _shrineLandmarks, 45) &&
+          !nearLandmark2D(raw.mx, raw.my, _shrineLandmarks, 45) &&
+          !nearLandmark2D(raw.mx, raw.my, _towerLandmarks, 60)) {
+        clientShrineHold = {
+          mx: prevRawPos.mx, my: prevRawPos.my,
+          gx: prevRawPos.gx, gy: prevRawPos.gy, gz: prevRawPos.gz,
+          source: 'shrine'
+        };
+        return clientShrineHold;
+      }
+    }
+    prevRawPos = raw;
+    return raw;
   }
 
   var trail = [];
@@ -543,21 +610,23 @@
     pos.located = !!(p && p.ok);            // 已拿到有效玩家位置
     if (pos.located) {
       offlineStreak = 0;
-      pos.mx = p.mx; pos.my = p.my;
-      pos.gx = p.gx; pos.gy = p.gy; pos.gz = p.gz;
-      /* 图层判定（双保险）：
-       * 1. 优先采用服务端返回的 layer（兼容老版 totknavi 以及新版 totknavi-pc）；
-       * 2. 若服务端只给裸坐标（layer==null），前端自动利用空岛多边形 + 3D点云判定。 */
+      var eff = applyClientShrineHold({
+        mx: p.mx, my: p.my, gx: p.gx, gy: p.gy, gz: p.gz, source: p.source || '-'
+      });
+      pos.mx = eff.mx; pos.my = eff.my;
+      pos.gx = eff.gx; pos.gy = eff.gy; pos.gz = eff.gz;
+      /* 图层判定：统一由网页端基于裸坐标 + TOTK_AREA_SKY + TOTK_MARKERS 判定，
+       * 不受导航独立版缺失高度图的影响；仅缺三维坐标时回退服务端 layer。 */
       var srvLayer = (typeof p.layer === 'number' && (p.layer === 18 || p.layer === 19 || p.layer === 20)) ? p.layer : null;
-      if (srvLayer != null) {
-        pos.layer = srvLayer;
-      } else if (pos.gx != null && pos.gy != null && pos.gz != null) {
+      if (pos.gx != null && pos.gy != null && pos.gz != null) {
         pos.layer = calcClientLayer(pos.gx, pos.gy, pos.gz);
+      } else if (srvLayer != null) {
+        pos.layer = srvLayer;
       } else {
         pos.layer = 18;
       }
       pos.verified = !!p.verified;
-      pos.source = p.source || '-';
+      pos.source = eff.source || p.source || '-';
 
       /* 方向箭头：位移推算（参数 = BOTWmap v3.1.1 已验证值，见文件头注释）。
        * mx/my 口径：mx=北向、my=东向 → 东向位移=d(my)，北向位移=d(mx)。 */
