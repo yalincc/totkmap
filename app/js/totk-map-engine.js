@@ -839,6 +839,43 @@
         ctx.lineJoin = 'round';
         ctx.globalAlpha = o.opacity != null ? o.opacity : 0.9;
         ctx.stroke();
+        if (o.arrow) {
+          ctx.setLineDash([]);
+          var aSize = o.arrowSize || 6.5;
+          var aStep = o.arrowStep || 75;
+          var pad = 18;
+          ctx.fillStyle = o.color || '#ffd166';
+          ctx.strokeStyle = 'rgba(15,20,15,0.88)';
+          ctx.lineWidth = 1.6;
+          for (var ak = 0; ak < v._latlngs.length - 1; ak++) {
+            var x1 = view.x + v._latlngs[ak].lng * view.scale;
+            var y1 = view.y + v._latlngs[ak].lat * view.scale;
+            var x2 = view.x + v._latlngs[ak + 1].lng * view.scale;
+            var y2 = view.y + v._latlngs[ak + 1].lat * view.scale;
+            var segLen = Math.hypot(x2 - x1, y2 - y1);
+            if (segLen < 24) continue;
+            var ang = Math.atan2(y2 - y1, x2 - x1);
+            var usable = segLen - pad * 2;
+            var nArr = usable >= aStep ? Math.max(2, Math.floor(usable / aStep) + 1) : 1;
+            for (var ai = 0; ai < nArr; ai++) {
+              var t = nArr === 1 ? 0.5 : (pad + (usable * ai) / (nArr - 1)) / segLen;
+              var px = x1 + (x2 - x1) * t;
+              var py = y1 + (y2 - y1) * t;
+              ctx.save();
+              ctx.translate(px, py);
+              ctx.rotate(ang);
+              ctx.beginPath();
+              ctx.moveTo(aSize, 0);
+              ctx.lineTo(-aSize * 0.72, -aSize * 0.62);
+              ctx.lineTo(-aSize * 0.35, 0);
+              ctx.lineTo(-aSize * 0.72, aSize * 0.62);
+              ctx.closePath();
+              ctx.stroke();
+              ctx.fill();
+              ctx.restore();
+            }
+          }
+        }
         ctx.restore();
       }
     }

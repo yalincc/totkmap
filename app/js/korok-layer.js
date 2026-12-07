@@ -130,6 +130,7 @@
         lineCap: 'round',
         lineJoin: 'round',
         className: 'korok-path-line',
+        arrow: true,
         interactive: true
       }).addTo(g);
 
@@ -215,6 +216,7 @@
         lineCap: 'round',
         lineJoin: 'round',
         className: 'korok-path-line',
+        arrow: true,
         interactive: true
       }).addTo(g);
 

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-07T23:29:19+0800",
+  "generated": "2026-12-07T23:44:00+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
     "version": "v4.0.0",
@@ -48,11 +48,12 @@
   },
   "map": {
     "version": "V3.0.6",
-    "build": "a8b65486",
+    "build": "5f6182e6",
     "notes": [
       "将天空/地上/地底判层权收回网页端，修复独立版导航连在线地图时在初始空岛（如 2299m 高空）仍误判为地上不自动切天空的问题",
       "修正 `calcClientLayer` 空岛多边形坐标轴序，并接入 250m 最近 3D 标点裁决与 750m 高空兜底（全图 1465 个 3D 标点回测高海拔地表/地底 0 误判、天空 99.6% 准确）",
-      "新增网页端神庙入口防漂移兜底（直接复用内存 152 座神庙与 15 座鸟望台坐标），不依赖导航目录 `data/` 文件"
+      "新增网页端神庙入口防漂移兜底（直接复用内存 152 座神庙与 15 座鸟望台坐标），不依赖导航目录 `data/` 文件",
+      "克洛格运送与挑战连线新增沿线方向箭头，清晰标示起点到终点方向"
     ],
     "files": [
       {
@@ -1897,8 +1898,8 @@
       },
       {
         "p": "data/changelog.js",
-        "h": "044636318aa024ddb2f171c3d0192e8f48cbdabccd0b17e1e538c6d5c51446ca",
-        "s": 9999
+        "h": "890f1c71bad342c33579a3348fe815a9b6f3e93be7a581675c0cf3157db0a970",
+        "s": 10128
       },
       {
         "p": "data/chest_trigger.js",
@@ -2102,7 +2103,7 @@
       },
       {
         "p": "index.html",
-        "h": "0bfd1a98781ce1b8e738ca71dcb0b963fa1530f620f69f690aa8205dbc5349c0",
+        "h": "6b27760a0ce65ecf24df7611ef2a07dff64f76ebce5f7a3d15f3d3109ecf3fb4",
         "s": 44200
       },
       {
@@ -2152,8 +2153,8 @@
       },
       {
         "p": "js/korok-layer.js",
-        "h": "23537dd645da9aad833862b41703d3129a5087589ff4e666a93915d7b71dd716",
-        "s": 11723
+        "h": "6c3021aa4482317095c180952aab5785fb7ddd4677b65890462df21a8d718335",
+        "s": 11765
       },
       {
         "p": "js/korok-nav.js",
@@ -2217,8 +2218,8 @@
       },
       {
         "p": "js/totk-map-engine.js",
-        "h": "54e27415d1bea3fa8a01122dcc4617b1aaa2189f73551527f328be700ae836c3",
-        "s": 68569
+        "h": "81f0f30ed79874e632ea94efe8d2a9d0b88c3e8b8d1e0cee9837e3ca166aa071",
+        "s": 70148
       },
       {
         "p": "js/vendor/qrcode.min.js",
@@ -2252,7 +2253,7 @@
       },
       {
         "p": "sw.js",
-        "h": "5e964079fee9c99d7ea2921ddb721c6526b240afbe95c3e1bf5848a86c2f9ee8",
+        "h": "adab4a7b827397a5f6cccb5e2b4b664313ebe7584dfa9bd26afe2517acf3dbc7",
         "s": 4394
       },
       {
@@ -5242,7 +5243,7 @@
       }
     ],
     "count": 1037,
-    "bytes": 38475248,
+    "bytes": 38476998,
     "filesUrl": "https://totk.yalin.site/",
     "urlMode": "path"
   }
