@@ -82,7 +82,10 @@ func (a *App) collectEnvDiag() map[string]any {
 		"lanIP":            "",
 	}
 
-	client := http.Client{Timeout: 1500 * time.Millisecond}
+	client := http.Client{
+		Timeout:   1500 * time.Millisecond,
+		Transport: &http.Transport{Proxy: nil}, // 回环探测强制绕过系统代理
+	}
 	resp, err := client.Get(fmt.Sprintf("http://127.0.0.1:%d/pos?who=gui-diag", port))
 	if err != nil {
 		res["loopbackErr"] = err.Error()
@@ -111,45 +114,122 @@ func (a *App) collectEnvDiag() map[string]any {
 	return res
 }
 
-// lanIPv4 优先取默认路由出口 IPv4（跳过 Clash TUN / WSL / Docker 等虚拟网卡），
-// 失败再回退遍历网卡。
+// isVirtualIfaceName 过滤 Clash TUN / WSL / Docker / 虚拟机 / VPN 等常见虚拟网卡。
+func isVirtualIfaceName(name string) bool {
+	low := strings.ToLower(strings.TrimSpace(name))
+	if low == "" {
+		return false
+	}
+	keywords := []string{
+		"clash", "mihomo", "flclash", "sing-box", "nekobox", "meta",
+		"wintun", "utun", "tun", "tap", "wireguard", "tailscale", "zerotier",
+		"vethernet", "hyper-v", "wsl", "docker", "vmware", "vmnet",
+		"virtualbox", "vbox", "loopback", "hamachi", "radmin", "npcap",
+		"bluetooth", "isatap", "teredo", "vpn", "nordlynx", "clashmeta",
+	}
+	for _, kw := range keywords {
+		if strings.Contains(low, kw) {
+			return true
+		}
+	}
+	return false
+}
+
+// isUsableLanIPv4 排除回环、链路本地、Clash TUN 198.18/15、CGNAT 100.64/10。
+func isUsableLanIPv4(ip net.IP) bool {
+	if ip == nil {
+		return false
+	}
+	v4 := ip.To4()
+	if v4 == nil || v4.IsLoopback() || v4.IsLinkLocalUnicast() || v4.IsLinkLocalMulticast() || v4.IsUnspecified() {
+		return false
+	}
+	if v4[0] == 198 && (v4[1] == 18 || v4[1] == 19) {
+		return false
+	}
+	if v4[0] == 100 && v4[1] >= 64 && v4[1] <= 127 {
+		return false
+	}
+	return true
+}
+
+// lanIPv4 优先取真实物理网卡的局域网 IPv4（跳过 Clash TUN / WSL / Docker / VMware 等虚拟网卡）。
 func lanIPv4() string {
-	if conn, err := net.DialTimeout("udp4", "8.8.8.8:80", 300*time.Millisecond); err == nil {
+	defIP := ""
+	if conn, err := net.DialTimeout("udp4", "8.8.8.8:80", 200*time.Millisecond); err == nil {
 		localAddr, ok := conn.LocalAddr().(*net.UDPAddr)
 		conn.Close()
-		if ok && localAddr.IP != nil && !localAddr.IP.IsLoopback() {
+		if ok && localAddr.IP != nil {
 			if v4 := localAddr.IP.To4(); v4 != nil {
-				return v4.String()
+				defIP = v4.String()
 			}
 		}
 	}
 	ifaces, err := net.Interfaces()
-	if err != nil {
-		return ""
-	}
-	for _, iface := range ifaces {
-		if iface.Flags&net.FlagUp == 0 || iface.Flags&net.FlagLoopback != 0 {
-			continue
+	if err == nil {
+		type cand struct {
+			name string
+			ip   net.IP
 		}
-		addrs, err := iface.Addrs()
-		if err != nil {
-			continue
-		}
-		for _, addr := range addrs {
-			var ip net.IP
-			switch v := addr.(type) {
-			case *net.IPNet:
-				ip = v.IP
-			case *net.IPAddr:
-				ip = v.IP
-			}
-			if ip == nil || ip.IsLoopback() {
+		var cands []cand
+		for _, iface := range ifaces {
+			if iface.Flags&net.FlagUp == 0 || iface.Flags&net.FlagLoopback != 0 || isVirtualIfaceName(iface.Name) {
 				continue
 			}
-			if v4 := ip.To4(); v4 != nil {
-				return v4.String()
+			addrs, err := iface.Addrs()
+			if err != nil {
+				continue
+			}
+			for _, addr := range addrs {
+				var ip net.IP
+				switch v := addr.(type) {
+				case *net.IPNet:
+					ip = v.IP
+				case *net.IPAddr:
+					ip = v.IP
+				}
+				if isUsableLanIPv4(ip) {
+					cands = append(cands, cand{name: iface.Name, ip: ip.To4()})
+				}
 			}
 		}
+		if defIP != "" {
+			for _, c := range cands {
+				if c.ip.String() == defIP {
+					return defIP
+				}
+			}
+		}
+		bestIP := ""
+		bestScore := 999
+		for _, c := range cands {
+			v4 := c.ip
+			sc := 50
+			switch {
+			case v4[0] == 192 && v4[1] == 168:
+				sc = 10
+			case v4[0] == 172 && v4[1] >= 16 && v4[1] <= 31:
+				sc = 20
+			case v4[0] == 10:
+				sc = 30
+			}
+			low := strings.ToLower(c.name)
+			if strings.Contains(low, "wi-fi") || strings.Contains(low, "wifi") || strings.Contains(low, "wlan") || strings.Contains(low, "无线") {
+				sc -= 5
+			} else if strings.Contains(low, "ethernet") || strings.Contains(low, "以太网") || strings.Contains(low, "本地连接") {
+				sc -= 3
+			}
+			if sc < bestScore {
+				bestScore = sc
+				bestIP = v4.String()
+			}
+		}
+		if bestIP != "" {
+			return bestIP
+		}
+	}
+	if isUsableLanIPv4(net.ParseIP(defIP)) {
+		return defIP
 	}
 	return ""
 }
@@ -166,9 +246,19 @@ func (a *App) UploadDiagnostics(tags, note string) string {
 	diagText, _ := env["summary"].(string)
 	// status.json 只带排障需要的字段，避免整包历史和坐标刷屏
 	statusBrief := ""
+	edition := ""
+	emulator := ""
 	if buf, e := os.ReadFile(filepath.Join(a.workDir, "status.json")); e == nil {
 		var st map[string]any
 		if json.Unmarshal(buf, &st) == nil {
+			if v, ok := st["family"].(string); ok {
+				edition = strings.TrimSpace(v)
+			}
+			if v, ok := st["emulator"].(string); ok && strings.TrimSpace(v) != "" {
+				emulator = strings.TrimSpace(v)
+			} else if v, ok := st["key"].(string); ok && strings.TrimSpace(v) != "" {
+				emulator = strings.TrimSpace(v)
+			}
 			keep := map[string]bool{"phase": true, "key": true, "family": true, "emulator": true, "pid": true, "port": true, "ok": true, "verified": true, "save": true, "saveSource": true, "ageSec": true}
 			brief := map[string]any{}
 			for k, v := range st {
@@ -183,13 +273,16 @@ func (a *App) UploadDiagnostics(tags, note string) string {
 	}
 
 	payload := map[string]any{
-		"version": appVersion,
-		"tags":    strings.TrimSpace(tags),
-		"note":    strings.TrimSpace(note),
-		"info":    a.buildDiagInfoText(),
-		"diag":    diagText,
-		"status":  statusBrief,
-		"coreLog": tailLinesText(a.coreLogPath(), 120), // 只带本次会话尾部（配合日志轮转）
+		"game":     "totk",
+		"edition":  edition,
+		"emulator": emulator,
+		"version":  appVersion,
+		"tags":     strings.TrimSpace(tags),
+		"note":     strings.TrimSpace(note),
+		"info":     a.buildDiagInfoText(),
+		"diag":     diagText,
+		"status":   statusBrief,
+		"coreLog":  tailLinesText(a.coreLogPath(), 120), // 只带本次会话尾部（配合日志轮转）
 	}
 	body, err := json.Marshal(payload)
 	if err != nil {

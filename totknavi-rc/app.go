@@ -17,7 +17,7 @@ import (
 )
 
 // appVersion 只在发布那一刻改（项目铁律：没 push 前不另起版本号）。
-const appVersion = "v4.0.0-rc3"
+const appVersion = "v4.0.0"
 
 // App Wails 外壳：只做三件事——拉起/停止 core、把 core 日志转给界面、报版本。
 // 定位与存档的开关全部走 core 的 /control，外壳不掺和业务。
@@ -262,6 +262,28 @@ func (a *App) OpenUrl(url string) string {
 func (a *App) OpenLogDir() string {
 	_ = exec.Command("explorer", a.workDir).Start()
 	return a.workDir
+}
+
+// OpenSaveDir 打开当前存档所在目录（传入为空时从 status.json 兜底）。
+func (a *App) OpenSaveDir(savePath string) string {
+	p := strings.TrimSpace(savePath)
+	if p == "" {
+		if sv, ok := a.SaveInfo()["save"].(string); ok {
+			p = strings.TrimSpace(sv)
+		}
+	}
+	if p == "" {
+		return "未检测到存档"
+	}
+	dir := p
+	if st, err := os.Stat(p); err != nil || !st.IsDir() {
+		dir = filepath.Dir(p)
+	}
+	if st, err := os.Stat(dir); err != nil || !st.IsDir() {
+		return "存档目录不存在"
+	}
+	_ = exec.Command("explorer", dir).Start()
+	return dir
 }
 
 // CleanupStaleCore 结束上次残留的 core 进程。

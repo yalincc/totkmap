@@ -26,8 +26,9 @@ import (
 	"net/http"
 	"os"
 	"os/exec"
-	"sort"
 	"path/filepath"
+	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"syscall"
@@ -332,6 +333,51 @@ func (a *App) SetMapDir(dir string) string {
 	return a.mapRoot()
 }
 
+// compareSemVer 比较两个语义化版本号（忽略 v/V 前缀）：
+// 返回 >0 表示 a > b，0 表示相等，<0 表示 a < b。
+// 遵循 SemVer 规则：正式版 > 预发布版（如 v4.0.0 > v4.0.0-rc3 > v4.0.0-rc2）。
+func compareSemVer(a, b string) int {
+	pa, pra := splitSemVer(a)
+	pb, prb := splitSemVer(b)
+	for i := 0; i < 3; i++ {
+		if pa[i] != pb[i] {
+			if pa[i] > pb[i] {
+				return 1
+			}
+			return -1
+		}
+	}
+	if pra == prb {
+		return 0
+	}
+	if pra == "" {
+		return 1
+	}
+	if prb == "" {
+		return -1
+	}
+	if pra > prb {
+		return 1
+	}
+	return -1
+}
+
+func splitSemVer(s string) ([3]int, string) {
+	var nums [3]int
+	s = strings.TrimSpace(s)
+	s = strings.TrimLeft(s, "vV")
+	mainPart, pre, _ := strings.Cut(s, "-")
+	for i, part := range strings.Split(mainPart, ".") {
+		if i >= 3 {
+			break
+		}
+		if n, err := strconv.Atoi(part); err == nil {
+			nums[i] = n
+		}
+	}
+	return nums, strings.ToLower(pre)
+}
+
 // hasLocalTiles 检测离线地图目录里是否真的存在三层底图瓦片（避免空目录或单层缺失误判）。
 func hasLocalTiles(mapRoot string) bool {
 	if mapRoot == "" {
@@ -409,19 +455,17 @@ func (a *App) UpdateCheck() map[string]any {
 		navLocalBuild := ap.NavBuild
 		mapLocal := ap.MapVersion
 		navRemoteBuild := ""
-		if navLocal == "" {
-			navLocal = appVersion // 干净安装（没有 state.json）时按程序自身版本显示
+		if navLocal == "" || compareSemVer(appVersion, navLocal) > 0 {
+			navLocal = appVersion // 干净安装或手动覆盖新版时，以当前程序版本为准
 		}
 		// 地图包不随程序分发（发布包只有 exe + data + 文档，没有 app/）。
 		// 没通过更新器下载过就显示"未下载"——这是诚实的，点下载会从站点取地图文件。
 		if m.Nav != nil {
 			navRemoteBuild = m.Nav.Build
-			// 干净安装时用程序自带的 build 标识（老程序没写 state.json 时，
-			// 靠 exe 内容指纹算出，和线上清单同算法）——否则旧的 build 空值会误判成有更新。
 			if navLocalBuild == "" {
 				navLocalBuild = localNavBuildSection(a.workDir, m.Nav)
 			}
-			if navNeed == 0 {
+			if navNeed == 0 && compareSemVer(m.Nav.Version, navLocal) >= 0 {
 				navLocal = m.Nav.Version
 				navLocalBuild = m.Nav.Build
 			}
@@ -434,10 +478,21 @@ func (a *App) UpdateCheck() map[string]any {
 			}
 		}
 
+		// 更新判定只对应版本号：线上版本严格大于本地版本且有变化文件才提示更新（绝不触发同版本或降级更新）。
+		navReady := m.Nav != nil && compareSemVer(m.Nav.Version, navLocal) > 0 && navNeed > 0
+		mapReady := false
+		if m.Map != nil && mapNeed > 0 {
+			if mapLocal == "" || mapLocal == "已安装" {
+				mapReady = true
+			} else {
+				mapReady = compareSemVer(m.Map.Version, mapLocal) > 0
+			}
+		}
+
 		upd.mu.Lock()
 		upd.man, upd.checkedAt, upd.checkErr, upd.baseUsed = m, time.Now(), "", base
-		upd.navReady = navNeed > 0
-		upd.mapReady = mapNeed > 0
+		upd.navReady = navReady
+		upd.mapReady = mapReady
 		if m.Tiles != nil {
 			upd.tilesLocal = tilesLocal
 			upd.tilesReady = tilesReady

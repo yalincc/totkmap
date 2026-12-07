@@ -291,3 +291,23 @@ func TestUpdateFullFlow(t *testing.T) {
 		t.Fatalf("更新后不应再报可更新：%v", s5)
 	}
 }
+
+func TestCompareSemVer(t *testing.T) {
+	cases := []struct {
+		a, b string
+		want int
+	}{
+		{"v4.0.0", "v4.0.0-rc3", 1},
+		{"v4.0.0-rc3", "v4.0.0", -1},
+		{"v4.0.0-rc3", "v4.0.0-rc2", 1},
+		{"v4.0.1", "v4.0.0", 1},
+		{"V3.0.4", "v3.0.4", 0},
+		{"V3.0.5", "V3.0.4", 1},
+		{"v4.0.0", "v4.0.0", 0},
+	}
+	for _, c := range cases {
+		if got := compareSemVer(c.a, c.b); got != c.want {
+			t.Errorf("compareSemVer(%q, %q) = %d, want %d", c.a, c.b, got, c.want)
+		}
+	}
+}

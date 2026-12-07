@@ -40,8 +40,41 @@ var (
 	target   *targetT
 )
 
-// lanURL 局域网镜像地址（main.go 启动时算好；手机同 WiFi 访问入口）。
-var lanURL string
+// lanURL 局域网镜像地址（支持 20s 懒刷新，切 Wi-Fi/手机热点无需重启核心）。
+var (
+	lanURLMu        sync.Mutex
+	lanURL          string
+	lanURLTLS       bool
+	lanURLUpdatedAt time.Time
+)
+
+const lanURLRefreshInterval = 20 * time.Second
+
+func currentLanURL() string {
+	lanURLMu.Lock()
+	cur := lanURL
+	stale := lanURLUpdatedAt.IsZero() || time.Since(lanURLUpdatedAt) >= lanURLRefreshInterval
+	tlsMode := lanURLTLS
+	if stale {
+		// 先前移时间戳防并发请求重复刷新
+		lanURLUpdatedAt = time.Now()
+	}
+	lanURLMu.Unlock()
+	if !stale {
+		return cur
+	}
+	next := makeLanURL(primaryPort, "totk", tlsMode)
+	lanURLMu.Lock()
+	if next != "" {
+		if next != lanURL && lanURL != "" {
+			logInfo("[net] lanURL updated -> %s", next)
+		}
+		lanURL = next
+	}
+	res := lanURL
+	lanURLMu.Unlock()
+	return res
+}
 
 // corsHeaders 写入跨域 + PNA 头。
 func corsHeaders(w http.ResponseWriter) {
@@ -379,8 +412,8 @@ func (s *server) handlePos(w http.ResponseWriter, r *http.Request) {
 	payload["phase"] = currentPhase()
 	payload["key"] = selectedKeyID()
 	payload["family"] = selectedFamily()
-	if lanURL != "" {
-		payload["lanUrl"] = lanURL // 手机镜像入口（BOTW V1.5.0 协议）
+	if u := currentLanURL(); u != "" {
+		payload["lanUrl"] = u // 手机镜像入口（BOTW V1.5.0 协议，20s 懒刷新）
 	}
 	payload["appReady"] = currentAppStatus() // v2.1.2 A-fix：app/ 就绪三态（GUI 三色提示）
 	targetMu.Lock()

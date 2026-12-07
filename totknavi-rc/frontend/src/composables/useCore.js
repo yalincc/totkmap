@@ -306,7 +306,13 @@ export async function rescan(x, z) {
 }
 
 export async function openSaveDir() {
+  if (window.go?.main?.App?.OpenSaveDir) {
+    try {
+      return await window.go.main.App.OpenSaveDir(saveInfo.save || '')
+    } catch (e) { /* ignore */ }
+  }
   if (api.value) await fetch(api.value + '/open-save', { cache: 'no-store' })
+  return ''
 }
 
 // ---- 日志：Wails 环境才有 Go 绑定；浏览器调试时为空 ----

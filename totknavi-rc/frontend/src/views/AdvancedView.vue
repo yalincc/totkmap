@@ -44,12 +44,11 @@ const FOOT = {
   ]
 }
 
-// 常用地点：坐标取自参考表（塔位换算成游戏坐标），不是设计稿手填的估值
+// 常用传送落点：开局必开的鸟望台与初始空岛传送点精确 HUD 坐标（东西 X / 南北 Z / 高度 Y）
 const PRESETS = [
-  { name: '监视堡垒', x: -252, z: 132 },
-  { name: '卡卡利科村', x: 1810, z: -1028 },
-  { name: '哈特诺村', x: 3392, z: -2142 },
-  { name: '格鲁德小镇', x: -3845, z: -2904 }
+  { name: '监视堡垒鸟望台', x: -299, z: 143, y: 26 },
+  { name: '觉醒室', x: 367, z: -1651, y: 2298 },
+  { name: '乌可乌侯神庙', x: 275, z: -912, y: 1460 }
 ]
 
 const DIRS = [
@@ -214,7 +213,9 @@ async function saveOneDir(d) {
 
 async function refreshProcs() {
   procs.value = await core.listProcesses()
-  if (!pcPid.value && pcProcs.value.length) {
+  if (!pcProcs.value.length) {
+    pcPid.value = ''
+  } else if (!pcProcs.value.some(p => String(p.pid) === pcPid.value)) {
     const real = pcProcs.value.find(p => p.loaded) || pcProcs.value[0]
     pcPid.value = String(real.pid)
   }
@@ -273,6 +274,7 @@ function globalRescan() { core.rescan(); showToast('已发起全图重扫') }
 function usePreset(p) {
   calX.value = String(p.x)
   calZ.value = String(p.z)
+  calY.value = p.y != null ? String(p.y) : ''
   showToast(`已填入 ${p.name} 坐标`)
 }
 
@@ -307,17 +309,10 @@ const updText = computed(() => {
 })
 const navPill = computed(() => {
   const u = core.upd
-  // build = 内容指纹：版本号相同但内容变了，显示 build 变化，不再是 rc1 → rc1 的迷糊账
-  const withBuild = (v, b) => b ? `${v || ''} (${b})` : (v || '')
+  const cur = u.navLocal || core.version.value || ''
   if (u.pendingRestart && u.navVersion) return `${u.navVersion}（重启生效）`
-  if (u.navReady && u.navVersion) {
-    const sameVersion = u.navLocal === u.navVersion
-    if (sameVersion && u.navLocalBuild && u.navRemoteBuild && u.navLocalBuild !== u.navRemoteBuild) {
-      return `${u.navVersion} (${u.navLocalBuild}→${u.navRemoteBuild})`
-    }
-    return `${withBuild(u.navLocal || core.version.value, sameVersion ? '' : u.navLocalBuild)} → ${withBuild(u.navVersion, u.navRemoteBuild)}`
-  }
-  return withBuild(u.navVersion || u.navLocal || core.version.value, u.navLocal === u.navVersion ? u.navLocalBuild : '')
+  if (u.navReady && u.navVersion) return `${cur} → ${u.navVersion}`
+  return cur || u.navVersion || ''
 })
 const mapPill = computed(() => {
   const u = core.upd
@@ -423,6 +418,11 @@ function openFeedback(tag) {
   core.openFeedbackGlobal(tag || k)
 }
 
+async function openCurrentSaveDir() {
+  const r = await core.openSaveDir()
+  if (r && (r.includes('未检测') || r.includes('不存在'))) showToast(r)
+}
+
 function openAppDir() {
   try { window.go?.main?.App?.OpenLogDir?.() } catch (e) { /* 浏览器调试无绑定 */ }
 }
@@ -468,18 +468,17 @@ function copyText(t) {
         </div>
       </div>
 
-      <!-- 重新定位：PC 编译版 / 模拟器版 两段 -->
+      <!-- 重新定位：PC 版 / 模拟器 紧凑分段 -->
       <div v-else-if="tab === 'relocate'" class="adv-pane">
         <div class="adv-scroll">
-          <!-- PC 编译版 -->
           <div class="card">
             <div class="row">
-              <span class="row-lbl">游戏进程</span>
+              <span class="row-lbl">PC 版进程</span>
               <div class="row-ctl">
                 <select v-model="pcPid" class="field" @change="applyPc">
-                  <option value="">未检测到王国之泪 PC 版</option>
+                  <option v-if="!pcProcs.length" value="" disabled>未检测到王国之泪 PC 版</option>
                   <option v-for="p in pcProcs" :key="p.pid" :value="String(p.pid)">
-                    #{{ p.pid }}{{ p.loaded ? ' · 已加载游戏' : ' · 未就绪' }}
+                    {{ p.exe || 'TotK-PC' }} #{{ p.pid }}{{ p.loaded ? ' · 已加载游戏' : ' · 未就绪' }}
                   </option>
                 </select>
                 <button class="sm-btn" @click="refreshProcs">刷新</button>
@@ -490,14 +489,11 @@ function copyText(t) {
               <div class="row-ctl" style="flex-wrap:wrap; gap:6px;">
                 <button class="sm-btn soft" @click="doSyncProfiles">同步配置</button>
                 <button class="sm-btn soft" @click="doShareProfile">分享 L1 配置</button>
-                <button class="sm-btn" @click="doDeepScan">扩大扫描</button>
+                <button class="sm-btn" title="内置 L1 配置失效时使用：扩大内存范围深扫并反推生成新的本机 L1 配置单" @click="doDeepScan">扩大扫描</button>
                 <button class="sm-btn" @click="core.openProfilesDir()">目录</button>
               </div>
             </div>
-          </div>
 
-          <!-- 模拟器版 -->
-          <div class="card">
             <div class="row">
               <span class="row-lbl">模拟器进程</span>
               <div class="row-ctl">
@@ -550,7 +546,7 @@ function copyText(t) {
               <span class="row-lbl">当前存档</span>
               <div class="row-ctl">
                 <input class="field mono" :value="core.saveInfo.save || ''" readonly placeholder="未检测到存档（点开始定位后读取）" />
-                <button class="sm-btn" @click="core.openSaveDir()">打开目录</button>
+                <button class="sm-btn" @click="openCurrentSaveDir">打开目录</button>
               </div>
             </div>
           </div>

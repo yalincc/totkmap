@@ -19,6 +19,7 @@ const fbNote = ref('')
 const fbSending = ref(false)
 const showThanks = ref(false)
 const exportHint = ref('')
+let lastSentAt = 0
 
 const platformText = computed(() => {
   const k = core.key.value || core.forcedKey.value || ''
@@ -44,6 +45,11 @@ async function doExport() {
 
 async function submitFeedback() {
   if (fbSending.value) return
+  const waitSec = Math.ceil((15000 - (Date.now() - lastSentAt)) / 1000)
+  if (lastSentAt > 0 && waitSec > 0) {
+    exportHint.value = `刚刚已发送，请 ${waitSec}s 后再试`
+    return
+  }
   fbSending.value = true
   exportHint.value = ''
   try {
@@ -52,6 +58,7 @@ async function submitFeedback() {
     if (r && r.includes('失败')) {
       exportHint.value = r
     } else {
+      lastSentAt = Date.now()
       core.feedbackOpen.value = false
       showThanks.value = true
     }

@@ -24,6 +24,8 @@ export function OpenOverlay():Promise<main.OverlayStatus>;
 
 export function OpenProfilesDir():Promise<string>;
 
+export function OpenSaveDir(arg1:string):Promise<string>;
+
 export function OpenUrl(arg1:string):Promise<string>;
 
 export function OverlayStatus():Promise<main.OverlayStatus>;

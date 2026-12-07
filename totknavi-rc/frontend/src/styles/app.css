@@ -562,7 +562,7 @@
     .ver-block.latest { border-color: var(--gold-border); }
     .ver-head { display: flex; align-items: center; justify-content: space-between; font-size: var(--fs-sm); font-weight: 700; margin-bottom: 3px; gap: 6px; }
     .ver-date { font-size: var(--fs-xs); color: var(--text-muted); font-weight: 500; }
-    .ver-ul { padding-left: 15px; font-size: var(--fs-sm); line-height: 1.65; color: var(--text-secondary); }
+    .ver-ul { padding-left: 15px; padding-right: 4px; font-size: var(--fs-sm); line-height: 1.65; color: var(--text-secondary); max-height: 170px; overflow-y: auto; flex: 1; min-height: 0; }
     .modal-foot { display: flex; justify-content: flex-end; gap: 7px; }
 
     .toast {
