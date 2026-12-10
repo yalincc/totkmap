@@ -472,6 +472,7 @@ window.TOTK_I18N.zh = {
   "chest.cat.Armor": "防具", "chest.cat.Weapon": "武器", "chest.cat.Bow": "弓", "chest.cat.Shield": "盾",
   "chest.cat.KeyItem": "重要物品", "chest.cat.Zonai": "左纳乌", "chest.cat.Material": "素材", "chest.cat.Rupee": "卢比",
   "chest.loc.open": "露天可见", "chest.loc.cave": "洞窟 / 水井内",
+  "chest.dungeon.wind": "风之神殿", "chest.dungeon.fire": "火之神殿", "chest.dungeon.water": "水之神殿", "chest.dungeon.thunder": "雷之神殿",
   "chest.linkArmor": "防具", "chest.linkEquip": "装备",
   "chest.kind.dog": "🐕 狗狗宝箱",
   "chest.kind.quest": "📜 任务 / 剧情解锁",

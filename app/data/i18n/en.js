@@ -473,6 +473,7 @@ window.TOTK_I18N.en = {
   "chest.cat.Armor": "Armor", "chest.cat.Weapon": "Weapon", "chest.cat.Bow": "Bow", "chest.cat.Shield": "Shield",
   "chest.cat.KeyItem": "Key Item", "chest.cat.Zonai": "Zonai", "chest.cat.Material": "Material", "chest.cat.Rupee": "Rupee",
   "chest.loc.open": "Open Air", "chest.loc.cave": "Cave / Well",
+  "chest.dungeon.wind": "Wind Temple", "chest.dungeon.fire": "Fire Temple", "chest.dungeon.water": "Water Temple", "chest.dungeon.thunder": "Lightning Temple",
   "chest.linkArmor": "Armor", "chest.linkEquip": "Gear",
   "chest.kind.dog": "🐕 Dog Chest",
   "chest.kind.quest": "📜 Quest / Story",

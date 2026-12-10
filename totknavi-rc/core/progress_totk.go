@@ -39,7 +39,8 @@ type parsedSave struct {
 	Error       string
 	OffByHash   map[uint32]int    // hash -> 字节偏移（数据表定位）
 	Guids       []string
-	PouchArmors []string          // 背包内全部防具 Actor 键名（含 0~4 星强化形态）
+	PouchArmors  []string          // 背包内全部防具 Actor 键名（含 0~4 星强化形态）
+	PouchFabrics []string          // 背包内全部滑翔伞布料 Actor 键名（Obj_SubstituteCloth_*）
 	Data        []byte
 }
 
@@ -184,9 +185,9 @@ func parseProgressSave(path string) *parsedSave {
 			dataStart = int(meta)
 		}
 	}
-	pouchArmors := scanPouchArmors(data, offByHash, dataStart)
+	pouchArmors, pouchFabrics := scanPouchItems(data, offByHash, dataStart)
 	return &parsedSave{Ok: true, Version: version, OffByHash: offByHash,
-		Guids: guids, PouchArmors: pouchArmors, Data: data}
+		Guids: guids, PouchArmors: pouchArmors, PouchFabrics: pouchFabrics, Data: data}
 }
 
 func readAscii64(data []byte, off int) (string, bool) {
@@ -207,10 +208,11 @@ func readAscii64(data []byte, off int) (string, bool) {
 	return string(data[off : off+end]), true
 }
 
-// scanPouchArmors 扫描背包 PouchItem 数据区中的 Armor_* 键名（与前端 save-parser.js 同口径）。
-func scanPouchArmors(data []byte, offByHash map[uint32]int, dataStart int) []string {
+// scanPouchItems 扫描背包 PouchItem 数据区中的 Armor_* 与 Obj_SubstituteCloth_* 键名（与前端 save-parser.js 同口径）。
+func scanPouchItems(data []byte, offByHash map[uint32]int, dataStart int) ([]string, []string) {
 	seenOff := make(map[int]struct{}, 64)
 	armorSet := make(map[string]struct{}, 64)
+	fabricSet := make(map[string]struct{}, 32)
 	fileSize := len(data)
 	for _, valOff := range offByHash {
 		ptr := int(binary.LittleEndian.Uint32(data[valOff:]))
@@ -226,22 +228,32 @@ func scanPouchArmors(data []byte, offByHash map[uint32]int, dataStart int) []str
 			continue
 		}
 		first, ok := readAscii64(data, ptr+4)
-		if !ok || !strings.HasPrefix(first, "Armor_") {
+		if !ok || (!strings.HasPrefix(first, "Armor_") && !strings.HasPrefix(first, "Obj_SubstituteCloth_")) {
 			continue
 		}
 		for i := 0; i < cnt; i++ {
 			name, ok2 := readAscii64(data, ptr+4+i*64)
-			if ok2 && strings.HasPrefix(name, "Armor_") {
+			if !ok2 {
+				continue
+			}
+			if strings.HasPrefix(name, "Armor_") {
 				armorSet[name] = struct{}{}
+			} else if strings.HasPrefix(name, "Obj_SubstituteCloth_") {
+				fabricSet[name] = struct{}{}
 			}
 		}
 	}
-	out := make([]string, 0, len(armorSet))
+	armors := make([]string, 0, len(armorSet))
 	for k := range armorSet {
-		out = append(out, k)
+		armors = append(armors, k)
 	}
-	sort.Strings(out)
-	return out
+	sort.Strings(armors)
+	fabrics := make([]string, 0, len(fabricSet))
+	for k := range fabricSet {
+		fabrics = append(fabrics, k)
+	}
+	sort.Strings(fabrics)
+	return armors, fabrics
 }
 
 // murmur3_32 MurmurHash3 x86 32-bit（与 murmurHash3.x86.hash32 完全一致）。

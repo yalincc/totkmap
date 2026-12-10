@@ -295,10 +295,10 @@ var TOTKSaveParser = (function () {
       }
       if (chestGuids.length) {
         chestDone = countGuids(gs, chestGuids);
-        chestTotal = Math.max(1299, chestGuids.length);
+        chestTotal = Math.max(1334, chestGuids.length);
       } else {
         chestDone = 0;
-        chestTotal = 1299;
+        chestTotal = 1334;
       }
     }
     out['宝箱'] = { done: chestDone, total: chestTotal };
@@ -408,7 +408,7 @@ var TOTKSaveParser = (function () {
       for (var gid in group) {
         var target = group[gid];
         if (typeof target === 'string') {
-          if (target.length > 10 || /^0x[0-9a-fA-F]{16}$/i.test(target)) {
+          if (/^0x[0-9a-fA-F]{9,16}$/i.test(target)) {
             if (hasGuid(target)) out[gid] = true;
           } else if (/^0x[0-9a-fA-F]{1,8}$/i.test(target) || /^[0-9a-fA-F]{8}$/i.test(target)) {
             var val = hval(target);
@@ -418,13 +418,22 @@ var TOTKSaveParser = (function () {
               if (val === OPEN_HASH || val === 1) out[gid] = true;
             } else if (catKey === 'koroks_carry') {
               if (val === CLEAR_HASH || val === 1) out[gid] = true;
-            } else if (catKey === 'quests') {
+            } else if (catKey === 'quests' || catKey === 'temples') {
               if (val === COMPLETE_HASH || val === 1) out[gid] = true;
             } else {
               if (val === 1) out[gid] = true;
             }
-          } else if (pouchSet && pouchSet.has(target)) {
-            out[gid] = true;
+          } else if (pouchSet) {
+            if (target.indexOf(',') >= 0) {
+              var parts = target.split(',');
+              var allIn = parts.length > 0;
+              for (var pi = 0; pi < parts.length; pi++) {
+                if (!pouchSet.has(parts[pi].trim())) { allIn = false; break; }
+              }
+              if (allIn) out[gid] = true;
+            } else if (pouchSet.has(target)) {
+              out[gid] = true;
+            }
           }
         }
       }

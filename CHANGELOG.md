@@ -7,6 +7,18 @@
 > **摘要块 = 发布正文**：每个版本开头那段「摘要」就是 GitHub Release 正文的内容源，发布时直接复制，
 > 不另起炉灶改写。规范见 [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md)（V2.7.0 起生效，旧版本不回填）。
 
+## TOTKMAP V3.0.8 — 补全四大神殿 38 个宝箱、修复 18 处滑翔伞布料与 5 座神殿存档同步（2026-12-10）
+
+> **摘要（Release 正文用这几条 · TOTKmap V3.0.8）**
+> - 补全风、火、水、雷四大神殿共 38 个内部宝箱（并入三层「宝箱」分类，`Gc/Dc/Sc` 末尾顺延编号），附精确 3D 坐标并支持存档自动勾选
+> - 宝箱卡片「位置」栏清晰标出所属神殿与楼层（如 `风之神殿 · B2F`、`火之神殿 · 3F`），重叠点候选列表同步显示楼层，上下层一目了然
+> - 修复 18 处滑翔伞布料标点无法随存档同步的问题，并同步接入 5 座神殿主线通关状态自动勾绿
+
+- **四大神殿 38 个宝箱补全（`tools/add_dungeon_chests.py` / `app/data/chests_official.js` / `app/data/catalogs.js` / `app/js/app.js` / `app/data/i18n/{zh,en}.js`）**：从 ROMFS `MainField/LargeDungeon` 与 `MinusField/LargeDungeon` 提取雷之神殿 9（`Gc-871~879`）、火之神殿 13（`Dc-301~313`）、风之神殿 10（`Sc-165~174`）、水之神殿 6（`Sc-175~180`）共 38 个宝箱合入官方宝箱库（`1,296 → 1,334`），同步三层计数（`9901=857` / `9902=313` / `9903=164`）；卡片与重叠候选列表新增中英双语神殿名与楼层展示。
+- **滑翔伞布料与 5 座神殿双端存档同步（`app/data/explore_save_map.js` / `app/js/save-parser.js` / `totknavi-rc/core/progress_totk.go` / `progress_totk2.go`）**：新增 `fabrics`（18 处 `Obj_SubstituteCloth_*`，支持 `2889` 双布料全齐判定）与 `temples`（5 座神殿 `SageOf*` 通关 Hash），修复前后端 `len > 10` 误吞字符串 ID 的问题并新增后端 `pouchFabrics` 扫描；递增 `SW_VER = v1.9.4-175`；「ROMFS 神殿分层地图叠层」登记至 `docs/backlog/BACKLOG.md`。
+
+---
+
 ## TOTKMAP V3.0.7 — 任务卡片空栏隐藏与全库任务图层校准（2026-12-10）
 
 > **摘要（Release 正文用这几条 · TOTKmap V3.0.7）**

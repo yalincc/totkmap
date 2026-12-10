@@ -276,10 +276,14 @@ func buildDoneIds(p *parsedSave, em *exploreMap) ([]string, int) {
 	openHash := murmur3_32("Open", 0)         // 0x1818ec02
 	completeHash := murmur3_32("Complete", 0) // 0x4c0a63f4
 
-	// 构建 GUID 集合（小写）加速 O(1) 查询
+	// 构建 GUID 与背包布料集合加速 O(1) 查询
 	guidSet := make(map[string]struct{}, len(p.Guids))
 	for _, gs := range p.Guids {
 		guidSet[strings.ToLower(strings.TrimSpace(gs))] = struct{}{}
+	}
+	fabricSet := make(map[string]struct{}, len(p.PouchFabrics))
+	for _, fb := range p.PouchFabrics {
+		fabricSet[fb] = struct{}{}
 	}
 
 	mapped := 0
@@ -296,8 +300,25 @@ func buildDoneIds(p *parsedSave, em *exploreMap) ([]string, int) {
 				continue
 			}
 
-			// 64 位 GUID（长度 > 10，如 "0x9aea511ed4800e33"）
-			if len(target) > 10 {
+			// 背包布料键名（Obj_SubstituteCloth_*，支持逗号分隔多布料标点）
+			if strings.HasPrefix(target, "Obj_SubstituteCloth_") {
+				parts := strings.Split(target, ",")
+				allIn := len(parts) > 0
+				for _, pt := range parts {
+					if _, ok := fabricSet[strings.TrimSpace(pt)]; !ok {
+						allIn = false
+						break
+					}
+				}
+				if allIn && !doneSet[mid] {
+					doneSet[mid] = true
+					ids = append(ids, mid)
+				}
+				continue
+			}
+
+			// 64 位 GUID（0x 开头且长度 > 10，如 "0x9aea511ed4800e33"）
+			if strings.HasPrefix(strings.ToLower(target), "0x") && len(target) > 10 {
 				norm := strings.ToLower(target)
 				if _, ok := guidSet[norm]; ok {
 					if !doneSet[mid] {
@@ -322,7 +343,7 @@ func buildDoneIds(p *parsedSave, em *exploreMap) ([]string, int) {
 					isDone = (v == openHash || v == 1)
 				case "koroks_carry":
 					isDone = (v == clearHash || v == 1)
-				case "quests":
+				case "quests", "temples":
 					isDone = (v == completeHash || v == 1)
 				default:
 					isDone = (v == 1)
@@ -436,7 +457,8 @@ func (w *progressWatcher) refresh() {
 		"save":        path,
 		"doneIds":     ids,
 		"newlyDone":   newlyDone,
-		"pouchArmors": p.PouchArmors,
+		"pouchArmors":  p.PouchArmors,
+		"pouchFabrics": p.PouchFabrics,
 		"mapped":      mapped,
 		"counts":      counts,
 		"questDone":   qDone,

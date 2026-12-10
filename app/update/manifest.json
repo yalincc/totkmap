@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-10T16:51:06+0800",
+  "generated": "2026-12-10T22:29:31+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
     "version": "v4.0.1",
@@ -47,12 +47,12 @@
     "bytes": 21344147
   },
   "map": {
-    "version": "V3.0.7",
-    "build": "bb09a62e",
+    "version": "V3.0.8",
+    "build": "24830f12",
     "notes": [
-      "任务卡片更紧凑：无前置条件或无后续解锁时整栏隐藏，不再显示「无」占位",
-      "全库 253 任务流程点体检与图层校准：修复 `#49 超高难度的死亡之山赛道！` 误归天空层、`#17 来自太古的指引` 漏天空层起点，以及 `#39 发现古代都市鼓隆提亚！？`、`#29 消失于雪山的女王` 高海拔地表点错判天空层的问题",
-      "完善 `#39 发现古代都市鼓隆提亚！？` 中英文攻略指引，补齐乘矿车至南部采矿场交付的完整步骤"
+      "补全风、火、水、雷四大神殿共 38 个内部宝箱（并入三层「宝箱」分类，`Gc/Dc/Sc` 末尾顺延编号），附精确 3D 坐标并支持存档自动勾选",
+      "宝箱卡片「位置」栏清晰标出所属神殿与楼层（如 `风之神殿 · B2F`、`火之神殿 · 3F`），重叠点候选列表同步显示楼层，上下层一目了然",
+      "修复 18 处滑翔伞布料标点无法随存档同步的问题，并同步接入 5 座神殿主线通关状态自动勾绿"
     ],
     "files": [
       {
@@ -1892,13 +1892,13 @@
       },
       {
         "p": "data/catalogs.js",
-        "h": "3b3fdd0cb71b0b61b9764774af390c7f1f7ef23cc3fed3ab485e7b8a4b0066fb",
+        "h": "f14858cfb4cd6162f22e19da69f0b21dcfc02d886c09c8028cb06e682966fb3d",
         "s": 25197
       },
       {
         "p": "data/changelog.js",
-        "h": "a732cf9b6c4f226b8f708fbb29fcf4c06c3ab2b225aac062111e4dba9f531742",
-        "s": 10742
+        "h": "6cf4a6324b7c2199135c88956b734077b044c3ca958ececf16c9a722787578b2",
+        "s": 11284
       },
       {
         "p": "data/chest_trigger.js",
@@ -1907,8 +1907,8 @@
       },
       {
         "p": "data/chests_official.js",
-        "h": "e4254a4e253f1ae82a346ab65318164de61204d8919990cd79a3c71014ea3385",
-        "s": 403333
+        "h": "1e4e869774176b335bb3e1ddf7cea7a14b0be8d117f7e81a6e2f846cd6d0a02a",
+        "s": 416719
       },
       {
         "p": "data/dispenser_info.js",
@@ -1932,8 +1932,8 @@
       },
       {
         "p": "data/explore_save_map.js",
-        "h": "e39fe1694dee44d44f8351cc290bf6da9d7e06fbb7c72231e5e37ba86c5e3ce8",
-        "s": 100021
+        "h": "14eb0ea3b2b9d36bb0765a3f63a0b758d015c9853acf2852f2357ff46b7ebb9b",
+        "s": 101884
       },
       {
         "p": "data/fuse-names.js",
@@ -1987,8 +1987,8 @@
       },
       {
         "p": "data/i18n/en.js",
-        "h": "b0144014bd26bf5b8a346486e9e7ff65d864ac7477f24e3c57e2ccf099d7e341",
-        "s": 26767
+        "h": "21512c003caa06830bcf286aefbd598ab5ab3fe58d8e4adc9154f2a43f6e2ba2",
+        "s": 26927
       },
       {
         "p": "data/i18n/markers_en.js",
@@ -2007,8 +2007,8 @@
       },
       {
         "p": "data/i18n/zh.js",
-        "h": "2ec3245bea76eeb52992d3de47b0a847da748bcbfa70102afcdd4342e7ccf63a",
-        "s": 27616
+        "h": "d8ff7cc10b57de4b667c5cbd2223d08309408a794ddd542677923eea724be86d",
+        "s": 27774
       },
       {
         "p": "data/korok_challenge_paths.js",
@@ -2102,7 +2102,7 @@
       },
       {
         "p": "index.html",
-        "h": "ff37b500352a8a44a5dc3d8c3ab057be2407e5646756c0dd3a1a788b336523fa",
+        "h": "dd7707a808f491e0660e91c372d750a250b3d9e502fd6d5a38c2346c15a89c47",
         "s": 44200
       },
       {
@@ -2112,8 +2112,8 @@
       },
       {
         "p": "js/app.js",
-        "h": "5100badabc0290d6c07e451294ddc7e31575936819d01c4703e5bb1b99306c6b",
-        "s": 258712
+        "h": "51443ee4d160528ee94acf403ee43cf7ce1871d8e65fde76ed89f008f74e9528",
+        "s": 258937
       },
       {
         "p": "js/armor/armor-enhance.js",
@@ -2172,8 +2172,8 @@
       },
       {
         "p": "js/save-parser.js",
-        "h": "7248452a7c868334281502bf163fdb231a51023dc733d7603eca571b94599ab3",
-        "s": 25010
+        "h": "7aebe478ef488d7b825423f475fb60ef512b528e06ad1fb3da868e672fc0f7ef",
+        "s": 25381
       },
       {
         "p": "js/save-writer.js",
@@ -2252,7 +2252,7 @@
       },
       {
         "p": "sw.js",
-        "h": "c75a0e285824a6da0c63ffe9e8855ff623ee5846159bbc4b27f85ef0d3628e94",
+        "h": "c5452ae34c5f0baca7c193741377724ef8b0e6ed88e23cbc9134bfd86498ab8f",
         "s": 4394
       },
       {
@@ -5242,7 +5242,7 @@
       }
     ],
     "count": 1037,
-    "bytes": 38468645,
+    "bytes": 38485350,
     "filesUrl": "https://totk.yalin.site/",
     "urlMode": "path"
   }

@@ -62,7 +62,7 @@
   var AREA_SKY = window.TOTK_AREA_SKY || [];
   var AREA_DEPTHS = window.TOTK_AREA_DEPTHS || [];
 
-  var VERSION = 'TOTKMAP V3.0.7';
+  var VERSION = 'TOTKMAP V3.0.8';
   /* V2.8 克洛格谜题类型中文名（兜底；正式文案走 i18n 的 korok.type.*）
    * 由 tools/build_korok_info.py 依据 ROMFS 克洛格 actor 自动标注，
    * 分类参考游民星空「呀哈哈机关解密方法汇总」。 */
@@ -1315,9 +1315,11 @@
       ? t('chest.cat.' + ch.category, '')
       : '';
     var chipText = subCat ? (baseCat + ' · ' + subCat) : baseCat;
-    var chestPlace = ch.is_cave
-      ? t('chest.loc.cave', '洞窟 / 水井内')
-      : t('chest.loc.open', '露天可见');
+    var chestPlace = ch.dungeon
+      ? (t('chest.dungeon.' + ch.dungeon, ch.location_type_zh || '') + (ch.floor ? (' · ' + ch.floor) : ''))
+      : (ch.is_cave
+        ? t('chest.loc.cave', '洞窟 / 水井内')
+        : t('chest.loc.open', '露天可见'));
     var linkedEquip = null;
     var eqIds = (window.TOTK_CHEST_TO_EQUIP || {})[ch.id];
     if (eqIds && eqIds.length && window.TOTK_MARKERS) {
@@ -1471,7 +1473,10 @@
     return (cat && cat.icon) ? ('assets/icons/' + cat.icon) : 'assets/icons/origin_3845393_70484.png';
   }
   function pickCatOf(m) {
-    if (isChestLike(m)) return window.I18N ? window.I18N.t('cat.宝箱', '宝箱') : '宝箱';
+    if (isChestLike(m)) {
+      var base = window.I18N ? window.I18N.t('cat.宝箱', '宝箱') : '宝箱';
+      return (m.dungeon && m.floor) ? (base + ' · ' + m.floor) : base;
+    }
     var cat = catById(state.layer, m.cat);
     if (!cat) return '';
     return window.I18N ? window.I18N.catOf(cat.name) : cat.name;
