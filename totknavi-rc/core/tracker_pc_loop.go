@@ -301,7 +301,7 @@ func runTracker(ctx context.Context, p Platform, plat *totkpcPlatform, anchor *[
 					pendingChains = cList
 					pendingChainDeadline = time.Now().Add(15 * time.Second)
 					pendingFallbackAnchor = refMem
-					logEvent("  [WAIT] 已匹配到 %d 条候选 L1 指针链，请切回游戏【走动 3 秒】完成验证（15 秒内未移动将自动扩大扫描）...", len(cList))
+					logEvent("  [WAIT] 已匹配到 %d 条候选 L1 指针链，请切回游戏【向前跑动 3 秒】完成验证（15 秒内未移动将自动扩大扫描）...", len(cList))
 					return
 				}
 			}
@@ -318,7 +318,8 @@ func runTracker(ctx context.Context, p Platform, plat *totkpcPlatform, anchor *[
 			verified = true
 			usingStaticChain = true
 			pstate.setGameStatus(true, p.PID(), lockedAddr)
-			logEvent("  [OK] ★ 已锁定林克真身 [L1 静态直读] (%.1f, %.1f, %.1f)，网页地图实时同步中", sPos[0], sPos[1], sPos[2])
+			logEvent("  [OK] ★ 已锁定林克真身 [L1 静态直读 · %s · %s] (%.1f, %.1f, %.1f)，网页地图实时同步中",
+				getActiveProfile().Name, lastStaticChainTag, sPos[0], sPos[1], sPos[2])
 		} else {
 			// ② 降级前直接给预期和解决步骤，不让用户干等猜测
 			guideLogged = true
@@ -433,15 +434,16 @@ func runTracker(ctx context.Context, p Platform, plat *totkpcPlatform, anchor *[
 						c.lastAddr = curA
 					}
 					c.prevPos = curP
-					if c.moveN >= 2 && dist3(curP, c.initPos) >= 0.8 && dist3(curP, c.initPos) <= 60.0 {
+					// 净位移 >= 12m（原地 360° 甩镜头相机绕圈直径绝不会超 12m，杜绝先转视角淘汰真身）
+					if c.moveN >= 2 && dist3(curP, c.initPos) >= 12.0 && dist3(curP, c.initPos) <= 80.0 {
 						ready = append(ready, *c)
 					}
 				}
 				if len(ready) > 0 {
-					// 收集所有真正随林克移动的候选链
+					// 收集所有真正随林克大幅位移的候选链
 					var confirmed []pendingChainCand
 					for _, c := range pendingChains {
-						if c.moveN >= 1 && dist3(c.prevPos, c.initPos) >= 0.5 && dist3(c.prevPos, c.initPos) <= 60.0 {
+						if c.moveN >= 2 && dist3(c.prevPos, c.initPos) >= 8.0 && dist3(c.prevPos, c.initPos) <= 80.0 {
 							confirmed = append(confirmed, c)
 						}
 					}

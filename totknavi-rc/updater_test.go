@@ -210,7 +210,7 @@ func TestUpdateFullFlow(t *testing.T) {
 		{Path: "README.txt", Hash: shaBytes(srvData["README.txt"]), Size: int64(len(srvData["README.txt"]))},
 		{Path: "data/x.txt", Hash: shaBytes(srvData["data/x.txt"]), Size: int64(len(srvData["data/x.txt"]))},
 	}
-	man := updManifest{Schema: 1, FilesURL: "", Nav: &updSection{Version: "v4.0.1", Notes: []string{"测试条目"}, Files: files, Count: 2}}
+	man := updManifest{Schema: 1, FilesURL: "", Nav: &updSection{Version: "v9.9.9", Notes: []string{"测试条目"}, Files: files, Count: 2}}
 
 	mux := http.NewServeMux()
 	var srv *httptest.Server

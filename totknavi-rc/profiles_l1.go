@@ -64,7 +64,8 @@ func (a *App) SyncCloudProfiles() string {
 	dir := a.profilesDir()
 	_ = os.MkdirAll(dir, 0755)
 
-	added, updated := 0, 0
+	added, updated, removed := 0, 0, 0
+	keepFiles := make(map[string]bool, len(idx.Profiles))
 	for i, raw := range idx.Profiles {
 		var meta struct {
 			ID string `json:"id"`
@@ -75,12 +76,18 @@ func (a *App) SyncCloudProfiles() string {
 			id = fmt.Sprintf("cloud-%d", i+1)
 		}
 		safe := strings.Map(func(r rune) rune {
-			if (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9') || r == '-' || r == '_' {
+			if (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9') || r == '-' || r == '_' || r == '.' {
 				return r
 			}
 			return '_'
 		}, id)
-		dst := filepath.Join(dir, "cloud-"+safe+".json")
+		// 官方通用配置（id 以 builtin- 开头）直接写入 builtin-*.json，不再额外派生 cloud-builtin-*.json
+		fileName := "cloud-" + safe + ".json"
+		if strings.HasPrefix(safe, "builtin-") {
+			fileName = safe + ".json"
+		}
+		keepFiles[strings.ToLower(fileName)] = true
+		dst := filepath.Join(dir, fileName)
 		old, err := os.ReadFile(dst)
 		if err == nil && bytes.Equal(bytes.TrimSpace(old), bytes.TrimSpace(raw)) {
 			continue
@@ -92,10 +99,27 @@ func (a *App) SyncCloudProfiles() string {
 		}
 		_ = os.WriteFile(dst, raw, 0644)
 	}
-	if added == 0 && updated == 0 {
-		return fmt.Sprintf("✓ 最新（共 %d 份云端配置）", len(idx.Profiles))
+	// 自动清理不在本次云端清单里的旧冗余 cloud-*.json（绝不删除用户本地生成的 local-*.json）
+	if entries, err := os.ReadDir(dir); err == nil {
+		for _, e := range entries {
+			if e.IsDir() {
+				continue
+			}
+			low := strings.ToLower(e.Name())
+			if strings.HasPrefix(low, "cloud-") && strings.HasSuffix(low, ".json") && !keepFiles[low] {
+				if os.Remove(filepath.Join(dir, e.Name())) == nil {
+					removed++
+				}
+			}
+		}
 	}
-	return fmt.Sprintf("✓ 已同步（新增 %d / 更新 %d）", added, updated)
+	if added == 0 && updated == 0 && removed == 0 {
+		return fmt.Sprintf("✓ 最新（共 %d 份官方配置）", len(idx.Profiles))
+	}
+	if removed > 0 {
+		return fmt.Sprintf("✓ 已更新（新增 %d / 更新 %d / 清理旧文件 %d）", added, updated, removed)
+	}
+	return fmt.Sprintf("✓ 已更新（新增 %d / 更新 %d）", added, updated)
 }
 
 func (a *App) readLocalShareProfiles() ([]byte, string) {

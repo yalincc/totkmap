@@ -1,38 +1,50 @@
 // camera_pc.go — TotK-Recomp PC 版相机视野朝向（camFacing）独立追踪器。
 //
-// 原理：
-//   在主模块静态区（mainBase + 0..128MB）扫描指向 sead::LookAtCamera 对象的指针槽：
+// 原理（对齐 L1 一锁终生原则）：
+//   在主模块静态区（mainBase + 0..128MB）异步扫描指向 sead::LookAtCamera 对象的指针槽：
 //     [+0x00] mPos (X, Y_up, Z_south) : 相机世界坐标（距林克 1.2m ~ 22m）
 //     [+0x0C] mAt  (X, Y_up, Z_south) : 镜头注视点（距林克 <= 4.5m）
-//     [+0x18] mUp  (ux, uy, uz)       : 上方向单位向量（uy > 0.85, |u| ≈ 1）
-//   锁定后每拍仅读 1 次静态指针 + 36 字节，计算相机看向方向罗盘角（北=0°、东=90°顺时针）。
-//   完全独立于 L1 角色定位：扫描或读取失败时返回 ok=false，绝不影响玩家坐标追踪。
+//     [+0x18] mUp  (ux, uy, uz)       : 上方向单位向量（仅初扫识别用）
+//   锁定后本局永不掉锁、永不重扫（仅进程切换/退出时重置）：
+//     每拍只读 1 次静态指针 + 24 字节 (mPos/mAt) 算罗盘角；
+//     遇到大俯仰角、垂直正下方俯视或过图瞬态空指针时原地 hold 上一帧角度。
 
 package main
 
 import (
 	"encoding/binary"
 	"math"
+	"sync"
 	"time"
 )
 
 type pcCamTracker struct {
-	pid        uint32
-	mainBase   uintptr
-	slotOff    uintptr
-	posOff     uintptr
-	locked     bool
-	failStreak int
-	lastScan   time.Time
+	mu       sync.Mutex
+	pid      uint32
+	mainBase uintptr
+	slotOff  uintptr
+	posOff   uintptr
+	locked   bool
+	scanning bool
+	lastScan time.Time
+	lastDeg  float32
+	hasLast  bool
 }
 
 var pcCam = &pcCamTracker{}
 
 func (c *pcCamTracker) reset() {
+	c.mu.Lock()
+	c.resetLocked()
+	c.mu.Unlock()
+}
+
+func (c *pcCamTracker) resetLocked() {
 	c.slotOff = 0
 	c.posOff = 0
 	c.locked = false
-	c.failStreak = 0
+	c.lastDeg = 0
+	c.hasLast = false
 }
 
 func readF32LE(b []byte, off int) float32 {
@@ -64,9 +76,46 @@ func lookAtValid(buf []byte, off int) (cx, cy, cz, ax, ay, az float32, ok bool) 
 	return cx, cy, cz, ax, ay, az, true
 }
 
-func (c *pcCamTracker) resolve(h uintptr, mainBase uintptr, playerMem [3]float32) bool {
+// isLookAtCameraAt 判断 buf[off..] 是否为 sead::LookAtCamera 的 mPos 或 mAt 字段，
+// 供 L1 校准反推与读链防呆统一排除相机对象。
+func isLookAtCameraAt(buf []byte, off int) bool {
+	if _, _, _, _, _, _, ok := lookAtValid(buf, off); ok {
+		return true
+	}
+	if off >= 12 {
+		if _, _, _, _, _, _, ok := lookAtValid(buf, off-12); ok {
+			return true
+		}
+	}
+	return false
+}
+
+// camDegFromPosAt 从 24 字节 (mPos + mAt) 计算相机看向罗盘角（北=0°、东=90° 顺时针）。
+// 锁后直读专用：不校验 mUp 俯仰角，避免大仰俯角或快速甩镜头误判失效。
+func camDegFromPosAt(buf []byte) (float32, bool) {
+	if len(buf) < 24 {
+		return 0, false
+	}
+	cx, cz := readF32LE(buf, 0), readF32LE(buf, 8)
+	ax, az := readF32LE(buf, 12), readF32LE(buf, 20)
+	if math.IsNaN(float64(cx)) || math.IsInf(float64(cx), 0) ||
+		math.IsNaN(float64(cz)) || math.IsInf(float64(cz), 0) ||
+		math.IsNaN(float64(ax)) || math.IsInf(float64(ax), 0) ||
+		math.IsNaN(float64(az)) || math.IsInf(float64(az), 0) {
+		return 0, false
+	}
+	dE := float64(ax - cx)
+	dN := float64(cz - az) // 内存 Z 北负南正 → 北向增量 = -(az - cz)
+	if dE*dE+dN*dN < 0.01 {
+		return 0, false
+	}
+	deg := math.Mod(math.Atan2(dE, dN)*180.0/math.Pi+360.0, 360.0)
+	return float32(math.Round(deg*10) / 10), true
+}
+
+func resolveCamSlot(h uintptr, mainBase uintptr, playerMem [3]float32) (uintptr, uintptr, bool) {
 	if h == 0 || mainBase == 0 {
-		return false
+		return 0, 0, false
 	}
 	const mainSpan = uintptr(0x8000000)
 	refs := make(map[uintptr]uintptr, 1<<15)
@@ -138,70 +187,69 @@ func (c *pcCamTracker) resolve(h uintptr, mainBase uintptr, playerMem [3]float32
 		}
 	}
 	if !found {
-		return false
+		return 0, 0, false
 	}
-	c.slotOff = bestSlot
-	c.posOff = bestOff
-	c.locked = true
-	c.failStreak = 0
-	logEvent("  [OK] 相机视野已锁定：main+0x%X +0x%X", bestSlot, bestOff)
-	return true
+	return bestSlot, bestOff, true
 }
 
 // sample 读取相机视野罗盘角（北=0°、东=90° 顺时针）。
+// 初次未锁定时在后台异步扫描（不阻塞 50ms 坐标推送）；
+// 一旦锁定，本局游戏内绝不掉锁重扫，瞬态空指针/过图/正下方俯视原地 hold 上一帧角度。
 func (c *pcCamTracker) sample(h uintptr, pid uint32, mainBase uintptr, hudPos [3]float32) (float32, bool) {
 	if h == 0 || pid == 0 || mainBase == 0 {
 		return 0, false
 	}
-	if c.pid != pid || c.mainBase != mainBase {
-		c.pid = pid
-		c.mainBase = mainBase
-		c.reset()
-	}
 	// HUD (gx, gy, gz) → 内存序 (X, Z_stored=gz+elevBias, Y_north=-gy)
 	playerMem := [3]float32{hudPos[0], hudPos[2] + elevBias, -hudPos[1]}
 
-	if !c.locked {
-		if time.Since(c.lastScan) < 3*time.Second {
-			return 0, false
-		}
-		c.lastScan = time.Now()
-		if !c.resolve(h, mainBase, playerMem) {
-			return 0, false
-		}
+	c.mu.Lock()
+	if c.pid != pid || c.mainBase != mainBase {
+		c.pid = pid
+		c.mainBase = mainBase
+		c.resetLocked()
 	}
-
-	pbuf := readMem(h, mainBase+c.slotOff, 8)
-	if len(pbuf) < 8 {
-		c.failStreak++
-		if c.failStreak >= 10 {
-			c.reset()
+	if !c.locked {
+		if !c.scanning && time.Since(c.lastScan) >= 3*time.Second {
+			c.scanning = true
+			c.lastScan = time.Now()
+			go func(h uintptr, pid uint32, mainBase uintptr, pMem [3]float32) {
+				slotOff, posOff, ok := resolveCamSlot(h, mainBase, pMem)
+				c.mu.Lock()
+				c.scanning = false
+				if ok && c.pid == pid && c.mainBase == mainBase && !c.locked {
+					c.slotOff = slotOff
+					c.posOff = posOff
+					c.locked = true
+					logEvent("  [OK] 相机视野已锁定：main+0x%X +0x%X（一锁终生）", slotOff, posOff)
+				}
+				c.mu.Unlock()
+			}(h, pid, mainBase, playerMem)
 		}
+		c.mu.Unlock()
 		return 0, false
+	}
+	slotOff, posOff := c.slotOff, c.posOff
+	lastDeg, hasLast := c.lastDeg, c.hasLast
+	c.mu.Unlock()
+
+	pbuf := readMem(h, mainBase+slotOff, 8)
+	if len(pbuf) < 8 {
+		return lastDeg, hasLast
 	}
 	obj := uintptr(binary.LittleEndian.Uint64(pbuf))
 	if obj < 0x100000000 || obj >= 0x8000000000 {
-		c.failStreak++
-		if c.failStreak >= 10 {
-			c.reset()
-		}
-		return 0, false
+		return lastDeg, hasLast
 	}
-	buf := readMem(h, obj+c.posOff, 36)
-	cx, _, cz, ax, _, az, ok := lookAtValid(buf, 0)
+	buf := readMem(h, obj+posOff, 24)
+	deg, ok := camDegFromPosAt(buf)
 	if !ok {
-		c.failStreak++
-		if c.failStreak >= 10 {
-			c.reset()
-		}
-		return 0, false
+		return lastDeg, hasLast
 	}
-	dE := float64(ax - cx)
-	dN := float64(cz - az) // 内存 Z 北负南正 → 北向增量 = -(az - cz)
-	if dE*dE+dN*dN < 0.04 {
-		return 0, false
+	c.mu.Lock()
+	if c.pid == pid && c.mainBase == mainBase && c.locked {
+		c.lastDeg = deg
+		c.hasLast = true
 	}
-	c.failStreak = 0
-	deg := math.Mod(math.Atan2(dE, dN)*180.0/math.Pi+360.0, 360.0)
-	return float32(math.Round(deg*10) / 10), true
+	c.mu.Unlock()
+	return deg, true
 }

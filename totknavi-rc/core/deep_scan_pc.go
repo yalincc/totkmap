@@ -111,6 +111,9 @@ func matchCoordOffsets(heapBuf []byte, targetHud [3]float32, maxDist float32) (a
 		if dist3(cHud, targetHud) > maxDist {
 			continue
 		}
+		if isLookAtCameraAt(heapBuf, int(sOff)) {
+			continue
+		}
 		if ptkRun28Length(heapBuf, int(sOff)) >= 2 {
 			ringOffs = append(ringOffs, sOff)
 		} else {

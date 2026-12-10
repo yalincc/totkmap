@@ -92,8 +92,6 @@ var builtinProfiles = []MemoryProfile{
 			{Lo: "0x100000000", Hi: "0x1A0000000"},
 		},
 		StaticChains: []StaticChainEntry{
-			{PtrOffset: "0x3A4CF60", StructOffset: "0x98"},
-			{PtrOffset: "0x3A4CF68", StructOffset: "0x118"},
 			{PtrOffset: "0x3A4E6E0", StructOffset: "0x50"},
 			{PtrOffset: "0x3A4EC80", StructOffset: "0x118"},
 			{PtrOffset: "0x3A4EC80", StructOffset: "0x178"},
@@ -136,6 +134,90 @@ func isActiveProfileExact() bool {
 	return activeProfExact || activeProfForced
 }
 
+func isActiveProfileForced() bool {
+	activeProfMu.RLock()
+	defer activeProfMu.RUnlock()
+	return activeProfForced
+}
+
+// ProfileListItem 前端 L1 配置单下拉选项。
+type ProfileListItem struct {
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	GameVersion string `json:"gameVersion,omitempty"`
+	Source      string `json:"source"` // "external" | "builtin"
+}
+
+// listAvailableProfiles 返回去重后的全部可选 L1 配置单列表。
+// 外部已提供某游戏版本的官方配置（如 builtin-1.2.1 / builtin-1.4.3）时，不重复列出同版本代码内置回退项。
+func listAvailableProfiles() []ProfileListItem {
+	externals := loadExternalProfiles()
+	var out []ProfileListItem
+	seenID := make(map[string]bool)
+	seenBuiltinGV := make(map[string]bool)
+
+	for _, p := range externals {
+		if seenID[p.ID] {
+			continue
+		}
+		seenID[p.ID] = true
+		if strings.HasPrefix(p.ID, "builtin-") && p.GameVersion != "" {
+			seenBuiltinGV[p.GameVersion] = true
+		}
+		out = append(out, ProfileListItem{
+			ID:          p.ID,
+			Name:        p.Name,
+			GameVersion: p.GameVersion,
+			Source:      "external",
+		})
+	}
+	for i := range builtinProfiles {
+		p := builtinProfiles[i]
+		if seenID[p.ID] {
+			continue
+		}
+		if p.GameVersion != "" && seenBuiltinGV[p.GameVersion] {
+			continue
+		}
+		seenID[p.ID] = true
+		out = append(out, ProfileListItem{
+			ID:          p.ID,
+			Name:        p.Name,
+			GameVersion: p.GameVersion,
+			Source:      "builtin",
+		})
+	}
+	return out
+}
+
+// selectProfileByID 手动切换当前生效的 L1 配置单（"auto" 恢复自动识别），并触发 L1 重读。
+func selectProfileByID(id string) (*MemoryProfile, bool) {
+	id = strings.TrimSpace(id)
+	if id == "" || strings.EqualFold(id, "auto") {
+		p := selectActiveProfile(0)
+		RequestRescan()
+		return p, true
+	}
+	for _, p := range loadExternalProfiles() {
+		if p.ID == id {
+			setActiveProfileState(p, true, true)
+			logEvent("  [INFO] 已手动切换 L1 配置单：%s (%s)", p.Name, p.ID)
+			RequestRescan()
+			return p, true
+		}
+	}
+	for i := range builtinProfiles {
+		if builtinProfiles[i].ID == id {
+			p := builtinProfiles[i]
+			setActiveProfileState(&p, true, true)
+			logEvent("  [INFO] 已手动切换 L1 配置单：%s (%s)", p.Name, p.ID)
+			RequestRescan()
+			return &p, true
+		}
+	}
+	return nil, false
+}
+
 func parseHexPtr(s string) (uintptr, bool) {
 	s = strings.TrimSpace(s)
 	if s == "" {
@@ -170,6 +252,56 @@ func localProfilePath() string {
 	return filepath.Join(exeBaseDir(), "pc_profile_local.json")
 }
 
+// isSuspiciousCameraRingProfile 检测是否为误锁 sead::LookAtCamera 相机环形队列的脏配置单
+// （特征：存在 >=3 条连续 ptrOffset +0x50 且 structOffset -0x38 的等步长链）。
+func isSuspiciousCameraRingProfile(chains []StaticChainEntry) bool {
+	if len(chains) < 3 {
+		return false
+	}
+	streak := 1
+	var prevPtr, prevStruct uintptr
+	hasPrev := false
+	for _, c := range chains {
+		po, ok1 := parseHexPtr(c.PtrOffset)
+		so, ok2 := parseHexPtr(c.StructOffset)
+		if !ok1 || !ok2 {
+			hasPrev = false
+			streak = 1
+			continue
+		}
+		if hasPrev && po-prevPtr == 0x50 && prevStruct >= 0x38 && prevStruct-so == 0x38 {
+			streak++
+			if streak >= 3 {
+				return true
+			}
+		} else {
+			streak = 1
+		}
+		prevPtr, prevStruct, hasPrev = po, so, true
+	}
+	return false
+}
+
+// isBlockedCameraChain 过滤已确认误锁相机/视角对象的旧链（老用户在线升级自动清洗，无需手删配置单）。
+func isBlockedCameraChain(c StaticChainEntry) bool {
+	po, ok1 := parseHexPtr(c.PtrOffset)
+	so, ok2 := parseHexPtr(c.StructOffset)
+	if !ok1 || !ok2 {
+		return false
+	}
+	switch {
+	case po == 0x4697AF8 && so == 0x98:
+		return true
+	case po == 0x4697B00 && so == 0x118:
+		return true
+	case po == 0x3A4CF60 && so == 0x98:
+		return true
+	case po == 0x3A4CF68 && so == 0x118:
+		return true
+	}
+	return false
+}
+
 func loadProfileFile(path string) *MemoryProfile {
 	buf, err := os.ReadFile(path)
 	if err != nil {
@@ -181,6 +313,32 @@ func loadProfileFile(path string) *MemoryProfile {
 	}
 	if !prof.Verified || len(prof.StaticChains) == 0 {
 		return nil
+	}
+	if isSuspiciousCameraRingProfile(prof.StaticChains) {
+		logEvent("  [WARN] 已忽略疑似相机队列脏配置 %s，自动回退官方内置 L1 链", filepath.Base(path))
+		return nil
+	}
+	// 自动清洗老版本配置单中的高危相机链；若为旧版 builtin-*.json 则直接回退最新代码内置链
+	var cleaned []StaticChainEntry
+	removed := 0
+	for _, c := range prof.StaticChains {
+		if isBlockedCameraChain(c) {
+			removed++
+			continue
+		}
+		cleaned = append(cleaned, c)
+	}
+	if removed > 0 {
+		base := strings.ToLower(filepath.Base(path))
+		if strings.HasPrefix(base, "builtin-") {
+			logEvent("  [INFO] 检测到旧版 %s 含已废弃高危链，自动忽略并启用最新内置 L1 链", filepath.Base(path))
+			return nil
+		}
+		if len(cleaned) == 0 {
+			logEvent("  [WARN] 配置 %s 仅含已废弃高危链，已自动忽略", filepath.Base(path))
+			return nil
+		}
+		prof.StaticChains = cleaned
 	}
 	if prof.ID == "" {
 		base := strings.TrimSuffix(filepath.Base(path), filepath.Ext(path))
@@ -410,15 +568,29 @@ func activeHeapRanges() [][2]uintptr {
 	return out
 }
 
-// activeStaticChains 返回当前选中配置中的静态指针链列表（不再混试其他版本）。
+// activeStaticChains 返回当前选中配置中的静态指针链列表。
+// 若尚未识别出精确游戏版本（默认回退态），合并返回全部官方内置版本链（1.2.1 + 1.4.3 偏移区互不重叠，零误读）。
 func activeStaticChains() []staticPtrChain {
 	prof := getActiveProfile()
 	var out []staticPtrChain
-	for _, c := range prof.StaticChains {
-		po, ok1 := parseHexPtr(c.PtrOffset)
-		so, ok2 := parseHexPtr(c.StructOffset)
-		if ok1 && ok2 {
-			out = append(out, staticPtrChain{ptrOffset: po, structOffset: so})
+	seen := make(map[[2]uintptr]bool)
+	addList := func(list []StaticChainEntry) {
+		for _, c := range list {
+			po, ok1 := parseHexPtr(c.PtrOffset)
+			so, ok2 := parseHexPtr(c.StructOffset)
+			if ok1 && ok2 {
+				k := [2]uintptr{po, so}
+				if !seen[k] {
+					seen[k] = true
+					out = append(out, staticPtrChain{ptrOffset: po, structOffset: so})
+				}
+			}
+		}
+	}
+	addList(prof.StaticChains)
+	if !isActiveProfileExact() {
+		for i := range builtinProfiles {
+			addList(builtinProfiles[i].StaticChains)
 		}
 	}
 	if len(out) == 0 {

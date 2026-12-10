@@ -189,7 +189,10 @@ func statusLoop() {
 		}
 		if selectedKeyID() == "totkpc" {
 			recompVer, gameVer := getDetectedVersions()
+			ap := getActiveProfile()
 			obj["profile"] = map[string]any{
+				"id":        ap.ID,
+				"name":      ap.Name,
 				"match":     activeProfileMatchTag(),
 				"exact":     isActiveProfileExact(),
 				"recompVer": recompVer,

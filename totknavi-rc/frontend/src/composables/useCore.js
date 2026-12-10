@@ -54,6 +54,7 @@ export const saveMtime = ref(0)      // 存档修改时间（/progress.saveMtime
 export const playtime = ref('')      // 游戏时长
 export const gameVer = ref('')       // 游戏版本（暂用 core 上报）
 export const emuVer = ref('')        // 模拟器版本（暂用 core 上报）
+export const profileName = ref('')   // PC 版当前生效的 L1 配置单名称
 
 // 存档信息：直接读 status.json（对齐 v3.3.4），比 /pos 可靠
 export const saveInfo = reactive({ save: '', saveSource: '', saveMtime: 0, playtime: 0, key: '', emuVer: '' })
@@ -180,6 +181,7 @@ export async function refresh() {
       if (p.playtime !== undefined) playtime.value = p.playtime
       if (p.emuVer) emuVer.value = p.emuVer
       if (p.gameVer) gameVer.value = p.gameVer
+      if (typeof p.profileName === 'string') profileName.value = p.profileName
       const nowVerified = !!p.verified
       // 只有"用户主动点定位"武装过、且本会话还没开过，才在刚锁定时开一次网页
       if (mapArmed && !mapAutoOpened && nowVerified && !verified.value) {
@@ -297,6 +299,22 @@ export async function stopLocate() {
 export async function listProcesses() {
   if (!api.value && !(await discover())) return []
   try { const j = await jget('/processes'); return (j && j.items) || [] } catch (e) { return [] }
+}
+
+export async function listProfiles() {
+  if (!api.value && !(await discover())) return null
+  try { return await jget('/profiles') } catch (e) { return null }
+}
+
+export async function selectProfile(id) {
+  if (!api.value && !(await startCore())) return null
+  try {
+    const j = await jpost('/profiles', { id: id || 'auto' })
+    if (j && j.ok && j.activeName) profileName.value = j.activeName
+    return j
+  } catch (e) {
+    return null
+  }
 }
 
 export async function rescan(x, z) {

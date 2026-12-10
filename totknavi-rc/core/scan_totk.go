@@ -14,6 +14,7 @@ package main
 
 import (
 	"encoding/binary"
+	"fmt"
 	"math"
 	"sort"
 	"sync"
@@ -222,10 +223,12 @@ var knownStaticChains = []staticPtrChain{
 	{0x46992C8, 0x50},
 	{0x46CE048, 0x90},
 	// 1.4.3
-	{0x3A4CF60, 0x98},
 	{0x3A4E6E0, 0x50},
 	{0x3A4EC80, 0x118},
+	{0x3A4EC80, 0x178},
 }
+
+var lastStaticChainTag string
 
 // ptkReadStaticChain PC 重编译版主路径：通过主模块固定基址 0x7000000000 处的静态指针表
 // 直读林克真实坐标，零全内存扫描，无需存档锚点，开局秒锁。
@@ -243,6 +246,12 @@ func ptkReadStaticChain(h uintptr, mainBase uintptr) (pos [3]float32, targetAddr
 			continue
 		}
 		addr := heapPtr + chain.structOffset
+		// 防呆：若目标偏移处为 sead::LookAtCamera (mPos/mAt + mUp)，直接跳过
+		if addr >= 12 {
+			if probe := readMem(h, addr-12, 48); len(probe) == 48 && isLookAtCameraAt(probe, 12) {
+				continue
+			}
+		}
 		cBytes := readMem(h, addr, 12)
 		if len(cBytes) < 12 {
 			continue
@@ -253,6 +262,7 @@ func ptkReadStaticChain(h uintptr, mainBase uintptr) (pos [3]float32, targetAddr
 		if !pcPtkCoordOK(x, zs, yn) {
 			continue
 		}
+		lastStaticChainTag = fmt.Sprintf("0x%X+0x%X", chain.ptrOffset, chain.structOffset)
 		pos = [3]float32{x, -yn, zs - elevBias}
 		return pos, addr, true
 	}

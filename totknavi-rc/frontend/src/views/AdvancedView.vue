@@ -99,6 +99,8 @@ const calY = ref('')
 const procs = ref([])
 const pcPid = ref('')
 const emuSel = ref('auto')
+const profileList = ref([])
+const profileSel = ref('auto')
 const netState = ref('')
 const netOk = ref(false)
 const netDiag = ref(null)
@@ -219,6 +221,29 @@ async function refreshProcs() {
     const real = pcProcs.value.find(p => p.loaded) || pcProcs.value[0]
     pcPid.value = String(real.pid)
   }
+  await refreshProfiles()
+}
+
+async function refreshProfiles() {
+  const j = await core.listProfiles()
+  if (j && j.ok) {
+    profileList.value = j.items || []
+    profileSel.value = j.selected || 'auto'
+    if (j.activeName) core.profileName.value = j.activeName
+  }
+}
+
+async function applyProfile() {
+  const j = await core.selectProfile(profileSel.value)
+  if (j && j.ok) {
+    profileList.value = j.items || profileList.value
+    profileSel.value = j.selected || 'auto'
+    showToast(profileSel.value === 'auto'
+      ? `已恢复自动识别（当前：${j.activeName || '默认'}）`
+      : `已切换 L1 配置单：${j.activeName || profileSel.value}`)
+  } else {
+    showToast('切换 L1 配置单失败（请先启动定位核心）')
+  }
 }
 
 // 下拉分组：PC 段只列 TotK-PC，模拟器段只列 Ryujinx / Eden
@@ -233,9 +258,10 @@ async function applyPc() {
 }
 
 async function doSyncProfiles() {
-  showToast('正在同步云端 L1 配置…')
+  showToast('正在下载最新 L1 配置…')
   const msg = await core.syncCloudProfiles()
-  showToast(msg || '同步完成')
+  await refreshProfiles()
+  showToast(msg || '下载完成')
 }
 
 async function doShareProfile() {
@@ -486,11 +512,17 @@ function copyText(t) {
             </div>
             <div class="row">
               <span class="row-lbl">L1 配置单</span>
-              <div class="row-ctl" style="flex-wrap:wrap; gap:6px;">
-                <button class="sm-btn soft" @click="doSyncProfiles">同步配置</button>
-                <button class="sm-btn soft" @click="doShareProfile">分享 L1 配置</button>
-                <button class="sm-btn" title="内置 L1 配置失效时使用：扩大内存范围深扫并反推生成新的本机 L1 配置单" @click="doDeepScan">扩大扫描</button>
-                <button class="sm-btn" @click="core.openProfilesDir()">目录</button>
+              <div class="row-ctl" style="gap:6px;">
+                <select v-model="profileSel" class="field" @change="applyProfile" @focus="refreshProfiles">
+                  <option value="auto">
+                    自动识别{{ core.profileName.value ? `（${core.profileName.value}）` : '' }}
+                  </option>
+                  <option v-for="pf in profileList" :key="pf.id" :value="pf.id">
+                    {{ pf.name }}
+                  </option>
+                </select>
+                <button class="sm-btn soft" @click="doSyncProfiles">下载配置</button>
+                <button class="sm-btn" @click="core.openProfilesDir()">打开目录</button>
               </div>
             </div>
 

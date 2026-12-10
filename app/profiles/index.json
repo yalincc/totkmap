@@ -1,243 +1,44 @@
 {
   "schema": 1,
-  "updatedAt": "2026-11-24",
+  "updatedAt": "2026-12-10",
   "profiles": [
     {
-      "id": "recomp-0.4.0-1.2.1-301mb",
-      "name": "TotK Recomp 0.4.0 (1.2.1 · 300.9MB)",
-      "recompVersion": "TotK Recomp 0.4.0 +7a37fc3c",
+      "id": "builtin-1.2.1",
+      "name": "TotK Recomp 通用配置 (1.2.1)",
+      "recompVersion": "TotK Recomp (全系通用)",
       "gameVersion": "1.2.1",
-      "note": "实机验证通过 · L1 静态指针链 12 条",
+      "note": "官方实机验证通过 · 适用于 TotK-Recomp 1.2.1 全系构建（与 exe 大小无关）",
       "verified": true,
       "fingerprint": {
-        "exeSize": 315482112,
         "mainBase": "0x7000000000"
       },
       "mainBase": "0x7000000000",
       "heapRanges": [
-        { "lo": "0x158000000", "hi": "0x174000000" },
         { "lo": "0x100000000", "hi": "0x180000000" }
       ],
       "staticChains": [
-        { "ptrOffset": "0x4697AF8", "structOffset": "0x98" },
-        { "ptrOffset": "0x4697B00", "structOffset": "0x118" },
+        { "ptrOffset": "0x4726008", "structOffset": "0x10" },
+        { "ptrOffset": "0x4727978", "structOffset": "0x60" },
+        { "ptrOffset": "0x4723FF8", "structOffset": "0xA0" },
         { "ptrOffset": "0x46992C8", "structOffset": "0x50" },
-        { "ptrOffset": "0x4699858", "structOffset": "0x118" },
-        { "ptrOffset": "0x4699858", "structOffset": "0x178" },
-        { "ptrOffset": "0x469A820", "structOffset": "0xF0" },
-        { "ptrOffset": "0x469A820", "structOffset": "0xFC" },
-        { "ptrOffset": "0x46A9560", "structOffset": "0x150" },
-        { "ptrOffset": "0x46AB5A8", "structOffset": "0x1C0" },
-        { "ptrOffset": "0x46ADB98", "structOffset": "0xC0" },
-        { "ptrOffset": "0x46AE0E0", "structOffset": "0x58" },
-        { "ptrOffset": "0x46AF320", "structOffset": "0x1E0" }
+        { "ptrOffset": "0x46CE048", "structOffset": "0x90" }
       ]
     },
     {
-      "id": "recomp-1.4.3-285mb-11d7d000",
-      "name": "TotK Recomp (1.4.3 · 285.5MB)",
-      "recompVersion": "TotK Recomp",
+      "id": "builtin-1.4.3",
+      "name": "TotK Recomp 通用配置 (1.4.3)",
+      "recompVersion": "TotK Recomp (全系通用)",
       "gameVersion": "1.4.3",
-      "note": "社区实机验证通过 · 1.4.3 通用 L1 静态指针链 12 条",
+      "note": "官方实机验证通过 · 适用于 TotK-Recomp 1.4.3 全系构建（与 exe 大小无关）",
       "verified": true,
       "fingerprint": {
-        "exeSize": 299356160,
         "mainBase": "0x7000000000"
       },
       "mainBase": "0x7000000000",
       "heapRanges": [
-        { "lo": "0x17C000000", "hi": "0x198000000" },
-        { "lo": "0x100000000", "hi": "0x180000000" }
+        { "lo": "0x100000000", "hi": "0x1A0000000" }
       ],
       "staticChains": [
-        { "ptrOffset": "0x3A4CF60", "structOffset": "0x98" },
-        { "ptrOffset": "0x3A4CF68", "structOffset": "0x118" },
-        { "ptrOffset": "0x3A4E6E0", "structOffset": "0x50" },
-        { "ptrOffset": "0x3A4EC80", "structOffset": "0x118" },
-        { "ptrOffset": "0x3A4EC80", "structOffset": "0x178" },
-        { "ptrOffset": "0x3A4FC48", "structOffset": "0xF0" },
-        { "ptrOffset": "0x3A4FC48", "structOffset": "0xFC" },
-        { "ptrOffset": "0x3A5E9A0", "structOffset": "0x150" },
-        { "ptrOffset": "0x3A608C8", "structOffset": "0x1C0" },
-        { "ptrOffset": "0x3A62ED8", "structOffset": "0xC0" },
-        { "ptrOffset": "0x3A63410", "structOffset": "0x58" },
-        { "ptrOffset": "0x3A64660", "structOffset": "0x1E0" }
-      ]
-    },
-    {
-      "id": "recomp-1.4.3-302mb-12dd6000",
-      "name": "TotK Recomp (1.4.3 · 301.8MB)",
-      "recompVersion": "TotK Recomp",
-      "gameVersion": "1.4.3",
-      "note": "社区实机验证通过 · 1.4.3 通用 L1 静态指针链 12 条",
-      "verified": true,
-      "fingerprint": {
-        "exeSize": 316497920,
-        "mainBase": "0x7000000000"
-      },
-      "mainBase": "0x7000000000",
-      "heapRanges": [
-        { "lo": "0x158000000", "hi": "0x178000000" },
-        { "lo": "0x100000000", "hi": "0x180000000" }
-      ],
-      "staticChains": [
-        { "ptrOffset": "0x3A4CF60", "structOffset": "0x98" },
-        { "ptrOffset": "0x3A4CF68", "structOffset": "0x118" },
-        { "ptrOffset": "0x3A4E6E0", "structOffset": "0x50" },
-        { "ptrOffset": "0x3A4EC80", "structOffset": "0x118" },
-        { "ptrOffset": "0x3A4EC80", "structOffset": "0x178" },
-        { "ptrOffset": "0x3A4FC48", "structOffset": "0xF0" },
-        { "ptrOffset": "0x3A4FC48", "structOffset": "0xFC" },
-        { "ptrOffset": "0x3A5E9A0", "structOffset": "0x150" },
-        { "ptrOffset": "0x3A608C8", "structOffset": "0x1C0" },
-        { "ptrOffset": "0x3A62ED8", "structOffset": "0xC0" },
-        { "ptrOffset": "0x3A63410", "structOffset": "0x58" },
-        { "ptrOffset": "0x3A64660", "structOffset": "0x1E0" }
-      ]
-    },
-    {
-      "id": "recomp-0.3.10-1.4.3-330mb",
-      "name": "TotK Recomp 0.3.10+101132a (1.4.3 · 329.5MB)",
-      "recompVersion": "TotK Recomp 0.3.10+101132a",
-      "gameVersion": "1.4.3",
-      "note": "社区实机验证通过 · 1.4.3 通用 L1 静态指针链 12 条",
-      "verified": true,
-      "fingerprint": {
-        "exeSize": 345538560,
-        "mainBase": "0x7000000000"
-      },
-      "mainBase": "0x7000000000",
-      "heapRanges": [
-        { "lo": "0x160000000", "hi": "0x180000000" },
-        { "lo": "0x100000000", "hi": "0x180000000" }
-      ],
-      "staticChains": [
-        { "ptrOffset": "0x3A4CF60", "structOffset": "0x98" },
-        { "ptrOffset": "0x3A4CF68", "structOffset": "0x118" },
-        { "ptrOffset": "0x3A4E6E0", "structOffset": "0x50" },
-        { "ptrOffset": "0x3A4EC80", "structOffset": "0x118" },
-        { "ptrOffset": "0x3A4EC80", "structOffset": "0x178" },
-        { "ptrOffset": "0x3A4FC48", "structOffset": "0xF0" },
-        { "ptrOffset": "0x3A4FC48", "structOffset": "0xFC" },
-        { "ptrOffset": "0x3A5E9A0", "structOffset": "0x150" },
-        { "ptrOffset": "0x3A608C8", "structOffset": "0x1C0" },
-        { "ptrOffset": "0x3A62ED8", "structOffset": "0xC0" },
-        { "ptrOffset": "0x3A63410", "structOffset": "0x58" },
-        { "ptrOffset": "0x3A64660", "structOffset": "0x1E0" }
-      ]
-    },
-    {
-      "id": "recomp-1.4.3-286mb-11d82000",
-      "name": "TotK Recomp (1.4.3 · 285.5MB · 11d82000)",
-      "recompVersion": "TotK Recomp",
-      "gameVersion": "1.4.3",
-      "note": "社区实机验证通过 · 1.4.3 通用 L1 静态指针链 12 条",
-      "verified": true,
-      "fingerprint": {
-        "exeSize": 299376640,
-        "mainBase": "0x7000000000"
-      },
-      "mainBase": "0x7000000000",
-      "heapRanges": [
-        { "lo": "0x164000000", "hi": "0x180000000" },
-        { "lo": "0x100000000", "hi": "0x180000000" }
-      ],
-      "staticChains": [
-        { "ptrOffset": "0x3A4CF60", "structOffset": "0x98" },
-        { "ptrOffset": "0x3A4CF68", "structOffset": "0x118" },
-        { "ptrOffset": "0x3A4E6E0", "structOffset": "0x50" },
-        { "ptrOffset": "0x3A4EC80", "structOffset": "0x118" },
-        { "ptrOffset": "0x3A4EC80", "structOffset": "0x178" },
-        { "ptrOffset": "0x3A4FC48", "structOffset": "0xF0" },
-        { "ptrOffset": "0x3A4FC48", "structOffset": "0xFC" },
-        { "ptrOffset": "0x3A5E9A0", "structOffset": "0x150" },
-        { "ptrOffset": "0x3A608C8", "structOffset": "0x1C0" },
-        { "ptrOffset": "0x3A62ED8", "structOffset": "0xC0" },
-        { "ptrOffset": "0x3A63410", "structOffset": "0x58" },
-        { "ptrOffset": "0x3A64660", "structOffset": "0x1E0" }
-      ]
-    },
-    {
-      "id": "recomp-1.4.3-286mb-11d83000",
-      "name": "TotK Recomp (1.4.3 · 285.5MB · 11d83000)",
-      "recompVersion": "TotK Recomp",
-      "gameVersion": "1.4.3",
-      "note": "社区实机验证通过 · 1.4.3 通用 L1 静态指针链 12 条",
-      "verified": true,
-      "fingerprint": {
-        "exeSize": 299380736,
-        "mainBase": "0x7000000000"
-      },
-      "mainBase": "0x7000000000",
-      "heapRanges": [
-        { "lo": "0x164000000", "hi": "0x180000000" },
-        { "lo": "0x100000000", "hi": "0x180000000" }
-      ],
-      "staticChains": [
-        { "ptrOffset": "0x3A4CF60", "structOffset": "0x98" },
-        { "ptrOffset": "0x3A4CF68", "structOffset": "0x118" },
-        { "ptrOffset": "0x3A4E6E0", "structOffset": "0x50" },
-        { "ptrOffset": "0x3A4EC80", "structOffset": "0x118" },
-        { "ptrOffset": "0x3A4EC80", "structOffset": "0x178" },
-        { "ptrOffset": "0x3A4FC48", "structOffset": "0xF0" },
-        { "ptrOffset": "0x3A4FC48", "structOffset": "0xFC" },
-        { "ptrOffset": "0x3A5E9A0", "structOffset": "0x150" },
-        { "ptrOffset": "0x3A608C8", "structOffset": "0x1C0" },
-        { "ptrOffset": "0x3A62ED8", "structOffset": "0xC0" },
-        { "ptrOffset": "0x3A63410", "structOffset": "0x58" },
-        { "ptrOffset": "0x3A64660", "structOffset": "0x1E0" }
-      ]
-    },
-    {
-      "id": "recomp-1.4.3-289mb-12153000",
-      "name": "TotK Recomp (1.4.3 · 289.3MB)",
-      "recompVersion": "TotK Recomp",
-      "gameVersion": "1.4.3",
-      "note": "社区实机验证通过 · 1.4.3 通用 L1 静态指针链 12 条",
-      "verified": true,
-      "fingerprint": {
-        "exeSize": 303378432,
-        "mainBase": "0x7000000000"
-      },
-      "mainBase": "0x7000000000",
-      "heapRanges": [
-        { "lo": "0x164000000", "hi": "0x180000000" },
-        { "lo": "0x100000000", "hi": "0x180000000" }
-      ],
-      "staticChains": [
-        { "ptrOffset": "0x3A4CF60", "structOffset": "0x98" },
-        { "ptrOffset": "0x3A4CF68", "structOffset": "0x118" },
-        { "ptrOffset": "0x3A4E6E0", "structOffset": "0x50" },
-        { "ptrOffset": "0x3A4EC80", "structOffset": "0x118" },
-        { "ptrOffset": "0x3A4EC80", "structOffset": "0x178" },
-        { "ptrOffset": "0x3A4FC48", "structOffset": "0xF0" },
-        { "ptrOffset": "0x3A4FC48", "structOffset": "0xFC" },
-        { "ptrOffset": "0x3A5E9A0", "structOffset": "0x150" },
-        { "ptrOffset": "0x3A608C8", "structOffset": "0x1C0" },
-        { "ptrOffset": "0x3A62ED8", "structOffset": "0xC0" },
-        { "ptrOffset": "0x3A63410", "structOffset": "0x58" },
-        { "ptrOffset": "0x3A64660", "structOffset": "0x1E0" }
-      ]
-    },
-    {
-      "id": "recomp-1.4.3-289mb-1214f000",
-      "name": "TotK Recomp (1.4.3 · 289.3MB · 1214f000)",
-      "recompVersion": "TotK Recomp",
-      "gameVersion": "1.4.3",
-      "note": "社区实机验证通过 · 1.4.3 通用 L1 静态指针链 12 条",
-      "verified": true,
-      "fingerprint": {
-        "exeSize": 303362048,
-        "mainBase": "0x7000000000"
-      },
-      "mainBase": "0x7000000000",
-      "heapRanges": [
-        { "lo": "0x184000000", "hi": "0x188000000" },
-        { "lo": "0x100000000", "hi": "0x180000000" }
-      ],
-      "staticChains": [
-        { "ptrOffset": "0x3A4CF60", "structOffset": "0x98" },
-        { "ptrOffset": "0x3A4CF68", "structOffset": "0x118" },
         { "ptrOffset": "0x3A4E6E0", "structOffset": "0x50" },
         { "ptrOffset": "0x3A4EC80", "structOffset": "0x118" },
         { "ptrOffset": "0x3A4EC80", "structOffset": "0x178" },

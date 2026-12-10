@@ -235,6 +235,8 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		s.handleControl(w, r)
 	case "/processes":
 		s.handleProcesses(w, r)
+	case "/profiles":
+		s.handleProfiles(w, r)
 	case "/save-dirs":
 		s.handleSaveDirs(w, r)
 	case "/pos":
@@ -412,6 +414,11 @@ func (s *server) handlePos(w http.ResponseWriter, r *http.Request) {
 	payload["phase"] = currentPhase()
 	payload["key"] = selectedKeyID()
 	payload["family"] = selectedFamily()
+	if payload["key"] == "totkpc" {
+		if ap := getActiveProfile(); ap != nil && ap.Name != "" {
+			payload["profileName"] = ap.Name
+		}
+	}
 	if u := currentLanURL(); u != "" {
 		payload["lanUrl"] = u // 手机镜像入口（BOTW V1.5.0 协议，20s 懒刷新）
 	}
@@ -428,6 +435,52 @@ func (s *server) handlePos(w http.ResponseWriter, r *http.Request) {
 	payload["manualMarksGen"] = getManualMarksGen()
 	payload["uiPrefsGen"] = getUiPrefsGen()
 	writeJSON(w, payload)
+}
+
+// handleProfiles 列出/切换 PC 版 L1 配置单（GET 返回列表与当前项；POST 按 id 切换，id="auto" 恢复自动识别）。
+func (s *server) handleProfiles(w http.ResponseWriter, r *http.Request) {
+	if r.Method == http.MethodPost {
+		var req struct {
+			ID string `json:"id"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			writeJSON(w, map[string]any{"ok": false, "error": "invalid json"})
+			return
+		}
+		p, ok := selectProfileByID(req.ID)
+		if !ok {
+			writeJSON(w, map[string]any{"ok": false, "error": "profile not found"})
+			return
+		}
+		selected := "auto"
+		if isActiveProfileForced() {
+			selected = p.ID
+		}
+		writeJSON(w, map[string]any{
+			"ok":         true,
+			"selected":   selected,
+			"activeId":   p.ID,
+			"activeName": p.Name,
+			"items":      listAvailableProfiles(),
+		})
+		return
+	}
+	ap := getActiveProfile()
+	selected := "auto"
+	if isActiveProfileForced() && ap != nil {
+		selected = ap.ID
+	}
+	activeID, activeName := "", ""
+	if ap != nil {
+		activeID, activeName = ap.ID, ap.Name
+	}
+	writeJSON(w, map[string]any{
+		"ok":         true,
+		"selected":   selected,
+		"activeId":   activeID,
+		"activeName": activeName,
+		"items":      listAvailableProfiles(),
+	})
 }
 
 // handleProgress 返回 TOTK 服务端现算进度（doneIds + counts，与 live-python 同构）。

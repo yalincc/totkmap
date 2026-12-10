@@ -7,6 +7,20 @@
 > **摘要块 = 发布正文**：每个版本开头那段「摘要」就是 GitHub Release 正文的内容源，发布时直接复制，
 > 不另起炉灶改写。规范见 [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md)（V2.7.0 起生效，旧版本不回填）。
 
+## TOTKnavi v4.0.1 — 修复 PC 版误锁相机偏移与视野掉锁卡顿、精简通用 L1 配置单与下拉切换（2026-12-10）
+
+> **摘要（Release 正文用这几条 · TOTKnavi v4.0.1）**
+> - 修复 PC 版部分玩家仅转动视角时坐标反向移动、视野扇形错乱的问题（剔除 `1.2.1`/`1.4.3` 高危相机偏移，老用户升级后自动清洗旧配置免手删）
+> - 重构 PC 版相机视野追踪为「一锁终生 + 瞬态保持 + 后台异步初扫」，消除仰俯视或甩镜头触发掉锁卡顿数秒的问题
+> - 精简官网与内置 L1 配置单为 2 份全系通用配置（`1.2.1` / `1.4.3`），下载配置时自动清理多余旧 `cloud-*.json`
+> - 「重新定位」页 L1 配置单升级为下拉选择框（支持自动识别与手动切换），右侧收口为「下载配置」「打开目录」
+
+- **PC 定位与 L1 配置单治本（`totknavi-rc/core/profile_pc.go` / `scan_totk.go` / `deep_scan_pc.go` / `tracker_pc_loop.go` / `app/profiles/index.json`）**：剔除 `0x4697AF8+0x98`、`0x4697B00+0x118`、`0x3A4CF60+0x98`、`0x3A4CF68+0x118` 四条相机/视角关联链，`1.2.1` 置顶 5 条实机黄金链、`1.4.3` 置顶 `0x3A4E6E0+0x50`；加载外部配置自动屏蔽旧高危链与等步长相机环形队列（`+0x50/-0x38`）；未识别版本默认回退时合并尝试内置双版链；校准反推过滤 `sead::LookAtCamera` 并将走动确认净位移提至 `12.0m`；L1 锁定日志补齐配置单名与命中链偏移。
+- **相机视野减法重构（`totknavi-rc/core/camera_pc.go`）**：删除 `failStreak` 与 3 处运行时 `c.reset()`，初次 `resolveCamSlot()` 改后台 goroutine 异步扫描；锁后直读 24B `mPos`/`mAt` 算罗盘角，仰俯视或过图瞬态空指针原地 `hold` 上一帧角度，仅进程切换/退出时重置。
+- **L1 配置单交互与云端清理（`totknavi-rc/profiles_l1.go` / `core/server.go` / `frontend/`）**：新增 `GET/POST /profiles` 支持下拉热切配置单；`SyncCloudProfiles()` 直写 `builtin-*.json` 并自动清理不在云端清单中的冗余旧 `cloud-*.json`；UI 收口为下拉框 + 「下载配置」「打开目录」。
+
+---
+
 ## TOTKMAP V3.0.6 — 网页端统一三维判层与神庙入口防漂移兜底（2026-12-07）
 
 > **摘要（Release 正文用这几条 · TOTKmap V3.0.6）**
