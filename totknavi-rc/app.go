@@ -17,7 +17,7 @@ import (
 )
 
 // appVersion 只在发布那一刻改（项目铁律：没 push 前不另起版本号）。
-const appVersion = "v4.0.1"
+const appVersion = "v4.0.2"
 
 // App Wails 外壳：只做三件事——拉起/停止 core、把 core 日志转给界面、报版本。
 // 定位与存档的开关全部走 core 的 /control，外壳不掺和业务。

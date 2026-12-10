@@ -7,6 +7,17 @@
 > **摘要块 = 发布正文**：每个版本开头那段「摘要」就是 GitHub Release 正文的内容源，发布时直接复制，
 > 不另起炉灶改写。规范见 [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md)（V2.7.0 起生效，旧版本不回填）。
 
+## TOTKnavi v4.0.2 — 存档同步新增 18 处滑翔伞布料、5 座神殿通关状态与 38 个四大神殿宝箱（2026-12-10）
+
+> **摘要（Release 正文用这几条 · TOTKnavi v4.0.2）**
+> - 新增 18 处滑翔伞布料背包自动扫描同步（支持单布料及卡库达+莱尼尔双布料标点），地图打开即自动勾绿
+> - 新增 5 座神殿（风/火/水/雷/魂）主线通关状态自动同步
+> - 同步内置最新 `explore_save_map.js`，联动支持风/火/水/雷四大神殿 38 个内部宝箱自动同步（`1,296 → 1,334`）
+
+- **存档解析增强（`totknavi-rc/core/progress_totk.go` / `progress_totk2.go`）**：`scanPouchItems()` 同步扫描背包区 `Obj_SubstituteCloth_*` 写入 `PouchFabrics`；`buildDoneIds()` 修复 `len(target) > 10` 误判字符串 ID 问题，新增逗号分隔双布料全齐判定与 `temples` 主线 `Complete` Hash 判定，`/progress` 同步返回 `pouchFabrics`。
+
+---
+
 ## TOTKMAP V3.0.8 — 补全四大神殿 38 个宝箱、修复 18 处滑翔伞布料与 5 座神殿存档同步（2026-12-10）
 
 > **摘要（Release 正文用这几条 · TOTKmap V3.0.8）**
