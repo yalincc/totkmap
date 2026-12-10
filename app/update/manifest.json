@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-10T16:05:35+0800",
+  "generated": "2026-12-10T16:51:06+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
     "version": "v4.0.1",
@@ -47,13 +47,12 @@
     "bytes": 21344147
   },
   "map": {
-    "version": "V3.0.6",
-    "build": "5f6182e6",
+    "version": "V3.0.7",
+    "build": "bb09a62e",
     "notes": [
-      "将天空/地上/地底判层权收回网页端，修复独立版导航连在线地图时在初始空岛（如 2299m 高空）仍误判为地上不自动切天空的问题",
-      "修正 `calcClientLayer` 空岛多边形坐标轴序，并接入 250m 最近 3D 标点裁决与 750m 高空兜底（全图 1465 个 3D 标点回测高海拔地表/地底 0 误判、天空 99.6% 准确）",
-      "新增网页端神庙入口防漂移兜底（直接复用内存 152 座神庙与 15 座鸟望台坐标），不依赖导航目录 `data/` 文件",
-      "克洛格运送与挑战连线新增沿线方向箭头，清晰标示起点到终点方向"
+      "任务卡片更紧凑：无前置条件或无后续解锁时整栏隐藏，不再显示「无」占位",
+      "全库 253 任务流程点体检与图层校准：修复 `#49 超高难度的死亡之山赛道！` 误归天空层、`#17 来自太古的指引` 漏天空层起点，以及 `#39 发现古代都市鼓隆提亚！？`、`#29 消失于雪山的女王` 高海拔地表点错判天空层的问题",
+      "完善 `#39 发现古代都市鼓隆提亚！？` 中英文攻略指引，补齐乘矿车至南部采矿场交付的完整步骤"
     ],
     "files": [
       {
@@ -1898,8 +1897,8 @@
       },
       {
         "p": "data/changelog.js",
-        "h": "890f1c71bad342c33579a3348fe815a9b6f3e93be7a581675c0cf3157db0a970",
-        "s": 10128
+        "h": "a732cf9b6c4f226b8f708fbb29fcf4c06c3ab2b225aac062111e4dba9f531742",
+        "s": 10742
       },
       {
         "p": "data/chest_trigger.js",
@@ -1948,8 +1947,8 @@
       },
       {
         "p": "data/guides/quests_guide.js",
-        "h": "cd4f19bddf210212d7b9c4a8971d2fd54f1f18e945b4c28d9757fb311e930e09",
-        "s": 267801
+        "h": "e9500c5d9ad511a8aec0b33055428b23b0888504550d10aab4d0d96e57513e1f",
+        "s": 267998
       },
       {
         "p": "data/guides/quests_main.json",
@@ -1963,8 +1962,8 @@
       },
       {
         "p": "data/guides/quests_side.json",
-        "h": "fbc22b219e8287303e18d58c235fbcdbad485a480a80da79fdfa00b51922370a",
-        "s": 138687
+        "h": "6a00773e9b4e2a49a392833ab21a629637414bd75c59233b7825e7ea233bc6a3",
+        "s": 138884
       },
       {
         "p": "data/guides/shrines_guide.js",
@@ -2073,8 +2072,8 @@
       },
       {
         "p": "data/task-plan.js",
-        "h": "656dde5e867ca4430365eaf0f0f678a7b2b4995d637f6839f4ac0bbb64b6c0d5",
-        "s": 593972
+        "h": "3bd1c58b12d513ef25a2470b126425d226a346a7039dde714ee723086b725440",
+        "s": 594107
       },
       {
         "p": "data/task-save.js",
@@ -2103,7 +2102,7 @@
       },
       {
         "p": "index.html",
-        "h": "6b27760a0ce65ecf24df7611ef2a07dff64f76ebce5f7a3d15f3d3109ecf3fb4",
+        "h": "ff37b500352a8a44a5dc3d8c3ab057be2407e5646756c0dd3a1a788b336523fa",
         "s": 44200
       },
       {
@@ -2113,7 +2112,7 @@
       },
       {
         "p": "js/app.js",
-        "h": "06e979467e9e8861a85eef0ea3da52409e32d7208a2563aed8939ea19c6147e1",
+        "h": "5100badabc0290d6c07e451294ddc7e31575936819d01c4703e5bb1b99306c6b",
         "s": 258712
       },
       {
@@ -2188,8 +2187,8 @@
       },
       {
         "p": "js/task/task-card.js",
-        "h": "4054e7ff8dec6cab135aff74a5f7c74f90b373e7d5ffcf560aed43d0e49732bc",
-        "s": 97042
+        "h": "730f4f5f761bc7ac62541e53692521f665f889bcd95a0524576f006e3a84f6ac",
+        "s": 96261
       },
       {
         "p": "js/task/task-data.js",
@@ -2228,8 +2227,8 @@
       },
       {
         "p": "profiles/index.json",
-        "h": "27210623307ade0565d4880cae1ce2cdbd31d051731e14311d98c6fdc0cbd32e",
-        "s": 10771
+        "h": "355f8939f8df00bce0a5a48df6535a190e2103daa896b8a5cffef58eee315dbe",
+        "s": 2056
       },
       {
         "p": "save-edit/editor.html",
@@ -2253,7 +2252,7 @@
       },
       {
         "p": "sw.js",
-        "h": "adab4a7b827397a5f6cccb5e2b4b664313ebe7584dfa9bd26afe2517acf3dbc7",
+        "h": "c75a0e285824a6da0c63ffe9e8855ff623ee5846159bbc4b27f85ef0d3628e94",
         "s": 4394
       },
       {
@@ -5243,7 +5242,7 @@
       }
     ],
     "count": 1037,
-    "bytes": 38476998,
+    "bytes": 38468645,
     "filesUrl": "https://totk.yalin.site/",
     "urlMode": "path"
   }

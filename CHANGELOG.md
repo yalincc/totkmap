@@ -7,6 +7,18 @@
 > **摘要块 = 发布正文**：每个版本开头那段「摘要」就是 GitHub Release 正文的内容源，发布时直接复制，
 > 不另起炉灶改写。规范见 [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md)（V2.7.0 起生效，旧版本不回填）。
 
+## TOTKMAP V3.0.7 — 任务卡片空栏隐藏与全库任务图层校准（2026-12-10）
+
+> **摘要（Release 正文用这几条 · TOTKmap V3.0.7）**
+> - 任务卡片更紧凑：无前置条件或无后续解锁时整栏隐藏，不再显示「无」占位
+> - 全库 253 任务流程点体检与图层校准：修复 `#49 超高难度的死亡之山赛道！` 误归天空层、`#17 来自太古的指引` 漏天空层起点，以及 `#39 发现古代都市鼓隆提亚！？`、`#29 消失于雪山的女王` 高海拔地表点错判天空层的问题
+> - 完善 `#39 发现古代都市鼓隆提亚！？` 中英文攻略指引，补齐乘矿车至南部采矿场交付的完整步骤
+
+- **任务卡片精简（`app/js/task/task-card.js` / `docs/spec/UI-MANUAL.md`）**：`reqsHtml()` 与 `unlockHtml()` 在前置条件或后续解锁为空时直接返回空串隐藏整栏（覆盖全库 151 条无前置与 201 条无后续任务）。
+- **全库任务图层与流程点校准（`tools/build_task_plan.py` / `tasks/manual/*.yaml` / `app/data/task-plan.js` / `app/data/guides/quests_guide.js`）**：`classify_3d` 在 `y >= 400` 分支优先判断 `y - g_val < 250` 归地表，消除高海拔地表流程点被 200m 天空栅格误吞（`#39`/`#29`）；补录 `Goron_MiniGame_Tutorial_03` (`[18]`) 与 `SageOfSoul` (`[20, 18, 19]`) 图层覆盖，全库 528 个流程点与任务 `layers` 达成 0 偏差；同步更新 `#39` 中英文攻略并递增 `SW_VER = v1.9.4-174`。
+
+---
+
 ## TOTKnavi v4.0.1 — 修复 PC 版误锁相机偏移与视野掉锁卡顿、精简通用 L1 配置单与下拉切换（2026-12-10）
 
 > **摘要（Release 正文用这几条 · TOTKnavi v4.0.1）**
@@ -31,7 +43,6 @@
 
 - **`app/js/live.js`**：收到有效 `(gx, gy, gz)` 时统一走前端 `calcClientLayer()` 判层，修正 `inClientSkyPoly(wz, wx)` 轴序写反的历史隐患并补齐 `250m` 3D 标点优先级与 `≥750m` 高空兜底；新增 `applyClientShrineHold()` 前端神庙入口冻结/解冻逻辑，与后端 `source === 'shrine'` 兼容互斥。
 - **`app/js/totk-map-engine.js` + `app/js/korok-layer.js`**：Canvas 折线绘制新增 `arrow: true` 自适应方向箭头（按屏幕像素间距排布并避让两端图标），为双克洛格运输线与单克洛格追光/花朵/树桩挑战线统一开启方向箭头。
-- **小修（2026-12-10，任务卡片与全库任务流程点校准）**：修正 `tools/build_task_plan.py` `classify_3d` 地表高海拔点被天空栅格误吞的问题（`#39 发现古代都市鼓隆提亚！？`、`#29 消失于雪山的女王` 流程点归正为地上 `layer: 18`），完善 `#39` 中英文攻略要点；补齐全库 253 任务流程点体检中发现的 2 处图层偏差（`#49 超高难度的死亡之山赛道！` 归正地上 `[18]`、`#17 来自太古的指引` 补全天空起点 `[20, 18, 19]`）；任务卡片 `前置条件`/`后续解锁` 为空时改为整栏隐藏（`app/js/task/task-card.js` / `app/data/task-plan.js` / `app/data/guides/quests_guide.js`，`SW_VER = v1.9.4-173`）。
 
 ---
 
