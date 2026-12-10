@@ -31,7 +31,7 @@
 
 - **`app/js/live.js`**：收到有效 `(gx, gy, gz)` 时统一走前端 `calcClientLayer()` 判层，修正 `inClientSkyPoly(wz, wx)` 轴序写反的历史隐患并补齐 `250m` 3D 标点优先级与 `≥750m` 高空兜底；新增 `applyClientShrineHold()` 前端神庙入口冻结/解冻逻辑，与后端 `source === 'shrine'` 兼容互斥。
 - **`app/js/totk-map-engine.js` + `app/js/korok-layer.js`**：Canvas 折线绘制新增 `arrow: true` 自适应方向箭头（按屏幕像素间距排布并避让两端图标），为双克洛格运输线与单克洛格追光/花朵/树桩挑战线统一开启方向箭头。
-- **小修（2026-12-10，任务流程点判层与 #39 攻略完善）**：修正 `tools/build_task_plan.py` `classify_3d` 地表高海拔点被天空栅格误吞的问题（`#39 发现古代都市鼓隆提亚！？`、`#29 消失于雪山的女王` 流程点归正为地上 `layer: 18`），并完善 `#39` 中英文攻略要点（`app/data/task-plan.js` / `app/data/guides/quests_guide.js` / `quests_side.json`，`SW_VER = v1.9.4-172`）。
+- **小修（2026-12-10，任务卡片与全库任务流程点校准）**：修正 `tools/build_task_plan.py` `classify_3d` 地表高海拔点被天空栅格误吞的问题（`#39 发现古代都市鼓隆提亚！？`、`#29 消失于雪山的女王` 流程点归正为地上 `layer: 18`），完善 `#39` 中英文攻略要点；补齐全库 253 任务流程点体检中发现的 2 处图层偏差（`#49 超高难度的死亡之山赛道！` 归正地上 `[18]`、`#17 来自太古的指引` 补全天空起点 `[20, 18, 19]`）；任务卡片 `前置条件`/`后续解锁` 为空时改为整栏隐藏（`app/js/task/task-card.js` / `app/data/task-plan.js` / `app/data/guides/quests_guide.js`，`SW_VER = v1.9.4-173`）。
 
 ---
 

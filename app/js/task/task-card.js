@@ -90,11 +90,8 @@
    *   指向不在库内的解锁目标（那种更没法用进度格表达）。
    */
   function reqsHtml(t) {
-    /* V2.5.0（老大 2026-10-11）：无前置显示「无」——前置条件区块恒定存在 */
-    if (!t.reqs || !t.reqs.length) {
-      var isEn = window.I18N && window.I18N.getLang() === 'en';
-      return section('前置条件', '<ul class="tk-list"><li class="tk-dash">' + (isEn ? 'None' : '无') + '</li></ul>');
-    }
+    /* 2026-12-10（老大定）：无前置时隐藏整栏，避免全库 151 条无前置任务占无效高度 */
+    if (!t.reqs || !t.reqs.length) return '';
     var D = global.TaskData;
     /* ★ V2.5.0（老大 2026-10-11）：不再按任务链过滤前置。
      *   任务链板块已从卡片去掉渲染（chainHtml 保留待复用），
@@ -133,11 +130,7 @@
       return '<li class="tk-flag tk-req' + (r.linkable && r.reqName ? ' tk-req-link' : '') +
         '">' + esc(rText) + '</li>';
     });
-    if (!items.length) {
-      /* V2.5.0（老大 2026-10-11）：无前置显示「无」，不再用「—」 */
-      var isEn = window.I18N && window.I18N.getLang() === 'en';
-      return section('前置条件', '<ul class="tk-list"><li class="tk-dash">' + (isEn ? 'None' : '无') + '</li></ul>');
-    }
+    if (!items.length) return '';
     return section('前置条件', collapsibleListHtml(items));
   }
 
@@ -301,11 +294,8 @@
   /* 解锁的后续任务 */
   function unlockHtml(t) {
     var D = global.TaskData;
-    if (!t.unlockList || !t.unlockList.length) {
-      /* V2.5.0（老大 2026-10-11）：无后续显示「无」，不再用「—」 */
-      var isEn = window.I18N && window.I18N.getLang() === 'en';
-      return section('后续解锁', '<ul class="tk-list"><li class="tk-dash">' + (isEn ? 'None' : '无') + '</li></ul>');
-    }
+    /* 2026-12-10（老大定）：无后续解锁时隐藏整栏，避免全库 201 条无后续任务占无效高度 */
+    if (!t.unlockList || !t.unlockList.length) return '';
     var links = [], extraCnt = 0;
     t.unlockList.forEach(function (r) {
       /* ★ V2.5.0（老大 2026-10-11）：任务链板块已去掉渲染，
@@ -330,10 +320,7 @@
         '<span class="tk-none2">' + (isEn ? ' (Not in quest list)' : '（不在任务板块）') + '</span></li>');
     }
     var items = links;
-    if (!items.length) {
-      var isEn = window.I18N && window.I18N.getLang() === 'en';
-      return section('后续解锁', '<ul class="tk-list"><li class="tk-dash">' + (isEn ? 'None' : '无') + '</li></ul>');
-    }
+    if (!items.length) return '';
     return section('后续解锁', collapsibleListHtml(items));
   }
 
