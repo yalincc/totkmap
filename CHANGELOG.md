@@ -31,6 +31,7 @@
 
 - **`app/js/live.js`**：收到有效 `(gx, gy, gz)` 时统一走前端 `calcClientLayer()` 判层，修正 `inClientSkyPoly(wz, wx)` 轴序写反的历史隐患并补齐 `250m` 3D 标点优先级与 `≥750m` 高空兜底；新增 `applyClientShrineHold()` 前端神庙入口冻结/解冻逻辑，与后端 `source === 'shrine'` 兼容互斥。
 - **`app/js/totk-map-engine.js` + `app/js/korok-layer.js`**：Canvas 折线绘制新增 `arrow: true` 自适应方向箭头（按屏幕像素间距排布并避让两端图标），为双克洛格运输线与单克洛格追光/花朵/树桩挑战线统一开启方向箭头。
+- **小修（2026-12-10，任务流程点判层与 #39 攻略完善）**：修正 `tools/build_task_plan.py` `classify_3d` 地表高海拔点被天空栅格误吞的问题（`#39 发现古代都市鼓隆提亚！？`、`#29 消失于雪山的女王` 流程点归正为地上 `layer: 18`），并完善 `#39` 中英文攻略要点（`app/data/task-plan.js` / `app/data/guides/quests_guide.js` / `quests_side.json`，`SW_VER = v1.9.4-172`）。
 
 ---
 

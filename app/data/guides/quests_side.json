@@ -247,8 +247,8 @@
     "npc_en": "科普思",
     "start_zh": "完成前置任务后继续找到科普思对话",
     "start_en": "After completing 'The Ancient City Gorondia!', talk to Kopsha again at the tunnel entrance.",
-    "note_zh": "直接用究极手清理巨石就完了",
-    "note_en": "Use Ultrahand or a hammer weapon to clear away the giant boulders blocking the tunnel so Kopsha can proceed.",
+    "note_zh": "与科普思对话后跟随前往轨道，用究极手移开挡路巨石，将矿车装上风扇并带科普思滑行至南部采矿场终点，对话交付即可完成。",
+    "note_en": "Follow Dugby to the rails, clear the boulders blocking the track with Ultrahand, attach a Fan to the mine cart, and ride with him to the Southern Mine to complete the quest.",
     "reward_zh": [
       "大的佐纳乌能源"
     ],
