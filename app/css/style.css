@@ -2785,3 +2785,35 @@ path.area-cave-poly {
   .adv-opts { gap: 4px; }
   .adv-opts .st-opt { padding: 4px 4px; font-size: 11px; }
 }
+
+/* 完成标记隐藏分类：默认 2 行 + 折叠更多分类 */
+.set-pills-more {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(255, 255, 255, .1);
+}
+.set-pills-more[hidden] {
+  display: none !important;
+}
+.set-done-more-row {
+  margin-top: 6px;
+  display: flex;
+  justify-content: center;
+}
+.set-done-more-btn {
+  width: 100%;
+  padding: 4px 8px;
+  border: 1px solid rgba(234, 194, 126, .22);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, .04);
+  color: #cbb07a;
+  font-size: 11.5px;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.set-done-more-btn:hover {
+  background: rgba(234, 194, 126, .12);
+  border-color: rgba(234, 194, 126, .45);
+  color: #f3d79e;
+}

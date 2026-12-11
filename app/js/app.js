@@ -16,8 +16,9 @@
    * 重置默认（老大定）：图标 28、定位点 28、红色、不透明、完成标记显示。 */
   var DEF_HIDE_TYPES = {
     shrine: true, tower: true, root: true, korok: true, chest: true,
-    equip: true, sign: true, task: true, boss: true,
-    bubbul: true, cave: false
+    equip: true, sign: true, task: true, boss: true, bubbul: true,
+    well: true, fabric: true, sage: true, tmap: true, schematic: true, tear: true,
+    cave: false, chasm: false, temple: false, dispenser: false, fairy: false, bargainer: false
   };
   var SETTINGS = (function () {
     var DEF = {
@@ -714,8 +715,8 @@
     saveSelected();
   }
 
-  /* ---------------- 完成隐藏与尺寸分级规范（V2.5.2） ---------------- */
-  function getMarkerHideType(catName) {
+  /* ---------------- 完成隐藏与尺寸分级规范（V2.5.2 · 全存档项覆盖） ---------------- */
+  function getMarkerHideType(catName, m) {
     if (!catName) return null;
     if (catName === '神庙') return 'shrine';
     if (catName === '鸟望台') return 'tower';
@@ -729,7 +730,22 @@
     if (catName === '独眼巨人' || catName === '岩石巨人' || catName === '方块魔像' ||
         catName === '莫尔德拉吉克' || catName === '巨霸伽马' || catName === '古栗欧克') return 'boss';
     if (catName === '魔犹伊' || catName === '魔犹伊遗失物') return 'bubbul';
+    if (catName === '井') return 'well';
+    if (catName === '滑翔伞布料') return 'fabric';
+    if (catName === '贤者的遗志') return 'sage';
+    if (catName === '残旧的地图') return 'tmap';
+    if (catName === '设计图石板') return 'schematic';
+    if (catName === '龙之泪') return 'tear';
     if (catName === '洞穴入口') return 'cave';
+    if (catName === '地洞入口') return 'chasm';
+    if (catName === '神殿') return 'temple';
+    if (catName === '左纳乌制造机') return 'dispenser';
+    if (catName === '大妖精之泉') return 'fairy';
+    if (catName === '特殊NPC' && m) {
+      var nm = String(m.name || '');
+      if (nm.indexOf('魔人像') >= 0) return 'bargainer';
+      if (nm.indexOf('马神') >= 0) return 'fairy';
+    }
     return null;
   }
 
@@ -818,8 +834,8 @@
       if (m.korokStartId) continue;   // 营地图标由 korok-layer 画，不重复计数
       var isDone = !!state.done[m.id];
       var cat = cats[m.cat];
-      var hideType = cat ? getMarkerHideType(cat.name) : null;
-      /* V2.5.2：支持 9 大分类细分选择性隐藏已完成标点 */
+      var hideType = cat ? getMarkerHideType(cat.name, m) : null;
+      /* V2.5.2：支持全分类细分选择性隐藏已完成标点 */
       if (isDone && isDoneHidden(hideType)) continue;
       total++;
       if (isDone) done++;
@@ -913,7 +929,7 @@
       if (m.korokStartId) return;
       var isDone = !!state.done[m.id];
       var cat = cats[m.cat];
-      var hideType = cat ? getMarkerHideType(cat.name) : null;
+      var hideType = cat ? getMarkerHideType(cat.name, m) : null;
       /* V2.5.2：已完成细分隐藏判断 */
       if (isDone && isDoneHidden(hideType)) return;
       if (state.filter === 'done' && !isDone) return;
@@ -3042,9 +3058,8 @@
       });
       var subWrap = $('setDoneSubWrap');
       if (subWrap) subWrap.style.display = (SETTINGS.doneMode === 'hide') ? 'block' : 'none';
-      var pills = $('setDonePills');
-      if (pills && SETTINGS.hideDoneTypes) {
-        pills.querySelectorAll('.set-pill').forEach(function (p) {
+      if (subWrap && SETTINGS.hideDoneTypes) {
+        subWrap.querySelectorAll('.set-pill[data-type]').forEach(function (p) {
           var t = p.dataset.type;
           p.classList.toggle('on', !!SETTINGS.hideDoneTypes[t]);
         });
@@ -3410,10 +3425,10 @@
       });
     });
 
-    /* V2.5.2：9 大分类细分隐藏胶囊与快捷全选/清空 */
-    var pillsWrap = $('setDonePills');
-    if (pillsWrap) {
-      pillsWrap.querySelectorAll('.set-pill').forEach(function (p) {
+    /* V2.5.2+：全存档分类细分隐藏胶囊、折叠更多分类与快捷全选/清空 */
+    var subWrapEl = $('setDoneSubWrap');
+    if (subWrapEl) {
+      subWrapEl.querySelectorAll('.set-pill[data-type]').forEach(function (p) {
         p.addEventListener('click', function () {
           var t = p.dataset.type;
           if (!SETTINGS.hideDoneTypes) SETTINGS.hideDoneTypes = Object.assign({}, DEF_HIDE_TYPES);
@@ -3425,6 +3440,23 @@
           if (window.TaskPanel && window.TaskPanel.render) window.TaskPanel.render();
           if (window.KorokLayer && window.KorokLayer.render) window.KorokLayer.render();
         });
+      });
+    }
+    var moreBtn = $('setDoneMoreBtn');
+    var moreBox = $('setDonePillsMore');
+    if (moreBtn && moreBox) {
+      var updateMoreBtnText = function (open) {
+        var key = open ? 'settings.lessCats' : 'settings.moreCats';
+        var fb = open ? '收起 ▴' : '更多分类 (12) ▾';
+        moreBtn.setAttribute('data-i18n', key);
+        moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        moreBtn.textContent = (window.I18N && window.I18N.t) ? window.I18N.t(key, fb) : fb;
+      };
+      moreBtn.addEventListener('click', function () {
+        var open = moreBox.hasAttribute('hidden');
+        if (open) moreBox.removeAttribute('hidden');
+        else moreBox.setAttribute('hidden', '');
+        updateMoreBtnText(open);
       });
     }
 
@@ -4811,7 +4843,7 @@
         saveDone(true);
         buildCatalogPanel();
         updateCount();
-        if (state.filter !== 'all') renderMarkers();
+        if (state.filter !== 'all' || SETTINGS.doneMode === 'hide') renderMarkers();
         if (window.KorokLayer && window.KorokLayer.render) window.KorokLayer.render();
 
         // 若用户在收集模式下手动点击「取消完成」，导航目标立刻跟随切回当前标点
