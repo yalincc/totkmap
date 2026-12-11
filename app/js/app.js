@@ -63,7 +63,7 @@
   var AREA_SKY = window.TOTK_AREA_SKY || [];
   var AREA_DEPTHS = window.TOTK_AREA_DEPTHS || [];
 
-  var VERSION = 'TOTKMAP V3.0.8';
+  var VERSION = 'TOTKMAP V3.0.9';
   /* V2.8 克洛格谜题类型中文名（兜底；正式文案走 i18n 的 korok.type.*）
    * 由 tools/build_korok_info.py 依据 ROMFS 克洛格 actor 自动标注，
    * 分类参考游民星空「呀哈哈机关解密方法汇总」。 */
@@ -694,6 +694,10 @@
     delete state.selected[75];
     delete state.selected[98];
     delete state.selected[120];
+    delete state.selected[228];
+    delete state.selected[175];
+    delete state.selected[202];
+    delete state.selected[216];
   }
   /* 该层是否已经由用户选过（区别于"默认兜底"） */
   function hasUserSelection(l) {

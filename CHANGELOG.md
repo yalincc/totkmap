@@ -7,6 +7,17 @@
 > **摘要块 = 发布正文**：每个版本开头那段「摘要」就是 GitHub Release 正文的内容源，发布时直接复制，
 > 不另起炉灶改写。规范见 [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md)（V2.7.0 起生效，旧版本不回填）。
 
+## TOTKMAP V3.0.9 — 完成标记隐藏全量补齐、左侧分类精简与即时刷新修复（2026-12-11）
+
+> **摘要（Release 正文用这几条 · TOTKmap V3.0.9）**
+> - 显示设置「完成标记隐藏」补齐全部可存档同步的分类
+> - 优化左侧分类及修复偶尔无法隐藏完成标记的bug
+
+- **完成标记隐藏全量补齐（`app/index.html` / `app/css/style.css` / `app/js/app.js` / `app/data/i18n/{zh,en}.js`）**：`DEF_HIDE_TYPES` 与 `getMarkerHideType()` 扩充至全部 22 项存档可检测分类，设置卡片默认展示前 2 行常用 10 项，点击「更多分类 (12)」展开其余 12 项；修复手动点击卡片「标记完成 / 取消完成」时未判断 `SETTINGS.doneMode === 'hide'` 导致图标未即时显隐的 Bug。
+- **左侧分类精简（`app/data/markers.js` / `app/data/catalogs.js` / `app/js/app.js`）**：物理移除烹饪点（`cat=228`，62 条）与升级素材（`cat=175/216`，18 条）并清零老用户残留勾选，地底「设计图石板」（`cat=190`，45 条）统一归入「收集」分组；递增 `SW_VER = v1.9.4-178`。
+
+---
+
 ## TOTKnavi v4.0.2 — 存档同步新增 18 处滑翔伞布料、5 座神殿通关状态与 38 个四大神殿宝箱（2026-12-10）
 
 > **摘要（Release 正文用这几条 · TOTKnavi v4.0.2）**

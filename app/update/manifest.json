@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-10T22:35:34+0800",
+  "generated": "2026-12-11T17:30:35+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
     "version": "v4.0.2",
@@ -46,12 +46,11 @@
     "bytes": 21346707
   },
   "map": {
-    "version": "V3.0.8",
-    "build": "24830f12",
+    "version": "V3.0.9",
+    "build": "773582ec",
     "notes": [
-      "补全风、火、水、雷四大神殿共 38 个内部宝箱（并入三层「宝箱」分类，`Gc/Dc/Sc` 末尾顺延编号），附精确 3D 坐标并支持存档自动勾选",
-      "宝箱卡片「位置」栏清晰标出所属神殿与楼层（如 `风之神殿 · B2F`、`火之神殿 · 3F`），重叠点候选列表同步显示楼层，上下层一目了然",
-      "修复 18 处滑翔伞布料标点无法随存档同步的问题，并同步接入 5 座神殿主线通关状态自动勾绿"
+      "显示设置「完成标记隐藏」补齐全部可存档同步的分类",
+      "优化左侧分类及修复偶尔无法隐藏完成标记的bug"
     ],
     "files": [
       {
@@ -1851,8 +1850,8 @@
       },
       {
         "p": "css/style.css",
-        "h": "be32011b4ec323b944c713ea3871b3e6ba1a4a2731a2a283ba8f41dfe81aadf5",
-        "s": 84666
+        "h": "395fbef1fa2f50b0cd7d755cffd697fcae22f9fb12e6778023210c2a14e1a862",
+        "s": 85420
       },
       {
         "p": "data/area_cave.js",
@@ -1891,13 +1890,13 @@
       },
       {
         "p": "data/catalogs.js",
-        "h": "f14858cfb4cd6162f22e19da69f0b21dcfc02d886c09c8028cb06e682966fb3d",
-        "s": 25197
+        "h": "5ae71c1309c4f6613f83996b894bf8e65fe764eb38c46817d969825900760b98",
+        "s": 25195
       },
       {
         "p": "data/changelog.js",
-        "h": "6cf4a6324b7c2199135c88956b734077b044c3ca958ececf16c9a722787578b2",
-        "s": 11284
+        "h": "f69aadf93a18fdc72b7eb116c0128f8654742090c649614a10075c1c3bce180c",
+        "s": 11540
       },
       {
         "p": "data/chest_trigger.js",
@@ -1986,8 +1985,8 @@
       },
       {
         "p": "data/i18n/en.js",
-        "h": "21512c003caa06830bcf286aefbd598ab5ab3fe58d8e4adc9154f2a43f6e2ba2",
-        "s": 26927
+        "h": "38d77ee459004c18254507a9feb4b6eb0d160b782af0be927ab708ecaf917cca",
+        "s": 27335
       },
       {
         "p": "data/i18n/markers_en.js",
@@ -2006,8 +2005,8 @@
       },
       {
         "p": "data/i18n/zh.js",
-        "h": "d8ff7cc10b57de4b667c5cbd2223d08309408a794ddd542677923eea724be86d",
-        "s": 27774
+        "h": "a3b9ecf369ffd9f52d4a4799bdd46ddc702069367ca30e4d41092495dc9cf2ea",
+        "s": 28185
       },
       {
         "p": "data/korok_challenge_paths.js",
@@ -2036,8 +2035,8 @@
       },
       {
         "p": "data/markers.js",
-        "h": "8fef1c2faec9f4cc42f3287efa91f893bba4b91df877321567cc3d62c84573e4",
-        "s": 760285
+        "h": "884c921634439fe3e1950e7ca9955afd7d096d3356c28bc34127aab8b6627fc9",
+        "s": 749369
       },
       {
         "p": "data/mat-names.js",
@@ -2101,8 +2100,8 @@
       },
       {
         "p": "index.html",
-        "h": "dd7707a808f491e0660e91c372d750a250b3d9e502fd6d5a38c2346c15a89c47",
-        "s": 44200
+        "h": "4c53568c6a5ca192c11fbd22587db3f3c8c846f18cd54d370214cf22f86165e0",
+        "s": 45741
       },
       {
         "p": "js/adv-settings.js",
@@ -2111,8 +2110,8 @@
       },
       {
         "p": "js/app.js",
-        "h": "51443ee4d160528ee94acf403ee43cf7ce1871d8e65fde76ed89f008f74e9528",
-        "s": 258937
+        "h": "d656ceeda30ea0bf2880fc7bbd2f2066cceef4d9200bc9e14d7a22589eeb92cd",
+        "s": 260796
       },
       {
         "p": "js/armor/armor-enhance.js",
@@ -2251,7 +2250,7 @@
       },
       {
         "p": "sw.js",
-        "h": "c5452ae34c5f0baca7c193741377724ef8b0e6ed88e23cbc9134bfd86498ab8f",
+        "h": "4fbfdfd9294860321b1e353559b8e7940905450ab62af7c357ff3a7d107a37bd",
         "s": 4394
       },
       {
@@ -5241,7 +5240,7 @@
       }
     ],
     "count": 1037,
-    "bytes": 38485350,
+    "bytes": 38479661,
     "filesUrl": "https://totk.yalin.site/",
     "urlMode": "path"
   }
