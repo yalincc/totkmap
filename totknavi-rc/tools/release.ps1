@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     totknavi-rc 一键构建 → 白名单打包 → 生成更新清单 → 哈希自检脚本。
 
@@ -253,5 +253,17 @@ print(f"MANIFEST OK: nav={man['nav']['version']} build={man['nav'].get('build')}
 
 & python -c $verifyScript $updOut $stageDir $navZip $pkgZip $withMapFlag
 if ($LASTEXITCODE -ne 0) { throw "发布产物自检未通过！" }
+
+# 同步一份最新 exe 到本地测试目录 release\TOTKNavi-Debug（若未运行占用）
+$debugDir = Join-Path $relDir "TOTKNavi-Debug"
+if (Test-Path $debugDir) {
+    try {
+        Copy-Item $guiExe  (Join-Path $debugDir "totknavi.exe") -Force
+        Copy-Item $coreExe (Join-Path $debugDir "totknavi-core.exe") -Force
+        Write-Host "已同步最新 exe 到测试目录：$debugDir" -ForegroundColor Green
+    } catch {
+        Write-Warning "同步到 $debugDir 跳过（可能正在运行中）：$_"
+    }
+}
 
 Write-Host "`n全部完成！产物位于 $relDir，清单位于 $updOut" -ForegroundColor Green

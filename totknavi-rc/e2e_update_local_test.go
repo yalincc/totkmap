@@ -21,6 +21,11 @@ func TestE2EUpdateLocalServer(t *testing.T) {
 	}
 	writeFile(t, filepath.Join(work, "data", "progress_points.json"), "OLD-PROGRESS-POINTS")
 	writeFile(t, filepath.Join(work, "data", "save_stats.json"), "OLD-SAVE-STATS")
+	// 完整离线地图（含 index.html 与三层底图瓦片 → 判定已安装离线地图包，允许增量更新）
+	writeFile(t, filepath.Join(work, "app", "index.html"), "OLD-MAP-INDEX")
+	for _, layer := range []string{"ground", "sky", "depths"} {
+		writeFile(t, filepath.Join(work, "app", "tiles_obj", layer, "3", "0_0.webp"), "TILE")
+	}
 
 	// 新版内容（与 RELEASE/update/files 里的 blob 一致）
 	newNav := map[string]string{
@@ -158,9 +163,15 @@ func TestE2EUpdateLocalServer(t *testing.T) {
 	if len(backs) == 0 {
 		t.Fatal("应有备份目录")
 	}
-	bk, _ := os.ReadFile(filepath.Join(backs[0], "data", "progress_points.json"))
-	if string(bk) != "OLD-PROGRESS-POINTS" {
-		t.Fatalf("备份内容应是旧文件，实际 %q", bk)
+	foundOldNav := false
+	for _, b := range backs {
+		if bk, err := os.ReadFile(filepath.Join(b, "data", "progress_points.json")); err == nil && string(bk) == "OLD-PROGRESS-POINTS" {
+			foundOldNav = true
+			break
+		}
+	}
+	if !foundOldNav {
+		t.Fatalf("备份目录 %v 中未找到旧文件 data/progress_points.json", backs)
 	}
 	t.Logf("APPLY OK: 重启后新内容生效、旧文件进备份 %s", filepath.Base(backs[0]))
 
@@ -182,6 +193,49 @@ func TestE2EUpdateLocalServer(t *testing.T) {
 	}
 	t.Logf("CORRUPT OK: 哈希不符被拒、工作目录未动：%v", err)
 	t.Logf("E2E ALL OK: 检查→导航更新→地图更新→重启落地→备份→损坏拒绝，全流程通")
+}
+
+// 独立版（无本地离线地图或缺少 tiles_obj 三层瓦片）不提示也不允许更新 map，防止灌入残缺 app/ 导致黑屏。
+func TestStandaloneSkipsMapUpdate(t *testing.T) {
+	work := t.TempDir()
+	var srv *httptest.Server
+	srv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasPrefix(r.URL.Path, "/manifest.json") {
+			m := map[string]any{
+				"schema":   1,
+				"filesUrl": srv.URL + "/files/",
+				"map": map[string]any{
+					"version":  "V9.9.9",
+					"filesUrl": srv.URL + "/app/",
+					"urlMode":  "path",
+					"files": []map[string]any{
+						{"p": "index.html", "h": shaBytes([]byte("NEW-INDEX")), "s": len("NEW-INDEX")},
+					},
+				},
+			}
+			w.Header().Set("Content-Type", "application/json")
+			json.NewEncoder(w).Encode(m)
+			return
+		}
+		http.NotFound(w, r)
+	}))
+	defer srv.Close()
+	t.Setenv("TOTKNAVI_UPDATE_BASE", srv.URL+"/")
+
+	a := testApp(t, work)
+	a.UpdateCheck()
+	waitUpd(t, a, 10*time.Second)
+	st := a.UpdateState()
+	if st["mapReady"] != false {
+		t.Fatalf("独立版无离线地图时 mapReady 应为 false，实际 %v", st["mapReady"])
+	}
+	res := a.UpdateStart("map")
+	if res["ok"] != false {
+		t.Fatalf("独立版调用 UpdateStart(map) 应被拒绝，实际 %v", res)
+	}
+	if _, err := os.Stat(filepath.Join(work, "app", "index.html")); !os.IsNotExist(err) {
+		t.Fatalf("不应往独立版目录写入残缺 app/index.html")
+	}
 }
 
 func waitUpd(t *testing.T, a *App, timeout time.Duration) {

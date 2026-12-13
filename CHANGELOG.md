@@ -7,6 +7,18 @@
 > **摘要块 = 发布正文**：每个版本开头那段「摘要」就是 GitHub Release 正文的内容源，发布时直接复制，
 > 不另起炉灶改写。规范见 [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md)（V2.7.0 起生效，旧版本不回填）。
 
+## TOTKnavi v4.0.4 — 修复独立版黑屏并新增连接页地图来源切换（2026-12-13）
+
+> **摘要（Release 正文用这几条 · TOTKnavi v4.0.4）**
+> - 修复独立版误下载离线地图空文件夹bug
+> - 优化更新的未安装离线地图包的更新逻辑
+> - 「连接」页新增「地图来源」切换，支持本地与在线地图间切换
+
+- **独立版防误下残缺 `app/` 与自动回退在线（`totknavi-rc/updater.go` / `overlay_types.go` / `frontend/src/views/AdvancedView.vue`）**：新增 `hasLocalMap()` 同时校验 `index.html` 与三层底图瓦片 `tiles_obj/`；独立版（无完整离线包）检查更新不再置 `mapReady = true`、`UpdateStart("map")` 后端拦截拒载、更新页显示「未安装」；`resolveMapURL()` 同步改用 `hasLocalMap()`，已误下残缺 `app/` 的用户升级后自动回退在线地图。
+- **「连接」页新增「地图来源」切换（`totknavi-rc/frontend/src/views/AdvancedView.vue`）**：对齐 BOTWmap，在「连接」Tab 顶部新增「优先本地 / 在线」切换，与小窗设置共用配置。
+
+---
+
 ## TOTKnavi v4.0.3 — PC 版 L1 多链共识锁死与滑翔伞布料永久同步（2026-12-13）
 
 > **摘要（Release 正文用这几条 · TOTKnavi v4.0.3）**

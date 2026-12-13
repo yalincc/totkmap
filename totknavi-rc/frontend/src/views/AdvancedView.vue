@@ -180,6 +180,11 @@ async function saveMapDir() {
 function openMapDir() {
   try { window.go?.main?.App?.OpenMapDir?.() } catch (e) { openAppDir() }
 }
+async function setMapSource(src) {
+  if (core.overlay.config.source === src) return
+  await core.updateOverlayConfig({ source: src })
+  showToast(src === 'online' ? '已切换为在线地图' : '已切换为优先本地地图')
+}
 // 当前存档落在哪个目录（用于高亮"在干活"的那一行）
 const activeDirKey = computed(() => {
   // core 直接上报存档所属平台，最可靠
@@ -342,20 +347,17 @@ const navPill = computed(() => {
 })
 const mapPill = computed(() => {
   const u = core.upd
+  if (!u.tilesInstalled) return '未安装'
   if (u.mapReady && u.mapVersion) {
-    return `${u.mapLocal || '未下载'} → ${u.mapVersion}`
+    return `${u.mapLocal || '已安装'} → ${u.mapVersion}`
   }
-  const base = u.mapLocal || (u.mapVersion && !u.mapReady ? u.mapVersion : '')
-  if (!base) return '未下载'
-  return u.tilesInstalled ? base : `${base}（缺底图瓦片）`
+  return u.mapLocal || u.mapVersion || '已安装'
 })
 const mapDesc = computed(() => {
   const u = core.upd
   if (u.kind === 'map') return updText.value
-  const hasMap = !!(u.mapLocal || (u.mapVersion && !u.mapReady))
-  if (hasMap && !u.tilesInstalled) return '已装地图数据，缺 41MB 底图瓦片（断网无底图，请下载整合包）'
-  if (hasMap && u.tilesInstalled) return '地图与底图瓦片齐全，断网也能用'
-  return '只含地图数据与图标（不含 41MB 瓦片），完全断网建议下整合包'
+  if (!u.tilesInstalled) return '仅离线整合包需要更新；当前自动使用在线地图，离线使用请下载整合包'
+  return '地图与底图瓦片齐全，断网也能用'
 })
 // 地图按钮：没检查过给「检查更新」，检查过且已最新才显示「已是最新」
 const mapChecked = computed(() => !!core.upd.checkedAt && !!core.upd.mapVersion)
@@ -621,6 +623,16 @@ function copyText(t) {
         <div class="adv-scroll">
           <div class="card">
             <div class="row">
+              <span class="row-lbl">地图来源</span>
+              <div class="row-ctl">
+                <span class="zoom-pills">
+                  <button class="zoom-pill" :class="{ active: core.overlay.config.source !== 'online' }" @click="setMapSource('local')">优先本地</button>
+                  <button class="zoom-pill" :class="{ active: core.overlay.config.source === 'online' }" @click="setMapSource('online')">在线</button>
+                </span>
+                <span class="hint">打开地图与浮窗共用，无离线包自动用在线</span>
+              </div>
+            </div>
+            <div class="row">
               <span class="row-lbl">本地端口</span>
               <div class="row-ctl">
                 <input class="field mono" :value="endpoint.replace(':','')" readonly style="width:72px; text-align:center; flex:0 0 72px;" />
@@ -700,7 +712,8 @@ function copyText(t) {
               <span class="act-leader"></span>
               <div class="card-actions">
                 <button v-if="mapNotes.length" class="text-link" @click="openNotes('map')">更新内容</button>
-                <button v-if="core.upd.mapReady" class="sm-btn primary act-btn" :disabled="updBusy" @click="doUpdate('map')">下载</button>
+                <button v-if="!core.upd.tilesInstalled" class="sm-btn act-btn" disabled>未安装</button>
+                <button v-else-if="core.upd.mapReady" class="sm-btn primary act-btn" :disabled="updBusy" @click="doUpdate('map')">立即更新</button>
                 <button v-else-if="mapChecked" class="sm-btn act-btn" disabled>已是最新</button>
                 <button v-else class="sm-btn act-btn" :disabled="updBusy" @click="checkUpd">检查更新</button>
               </div>

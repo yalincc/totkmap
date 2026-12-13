@@ -224,11 +224,23 @@ def main():
         with io.open(p, encoding="utf-8") as f:
             return [ln.strip() for ln in f if ln.strip()]
 
+    dst = os.path.join(out, "manifest.json")
+    prev_man = {}
+    if os.path.isfile(dst):
+        try:
+            with io.open(dst, encoding="utf-8") as f:
+                prev_man = json.load(f)
+        except Exception:
+            prev_man = {}
+
     man = {
         "schema": 1,
         "generated": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "filesUrl": a.base_url if a.base_url.endswith("/") else a.base_url + "/",
     }
+    for keep_k in ("nav", "map", "tiles"):
+        if keep_k in prev_man:
+            man[keep_k] = prev_man[keep_k]
 
     nav_notes = read_notes(a.nav_notes_file)
     if not nav_notes and a.nav_notes_from_changelog:

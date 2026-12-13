@@ -1,6 +1,8 @@
 package main
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -74,5 +76,18 @@ func TestResolveOverlayURLFallbackToOnline(t *testing.T) {
 	u, src = a.resolveOverlayURL("local")
 	if u != onlineMapURL || src != "online" {
 		t.Fatalf("expected fallback to online when no local map, got %q (%q)", u, src)
+	}
+
+	// 优先本地且仅有残缺 app/index.html（缺 tiles_obj 三层瓦片）-> 自动回退在线
+	appDir := filepath.Join(dir, "app")
+	if err := os.MkdirAll(appDir, 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(appDir, "index.html"), []byte("<html></html>"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	u, src = a.resolveOverlayURL("local")
+	if u != onlineMapURL || src != "online" {
+		t.Fatalf("expected fallback to online when tiles_obj missing, got %q (%q)", u, src)
 	}
 }

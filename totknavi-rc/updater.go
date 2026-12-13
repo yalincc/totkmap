@@ -392,6 +392,18 @@ func hasLocalTiles(mapRoot string) bool {
 	return true
 }
 
+// hasLocalMap 检测离线地图目录是否具备完整本地地图（index.html + 三层底图瓦片）。
+func hasLocalMap(mapRoot string) bool {
+	if mapRoot == "" {
+		return false
+	}
+	st, err := os.Stat(filepath.Join(mapRoot, "index.html"))
+	if err != nil || st.IsDir() {
+		return false
+	}
+	return hasLocalTiles(mapRoot)
+}
+
 // OpenMapDir 打开当前生效的离线地图目录（不存在时回退打开程序目录）。
 func (a *App) OpenMapDir() string {
 	target := a.mapRoot()
@@ -434,7 +446,8 @@ func (a *App) UpdateCheck() map[string]any {
 			need, b := localPlan(a.navRoot(), m.Nav, true)
 			navNeed, navBytes = len(need), b
 		}
-		if m.Map != nil {
+		localMapOK := hasLocalMap(a.mapRoot())
+		if m.Map != nil && localMapOK {
 			need, b := localPlan(a.mapRoot(), m.Map, false)
 			mapNeed, mapBytes = len(need), b
 		}
@@ -470,21 +483,22 @@ func (a *App) UpdateCheck() map[string]any {
 				navLocalBuild = m.Nav.Build
 			}
 		}
-		if m.Map != nil && mapNeed == 0 {
+		if !localMapOK {
+			mapLocal = ""
+		} else if m.Map != nil && mapNeed == 0 {
 			mapLocal = m.Map.Version
 		} else if mapLocal == "" {
-			if _, e := os.Stat(filepath.Join(a.mapRoot(), "index.html")); e == nil {
-				mapLocal = "已安装"
-			}
+			mapLocal = "已安装"
 		}
 
 		// 更新判定只对应版本号：线上版本严格大于本地版本且有变化文件才提示更新（绝不触发同版本或降级更新）。
+		// 独立版（本地无完整离线地图包/瓦片）不提示也不更新 app/，避免灌入无瓦片的残缺地图导致黑屏。
 		navReady := m.Nav != nil && compareSemVer(m.Nav.Version, navLocal) > 0 && navNeed > 0
 		mapReady := false
-		if m.Map != nil && mapNeed > 0 {
-			if mapLocal == "" || mapLocal == "已安装" {
+		if localMapOK && m.Map != nil && mapNeed > 0 {
+			if mapLocal == "已安装" {
 				mapReady = true
-			} else {
+			} else if mapLocal != "" {
 				mapReady = compareSemVer(m.Map.Version, mapLocal) > 0
 			}
 		}
@@ -541,6 +555,10 @@ func (a *App) UpdateStart(kind string) map[string]any {
 	sec := upd.man.Nav
 	root := a.navRoot()
 	if kind == "map" {
+		if !hasLocalMap(a.mapRoot()) {
+			upd.mu.Unlock()
+			return map[string]any{"ok": false, "error": "未安装离线地图包，无需更新（离线使用请下载整合包）"}
+		}
 		sec, root = upd.man.Map, a.mapRoot()
 	}
 	if sec == nil {

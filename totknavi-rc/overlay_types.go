@@ -181,13 +181,7 @@ func (a *App) resolveMapURL(source string, mini bool, syncDisplay bool, shape st
 	base := onlineMapURL
 	actualSource = "online"
 	if source != "online" {
-		hasLocal := false
-		if idx := filepath.Join(a.mapRoot(), "index.html"); idx != "" {
-			if st, err := os.Stat(idx); err == nil && !st.IsDir() {
-				hasLocal = true
-			}
-		}
-		if hasLocal {
+		if hasLocalMap(a.mapRoot()) {
 			port := probeCorePort()
 			if port == 0 {
 				// 按需拉起 L0 HTTP 服务（不带 --autostart，不触发内存定位）
