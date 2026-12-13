@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "generated": "2026-12-11T17:30:35+0800",
+  "generated": "2026-12-13T16:56:43+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
-    "version": "v4.0.2",
-    "build": "40414de2",
+    "version": "v4.0.3",
+    "build": "07fca2a2",
     "notes": [
-      "新增 18 处滑翔伞布料背包自动扫描同步（支持单布料及卡库达+莱尼尔双布料标点），地图打开即自动勾绿",
-      "新增 5 座神殿（风/火/水/雷/魂）主线通关状态自动同步",
-      "同步内置最新 `explore_save_map.js`，联动支持风/火/水/雷四大神殿 38 个内部宝箱自动同步（`1,296 → 1,334`）"
+      "PC 版升级多链共识选链与锁死单链，解决定位几分钟后偶发卡在原地的问题",
+      "重新探测支持降权轮换备用链，填坐标校准优先秒锁配置单无需走动",
+      "修复滑翔伞布料交给染色坊后存档同步变回未完成的问题"
     ],
     "files": [
       {
@@ -28,12 +28,12 @@
       },
       {
         "p": "totknavi-core.exe",
-        "h": "df67281dda4de1bfb728a90a7982d33303b78e3107bc32f628bdd7b3f94ff8e9",
-        "s": 8243712
+        "h": "04bfc1e94955e5f9f637435ae3e00b0c23c28d847dbf2af8096cbf67439bda6f",
+        "s": 8258048
       },
       {
         "p": "totknavi.exe",
-        "h": "15b56456e2eea86cf677eb47ef324869c2567fefcdb5c4b5c5b52862f86eabe6",
+        "h": "9574818c93f248bb49b60a276af2eed67df1111645e0e8f2c6649825c8a7b350",
         "s": 13033472
       },
       {
@@ -43,14 +43,15 @@
       }
     ],
     "count": 6,
-    "bytes": 21346707
+    "bytes": 21361043
   },
   "map": {
-    "version": "V3.0.9",
-    "build": "773582ec",
+    "version": "V3.0.10",
+    "build": "f92b0a91",
     "notes": [
-      "显示设置「完成标记隐藏」补齐全部可存档同步的分类",
-      "优化左侧分类及修复偶尔无法隐藏完成标记的bug"
+      "校准全图 18 座女神雕像，补齐渔村、沙漠、忘却神殿与龙头岛",
+      "新增「魔人像」独立分类（地上 1 + 地底 6）及天空 12 处「古代石碑」",
+      "修复滑翔伞布料交给染色坊后重新显示为未完成的问题"
     ],
     "files": [
       {
@@ -732,6 +733,16 @@
         "p": "assets/armor/Armor_230_Upper.png",
         "h": "400cd45490f829dbf29dd7a18bc51430d73ac22faee2ecc1df046bf09a590523",
         "s": 25234
+      },
+      {
+        "p": "assets/icons/ancient_tablet.png",
+        "h": "9415c21d6772717feec5931ae96a86a417d648f2ee9103cf5524fbbf46178b00",
+        "s": 7349
+      },
+      {
+        "p": "assets/icons/bargainer_statue.png",
+        "h": "8e03cdf09fe90d4aeaf70c816cde7a896f58dba79b21b8576058e2fc0ea94d64",
+        "s": 12424
       },
       {
         "p": "assets/icons/battery_refinery.png",
@@ -1890,13 +1901,13 @@
       },
       {
         "p": "data/catalogs.js",
-        "h": "5ae71c1309c4f6613f83996b894bf8e65fe764eb38c46817d969825900760b98",
-        "s": 25195
+        "h": "ded297ed640bc754cb0f0b0e989bda8ced62f533cb8a6fabc2a4541f2d06f255",
+        "s": 25642
       },
       {
         "p": "data/changelog.js",
-        "h": "f69aadf93a18fdc72b7eb116c0128f8654742090c649614a10075c1c3bce180c",
-        "s": 11540
+        "h": "5a3ec6f77d3c24a030aef87f8b17e10933b2883f78ff7bb42f6cfd50a347511c",
+        "s": 11918
       },
       {
         "p": "data/chest_trigger.js",
@@ -1985,13 +1996,13 @@
       },
       {
         "p": "data/i18n/en.js",
-        "h": "38d77ee459004c18254507a9feb4b6eb0d160b782af0be927ab708ecaf917cca",
-        "s": 27335
+        "h": "f858e91af818dc18afbe39b04cf4e2a7708366b7485966612b3e0cd1542308dc",
+        "s": 27416
       },
       {
         "p": "data/i18n/markers_en.js",
-        "h": "f6e721406847a07dc440537f3d5a43047411d1e9d68bf92714515a037b3f7b1b",
-        "s": 89170
+        "h": "0cb2530468f70e89bdce8c8706c009041d5446f07319a97c974a7848104e9d2b",
+        "s": 90092
       },
       {
         "p": "data/i18n/names_en.js",
@@ -2035,8 +2046,8 @@
       },
       {
         "p": "data/markers.js",
-        "h": "884c921634439fe3e1950e7ca9955afd7d096d3356c28bc34127aab8b6627fc9",
-        "s": 749369
+        "h": "a3a8508846c561613f2a6485d3b7d12be65ccdb549ad8aabdd66662407a02b24",
+        "s": 753494
       },
       {
         "p": "data/mat-names.js",
@@ -2100,8 +2111,8 @@
       },
       {
         "p": "index.html",
-        "h": "4c53568c6a5ca192c11fbd22587db3f3c8c846f18cd54d370214cf22f86165e0",
-        "s": 45741
+        "h": "611a51acb461eaadda95ec1a522bbd0a7f2d775acbe6d60935706d8fbbcf92a4",
+        "s": 45742
       },
       {
         "p": "js/adv-settings.js",
@@ -2110,8 +2121,8 @@
       },
       {
         "p": "js/app.js",
-        "h": "d656ceeda30ea0bf2880fc7bbd2f2066cceef4d9200bc9e14d7a22589eeb92cd",
-        "s": 260796
+        "h": "0d7e532b154cf90c0d3f07560993d2a308925b369e7adaabc22f8a58d2da8702",
+        "s": 260797
       },
       {
         "p": "js/armor/armor-enhance.js",
@@ -2170,8 +2181,8 @@
       },
       {
         "p": "js/save-parser.js",
-        "h": "7aebe478ef488d7b825423f475fb60ef512b528e06ad1fb3da868e672fc0f7ef",
-        "s": 25381
+        "h": "3e565500c5507d4bee515516422a537c2d0518673203ef8549ba8d9d0546ef4b",
+        "s": 26037
       },
       {
         "p": "js/save-writer.js",
@@ -2225,7 +2236,7 @@
       },
       {
         "p": "profiles/index.json",
-        "h": "355f8939f8df00bce0a5a48df6535a190e2103daa896b8a5cffef58eee315dbe",
+        "h": "2a2618881feadf5651befcac4339e22c0aa9589049fe566a74214e7b511dde93",
         "s": 2056
       },
       {
@@ -2250,7 +2261,7 @@
       },
       {
         "p": "sw.js",
-        "h": "4fbfdfd9294860321b1e353559b8e7940905450ab62af7c357ff3a7d107a37bd",
+        "h": "6192c1e6156919ac08e1a3f50669154ca88b070a282c92b21cb91cd4b5d94164",
         "s": 4394
       },
       {
@@ -5239,8 +5250,8 @@
         "s": 4422
       }
     ],
-    "count": 1037,
-    "bytes": 38479661,
+    "count": 1039,
+    "bytes": 38506045,
     "filesUrl": "https://totk.yalin.site/",
     "urlMode": "path"
   }

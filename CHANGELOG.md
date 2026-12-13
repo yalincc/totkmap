@@ -7,6 +7,30 @@
 > **摘要块 = 发布正文**：每个版本开头那段「摘要」就是 GitHub Release 正文的内容源，发布时直接复制，
 > 不另起炉灶改写。规范见 [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md)（V2.7.0 起生效，旧版本不回填）。
 
+## TOTKnavi v4.0.3 — PC 版 L1 多链共识锁死与滑翔伞布料永久同步（2026-12-13）
+
+> **摘要（Release 正文用这几条 · TOTKnavi v4.0.3）**
+> - PC 版升级多链共识选链与锁死单链，解决定位几分钟后偶发卡在原地的问题
+> - 重新探测支持降权轮换备用链，填坐标校准优先秒锁配置单无需走动
+> - 修复滑翔伞布料交给染色坊后存档同步变回未完成的问题
+
+- **PC L1 多链共识锁死（`totknavi-rc/core/l1_lock.go` / `l1_lock_test.go` / `scan_totk.go` / `tracker_pc_loop.go` / `profile_pc.go` / `app/profiles/index.json`）**：锁定时按堆对象去重多链共识投票（≤1m 同组），锁后每拍只读当前链不抢锁，读失败时自动重选；手动「重新探测」将当前链会话内降权并轮换下一组，填坐标校准走配置单快路径免走动；将 `1.4.3` 瞬态链 `0x3A4E6E0+0x50` 降至末尾；日志补齐 `[L1 · 0x... · N 票]`。
+- **滑翔伞布料永久同步（`totknavi-rc/core/progress_totk2.go`）**：`Obj_SubstituteCloth_*` 判定补充 `IsGet.<cloth> == 1` 永久标记，解决交染色坊后从背包移除变未完成。
+
+---
+
+## TOTKMAP V3.0.10 — 女神雕像校准、新增魔人像与 12 古代石碑及布料同步修复（2026-12-13）
+
+> **摘要（Release 正文用这几条 · TOTKmap V3.0.10）**
+> - 校准全图 18 座女神雕像，补齐渔村、沙漠、忘却神殿与龙头岛
+> - 新增「魔人像」独立分类（地上 1 + 地底 6）及天空 12 处「古代石碑」
+> - 修复滑翔伞布料交给染色坊后重新显示为未完成的问题
+
+- **全图标点校准与扩充（`app/data/markers.js` / `catalogs.js` / `i18n/{en,markers_en}.js` / `assets/icons/`）**：按 ROMFS `GoddesStatue` 校准全图 18 座女神雕像（删拉聂尔重复 `2752`，补齐沃托里村/格鲁德小镇/忘却神殿/龙头岛，`max_err=0m`）；新增「魔人像」分类（地上 `cat:250` 监视堡垒 1 + 地底 `cat:251` 迁入 6，`bargainer_statue.png`）及天空「古代石碑」分类（`cat:252` 12 座花形浮岛，`ancient_tablet.png`）。
+- **布料同步修复（`app/js/save-parser.js`）**：同步接入 `IsGet.Obj_SubstituteCloth_* == 1` 永久判定，递增 `SW_VER = v1.9.4-180`。
+
+---
+
 ## TOTKMAP V3.0.9 — 完成标记隐藏全量补齐、左侧分类精简与即时刷新修复（2026-12-11）
 
 > **摘要（Release 正文用这几条 · TOTKmap V3.0.9）**
