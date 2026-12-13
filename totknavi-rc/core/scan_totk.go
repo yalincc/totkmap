@@ -14,7 +14,6 @@ package main
 
 import (
 	"encoding/binary"
-	"fmt"
 	"math"
 	"sort"
 	"sync"
@@ -222,51 +221,31 @@ var knownStaticChains = []staticPtrChain{
 	{0x4723FF8, 0xA0},
 	{0x46992C8, 0x50},
 	{0x46CE048, 0x90},
-	// 1.4.3
-	{0x3A4E6E0, 0x50},
+	// 1.4.3（0x3A4E6E0+0x50 存在大世界为空/停更现象，Debug #44 降到最后）
 	{0x3A4EC80, 0x118},
 	{0x3A4EC80, 0x178},
+	{0x3A4E6E0, 0x50},
 }
 
 var lastStaticChainTag string
 
 // ptkReadStaticChain PC 重编译版主路径：通过主模块固定基址 0x7000000000 处的静态指针表
 // 直读林克真实坐标，零全内存扫描，无需存档锚点，开局秒锁。
+// 锁死定位（Debug #44）：已锁定 → 每拍只读这一条链；未锁定或读失败 → 多链共识重新选链（见 l1_lock.go）。
 func ptkReadStaticChain(h uintptr, mainBase uintptr) (pos [3]float32, targetAddr uintptr, ok bool) {
 	if mainBase == 0 {
 		return pos, 0, false
 	}
-	for _, chain := range activeStaticChains() {
-		pBytes := readMem(h, mainBase+chain.ptrOffset, 8)
-		if len(pBytes) < 8 {
-			continue
+	if l1HasLock {
+		if r, rok := readChainRaw(h, mainBase, l1Locked, 0); rok {
+			return r.pos, r.addr, true
 		}
-		heapPtr := uintptr(binary.LittleEndian.Uint64(pBytes))
-		if heapPtr == 0 || heapPtr < 0x100000000 {
-			continue
-		}
-		addr := heapPtr + chain.structOffset
-		// 防呆：若目标偏移处为 sead::LookAtCamera (mPos/mAt + mUp)，直接跳过
-		if addr >= 12 {
-			if probe := readMem(h, addr-12, 48); len(probe) == 48 && isLookAtCameraAt(probe, 12) {
-				continue
-			}
-		}
-		cBytes := readMem(h, addr, 12)
-		if len(cBytes) < 12 {
-			continue
-		}
-		x := math.Float32frombits(binary.LittleEndian.Uint32(cBytes[0:]))
-		zs := math.Float32frombits(binary.LittleEndian.Uint32(cBytes[4:]))
-		yn := math.Float32frombits(binary.LittleEndian.Uint32(cBytes[8:]))
-		if !pcPtkCoordOK(x, zs, yn) {
-			continue
-		}
-		lastStaticChainTag = fmt.Sprintf("0x%X+0x%X", chain.ptrOffset, chain.structOffset)
-		pos = [3]float32{x, -yn, zs - elevBias}
-		return pos, addr, true
 	}
-	return pos, 0, false
+	r, rok := l1Relock(h, mainBase)
+	if !rok {
+		return pos, 0, false
+	}
+	return r.pos, r.addr, true
 }
 
 // ptkRun28Length 统计以 28 字节 (12B 坐标 + 16B 单位四元数) 双向环形排布的连续有效帧数。

@@ -360,6 +360,8 @@ window.TOTK_I18N.en = {
   "cat.地洞入口": "Chasms",
   "cat.洞穴入口": "Caves",
   "cat.女神雕像": "Goddess Statues",
+  "cat.魔人像": "Bargainer Statues",
+  "cat.古代石碑": "Ancient Tablets",
   "cat.井": "Wells",
   "cat.图鉴": "Compendium",
   "cat.古代研究所": "Tech Labs",

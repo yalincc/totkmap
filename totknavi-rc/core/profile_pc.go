@@ -92,7 +92,6 @@ var builtinProfiles = []MemoryProfile{
 			{Lo: "0x100000000", Hi: "0x1A0000000"},
 		},
 		StaticChains: []StaticChainEntry{
-			{PtrOffset: "0x3A4E6E0", StructOffset: "0x50"},
 			{PtrOffset: "0x3A4EC80", StructOffset: "0x118"},
 			{PtrOffset: "0x3A4EC80", StructOffset: "0x178"},
 			{PtrOffset: "0x3A4FC48", StructOffset: "0xF0"},
@@ -102,6 +101,7 @@ var builtinProfiles = []MemoryProfile{
 			{PtrOffset: "0x3A62ED8", StructOffset: "0xC0"},
 			{PtrOffset: "0x3A63410", StructOffset: "0x58"},
 			{PtrOffset: "0x3A64660", StructOffset: "0x1E0"},
+			{PtrOffset: "0x3A4E6E0", StructOffset: "0x50"}, // Debug #44：大世界为空/停更，降到最后
 		},
 	},
 }
@@ -193,6 +193,7 @@ func listAvailableProfiles() []ProfileListItem {
 // selectProfileByID 手动切换当前生效的 L1 配置单（"auto" 恢复自动识别），并触发 L1 重读。
 func selectProfileByID(id string) (*MemoryProfile, bool) {
 	id = strings.TrimSpace(id)
+	l1ResetReq.Store(true) // 切换配置单：重新选链但不降权
 	if id == "" || strings.EqualFold(id, "auto") {
 		p := selectActiveProfile(0)
 		RequestRescan()

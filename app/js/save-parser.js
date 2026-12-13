@@ -423,6 +423,17 @@ var TOTKSaveParser = (function () {
             } else {
               if (val === 1) out[gid] = true;
             }
+          } else if (target.indexOf('Obj_SubstituteCloth_') === 0) {
+            /* 滑翔伞布料：交给染色坊后会从背包移除，需同时判永久标记 IsGet.<cloth> == 1 */
+            var fParts = target.split(',');
+            var allGot = fParts.length > 0;
+            for (var fi = 0; fi < fParts.length; fi++) {
+              var fp = fParts[fi].trim();
+              var inPouch = !!(pouchSet && pouchSet.has(fp));
+              var isGet = (typeof hash === 'function') && (hval(hash('IsGet.' + fp) >>> 0) === 1);
+              if (!inPouch && !isGet) { allGot = false; break; }
+            }
+            if (allGot) out[gid] = true;
           } else if (pouchSet) {
             if (target.indexOf(',') >= 0) {
               var parts = target.split(',');

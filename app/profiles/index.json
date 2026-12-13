@@ -39,7 +39,6 @@
         { "lo": "0x100000000", "hi": "0x1A0000000" }
       ],
       "staticChains": [
-        { "ptrOffset": "0x3A4E6E0", "structOffset": "0x50" },
         { "ptrOffset": "0x3A4EC80", "structOffset": "0x118" },
         { "ptrOffset": "0x3A4EC80", "structOffset": "0x178" },
         { "ptrOffset": "0x3A4FC48", "structOffset": "0xF0" },
@@ -48,7 +47,8 @@
         { "ptrOffset": "0x3A608C8", "structOffset": "0x1C0" },
         { "ptrOffset": "0x3A62ED8", "structOffset": "0xC0" },
         { "ptrOffset": "0x3A63410", "structOffset": "0x58" },
-        { "ptrOffset": "0x3A64660", "structOffset": "0x1E0" }
+        { "ptrOffset": "0x3A64660", "structOffset": "0x1E0" },
+        { "ptrOffset": "0x3A4E6E0", "structOffset": "0x50" }
       ]
     }
   ]

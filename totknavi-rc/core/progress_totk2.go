@@ -301,11 +301,15 @@ func buildDoneIds(p *parsedSave, em *exploreMap) ([]string, int) {
 			}
 
 			// 背包布料键名（Obj_SubstituteCloth_*，支持逗号分隔多布料标点）
+			// 交给染色坊后会从背包移除，同步检查永久标记 IsGet.<cloth> == 1
 			if strings.HasPrefix(target, "Obj_SubstituteCloth_") {
 				parts := strings.Split(target, ",")
 				allIn := len(parts) > 0
 				for _, pt := range parts {
-					if _, ok := fabricSet[strings.TrimSpace(pt)]; !ok {
+					key := strings.TrimSpace(pt)
+					_, inPouch := fabricSet[key]
+					v, hasFlag := p.hval(murmur3_32("IsGet."+key, 0))
+					if !inPouch && !(hasFlag && v == 1) {
 						allIn = false
 						break
 					}

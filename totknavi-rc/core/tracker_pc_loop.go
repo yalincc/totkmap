@@ -182,6 +182,9 @@ func RequestSetCoords(hud [3]float32) {
 // runTracker 追踪主循环（阻塞，直到进程退出或 ctx 取消）。
 func runTracker(ctx context.Context, p Platform, plat *totkpcPlatform, anchor *[3]float32, addr uintptr, onTick tickFn) {
 	h := p.Handle()
+	l1ResetLock()
+	l1ResetReq.Store(false)
+	l1ResetLock() // 新定位会话：清空 L1 锁定与降权
 
 	lockedAddr := addr
 	var cands []pcPtkHit
@@ -233,6 +236,7 @@ func runTracker(ctx context.Context, p Platform, plat *totkpcPlatform, anchor *[
 			if verified {
 				prof := deepCalibrateAndSave(p, plat, lockedAddr)
 				if prof != nil && len(prof.StaticChains) > 0 {
+					l1ResetLock() // 新配置单生效，重新共识选链
 					if sPos, sAddr, sOk := ptkReadStaticChain(h, mainBase); sOk {
 						usingStaticChain = true
 						lockedAddr = sAddr
@@ -283,6 +287,23 @@ func runTracker(ctx context.Context, p Platform, plat *totkpcPlatform, anchor *[
 			logEvent("  [WAIT] 未提供坐标且无存档锚点，直接启动全进程扩大范围扫描...")
 		}
 
+		// 快路径：填了坐标 → 先在配置单链中找与坐标吻合的组直接锁定（停更链坐标对不上自然被排除，免走动）
+		if hasHUD && mainBase != 0 {
+			if r, ok := l1LockByCoord(h, mainBase, hud, tol); ok {
+				usingStaticChain = true
+				lockedAddr = r.addr
+				verified = true
+				cands = nil
+				lostTicks, moveN, oscCount, stallTicks = 0, 0, 0, 0
+				prev, hasPrev, hasPrevPrev = r.pos, true, false
+				pstate.setGameStatus(true, p.PID(), lockedAddr)
+				pstate.bumpLock()
+				logEvent("  [OK] ★ 校准适配成功！已按坐标锁定 [L1 静态直读 · %s · %d 票] (%.1f, %.1f, %.1f)", lastStaticChainTag, l1LastVotes, r.pos[0], r.pos[1], r.pos[2])
+				onTick(r.pos, 0, false, true, "chain")
+				return
+			}
+		}
+
 		if hasTarget && mainBase != 0 {
 			rawChains := deepReverseStaticChainsByCoord(h, mainBase, targetHud, tol, deepScanCandChainCap)
 			if len(rawChains) > 0 {
@@ -318,8 +339,8 @@ func runTracker(ctx context.Context, p Platform, plat *totkpcPlatform, anchor *[
 			verified = true
 			usingStaticChain = true
 			pstate.setGameStatus(true, p.PID(), lockedAddr)
-			logEvent("  [OK] ★ 已锁定林克真身 [L1 静态直读 · %s · %s] (%.1f, %.1f, %.1f)，网页地图实时同步中",
-				getActiveProfile().Name, lastStaticChainTag, sPos[0], sPos[1], sPos[2])
+			logEvent("  [OK] ★ 已锁定林克真身 [L1 静态直读 · %s · %s · %d 票] (%.1f, %.1f, %.1f)，网页地图实时同步中",
+				getActiveProfile().Name, lastStaticChainTag, l1LastVotes, sPos[0], sPos[1], sPos[2])
 		} else {
 			// ② 降级前直接给预期和解决步骤，不让用户干等猜测
 			guideLogged = true
@@ -337,11 +358,12 @@ func runTracker(ctx context.Context, p Platform, plat *totkpcPlatform, anchor *[
 					logEvent("  [OK] ★ 自动扫描已锁定真身 0x%X，网页地图实时同步中", lockedAddr)
 					// 后台静默反推一次 L1 并持久化
 					if prof := deepCalibrateAndSave(p, plat, lockedAddr); prof != nil && len(prof.StaticChains) > 0 {
+						l1ResetLock()
 						if sPos, sAddr, sOk := ptkReadStaticChain(h, mainBase); sOk {
 							usingStaticChain = true
 							lockedAddr = sAddr
 							pstate.setGameStatus(true, p.PID(), lockedAddr)
-							logEvent("  [OK] ★ 已自动升阶至 [L1 静态直读] (%.1f, %.1f, %.1f)", sPos[0], sPos[1], sPos[2])
+							logEvent("  [OK] ★ 已自动升阶至 [L1 静态直读 · %s] (%.1f, %.1f, %.1f)", lastStaticChainTag, sPos[0], sPos[1], sPos[2])
 						}
 					}
 				} else {
@@ -365,8 +387,13 @@ func runTracker(ctx context.Context, p Platform, plat *totkpcPlatform, anchor *[
 			return
 		case <-reqRescanChan:
 			logEvent("  [WAIT] 正在重新探测角色位置...")
-			if sPos, sAddr, sOk := ptkReadStaticChain(h, mainBase); sOk {
-				lockedAddr = sAddr
+			if l1ResetReq.Swap(false) {
+				l1ResetLock() // 切换配置单触发：仅重新选链，不降权
+			}
+			// 手动重新探测 = 判定当前链错误：降到最后，再按多链共识重新选链
+			if sr, sOk := l1DemoteAndRelock(h, mainBase); sOk {
+				sPos := sr.pos
+				lockedAddr = sr.addr
 				verified = true
 				usingStaticChain = true
 				lostTicks = 0
@@ -376,7 +403,7 @@ func runTracker(ctx context.Context, p Platform, plat *totkpcPlatform, anchor *[
 				pstate.setGameStatus(true, p.PID(), lockedAddr)
 				pstate.bumpLock()
 				pstate.bumpRescan()
-				logEvent("  [OK] ★ 已重新锁定 [L1 静态直读] (%.1f, %.1f, %.1f)", sPos[0], sPos[1], sPos[2])
+				logEvent("  [OK] ★ 已重新锁定 [L1 静态直读 · %s · %d 票] (%.1f, %.1f, %.1f)", lastStaticChainTag, l1LastVotes, sPos[0], sPos[1], sPos[2])
 			} else {
 				var ref *[3]float32
 				if hasPrev && verified {
@@ -468,6 +495,7 @@ func runTracker(ctx context.Context, p Platform, plat *totkpcPlatform, anchor *[
 					pstate.setGameStatus(true, p.PID(), lockedAddr)
 					pstate.bumpLock()
 					buildAndSaveLocalProfile(p, plat, best.lastAddr, entries)
+					l1LockEntry(best.entry) // 锁死走动确认的最佳链
 					logEvent("  [OK] ★ 校准适配成功！已切换 [L1 静态直读] (%.1f, %.1f, %.1f)，网页地图实时同步中",
 						best.prevPos[0], best.prevPos[1], best.prevPos[2])
 					onTick(best.prevPos, 0, false, true, "chain")
@@ -590,6 +618,7 @@ func runTracker(ctx context.Context, p Platform, plat *totkpcPlatform, anchor *[
 						// 非 L1 模式验证通过 → 自动反算一次 L1 指针链并持久化
 						if !usingStaticChain {
 							if prof := deepCalibrateAndSave(p, plat, lockedAddr); prof != nil && len(prof.StaticChains) > 0 {
+								l1ResetLock()
 								if sPos, sAddr, sOk := ptkReadStaticChain(h, mainBase); sOk {
 									usingStaticChain = true
 									lockedAddr = sAddr
