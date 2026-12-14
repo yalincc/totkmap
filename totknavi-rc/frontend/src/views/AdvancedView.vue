@@ -356,7 +356,13 @@ const mapPill = computed(() => {
 const mapDesc = computed(() => {
   const u = core.upd
   if (u.kind === 'map') return updText.value
-  if (!u.tilesInstalled) return '仅离线整合包需要更新；当前自动使用在线地图，离线使用请下载整合包'
+  if (!u.tilesInstalled) {
+    if (u.mapCanInstall) {
+      const sz = u.mapInstallBytes ? `约 ${fmtMB(u.mapInstallBytes)}，` : ''
+      return `可选（${sz}含底图瓦片），安装后断网可用；不装默认用在线地图`
+    }
+    return '当前默认使用在线地图；点击「检查更新」可按需安装离线地图'
+  }
   return '地图与底图瓦片齐全，断网也能用'
 })
 // 地图按钮：没检查过给「检查更新」，检查过且已最新才显示「已是最新」
@@ -712,7 +718,9 @@ function copyText(t) {
               <span class="act-leader"></span>
               <div class="card-actions">
                 <button v-if="mapNotes.length" class="text-link" @click="openNotes('map')">更新内容</button>
-                <button v-if="!core.upd.tilesInstalled" class="sm-btn act-btn" disabled>未安装</button>
+                <button v-if="core.upd.pendingRestart && core.upd.kind === 'map'" class="sm-btn primary act-btn" @click="core.restartApp()">立即重启</button>
+                <button v-else-if="!core.upd.tilesInstalled && core.upd.mapCanInstall" class="sm-btn soft act-btn" :disabled="updBusy" @click="doUpdate('map')">安装离线地图</button>
+                <button v-else-if="!core.upd.tilesInstalled" class="sm-btn act-btn" :disabled="updBusy" @click="checkUpd">检查更新</button>
                 <button v-else-if="core.upd.mapReady" class="sm-btn primary act-btn" :disabled="updBusy" @click="doUpdate('map')">立即更新</button>
                 <button v-else-if="mapChecked" class="sm-btn act-btn" disabled>已是最新</button>
                 <button v-else class="sm-btn act-btn" :disabled="updBusy" @click="checkUpd">检查更新</button>

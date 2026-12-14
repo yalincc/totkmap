@@ -554,30 +554,61 @@ func (a *App) UpdateStart(kind string) map[string]any {
 
 	sec := upd.man.Nav
 	root := a.navRoot()
+	var tilesToDownload *updTiles
 	if kind == "map" {
-		if !hasLocalMap(a.mapRoot()) {
-			upd.mu.Unlock()
-			return map[string]any{"ok": false, "error": "未安装离线地图包，无需更新（离线使用请下载整合包）"}
-		}
 		sec, root = upd.man.Map, a.mapRoot()
+		if !hasLocalTiles(root) {
+			t := upd.man.Tiles
+			if t == nil || t.URL == "" {
+				upd.mu.Unlock()
+				return map[string]any{"ok": false, "error": "清单未提供底图瓦片包，请稍后重试或下载整合包"}
+			}
+			tilesToDownload = t
+		}
 	}
 	if sec == nil {
 		upd.mu.Unlock()
 		return map[string]any{"ok": false, "error": "清单里没有这一项"}
 	}
 	need, total := localPlan(root, sec, kind == "nav")
-	if len(need) == 0 {
+	if len(need) == 0 && tilesToDownload == nil {
 		upd.mu.Unlock()
 		return map[string]any{"ok": true, "uptodate": true}
 	}
+	grandBytes := total
+	grandFiles := len(need)
+	initMsg := "正在下载…"
+	if tilesToDownload != nil {
+		grandBytes += tilesToDownload.Size
+		grandFiles++
+		initMsg = "正在下载底图瓦片包…"
+	}
 	upd.busy, upd.kind, upd.phase = true, kind, "downloading"
-	upd.bytesDone, upd.bytesTotal = 0, total
-	upd.filesDone, upd.filesTotal = 0, len(need)
-	upd.msg, upd.errMsg = "正在下载…", ""
+	upd.bytesDone, upd.bytesTotal = 0, grandBytes
+	upd.filesDone, upd.filesTotal = 0, grandFiles
+	upd.msg, upd.errMsg = initMsg, ""
 	upd.mu.Unlock()
 
 	go func() {
-		err := a.runUpdate(kind, sec, root, need, total)
+		var err error
+		if tilesToDownload != nil {
+			err = a.downloadTilesToPending(tilesToDownload)
+			if err == nil {
+				upd.mu.Lock()
+				upd.filesDone++
+				if len(need) > 0 {
+					upd.msg = "正在下载地图文件…"
+				}
+				upd.mu.Unlock()
+			}
+		}
+		if err == nil && len(need) > 0 {
+			err = a.runUpdate(kind, sec, root, need, total)
+			if err != nil && tilesToDownload != nil {
+				// 任一步失败清理刚下的 tiles pending，避免残留半套离线包
+				_ = os.RemoveAll(filepath.Join(pendingRoot(a), "tiles"))
+			}
+		}
 		upd.mu.Lock()
 		upd.busy = false
 		if err != nil {
@@ -594,11 +625,16 @@ func (a *App) UpdateStart(kind string) map[string]any {
 				upd.navReady = false
 			} else {
 				upd.mapReady = false
+				if tilesToDownload != nil {
+					upd.tilesReady = false
+				}
 			}
 		}
 		upd.mu.Unlock()
 		if err != nil {
 			logToFile(a, "[update] apply failed: "+err.Error())
+		} else if tilesToDownload != nil {
+			logToFile(a, fmt.Sprintf("[update] %s + tiles(%s) downloaded -> %s", kind, tilesToDownload.Version, sec.Version))
 		} else {
 			logToFile(a, fmt.Sprintf("[update] %s updated to %s", kind, sec.Version))
 		}
@@ -607,31 +643,39 @@ func (a *App) UpdateStart(kind string) map[string]any {
 }
 
 // runUpdate 下载 → 校验 → 备份 → 替换；替换阶段出错按备份回滚。
+// downloadTilesToPending 下载并校验瓦片整包到 .update/pending/tiles/，写好 plan.json。
+func (a *App) downloadTilesToPending(t *updTiles) error {
+	dir := filepath.Join(pendingRoot(a), "tiles")
+	_ = os.RemoveAll(dir)
+	if err := os.MkdirAll(dir, 0755); err != nil {
+		return err
+	}
+	zipPath := filepath.Join(dir, "tiles.zip")
+	cli := &http.Client{Timeout: 0}
+	if err := downloadTo(cli, t.URL, zipPath, t.Size, func(n int64) {
+		upd.mu.Lock()
+		upd.bytesDone += n
+		upd.mu.Unlock()
+	}); err != nil {
+		_ = os.RemoveAll(dir)
+		return fmt.Errorf("下载瓦片包失败：%w", err)
+	}
+	h, herr := sha256File(zipPath)
+	if herr != nil || h != t.SHA256 {
+		_ = os.RemoveAll(dir)
+		return fmt.Errorf("瓦片包校验不通过（可能没下完整，重试即可）")
+	}
+	if err := writePlan(a, updPlan{Kind: "tiles", Version: t.Version,
+		Files: []string{"tiles.zip"}, Created: time.Now().Format(time.RFC3339)}); err != nil {
+		_ = os.RemoveAll(dir)
+		return err
+	}
+	return nil
+}
+
 // runTilesUpdate 下载瓦片整包到待应用区（不在运行中解压/替换）。
 func (a *App) runTilesUpdate(t *updTiles) {
-	dir := filepath.Join(a.workDir, ".update", "pending", "tiles")
-	_ = os.RemoveAll(dir)
-	err := os.MkdirAll(dir, 0755)
-	zipPath := filepath.Join(dir, "tiles.zip")
-	if err == nil {
-		cli := &http.Client{Timeout: 0}
-		err = downloadTo(cli, t.URL, zipPath, t.Size, func(n int64) {
-			upd.mu.Lock()
-			upd.bytesDone += n
-			upd.mu.Unlock()
-		})
-	}
-	if err == nil {
-		h, herr := sha256File(zipPath)
-		if herr != nil || h != t.SHA256 {
-			err = fmt.Errorf("瓦片包校验不通过（可能没下完整，重试即可）")
-			_ = os.Remove(zipPath)
-		}
-	}
-	if err == nil {
-		err = writePlan(a, updPlan{Kind: "tiles", Version: t.Version,
-			Files: []string{"tiles.zip"}, Created: time.Now().Format(time.RFC3339)})
-	}
+	err := a.downloadTilesToPending(t)
 
 	upd.mu.Lock()
 	upd.busy = false
@@ -905,8 +949,10 @@ func applyPending(a *App, p updPlan) error {
 // applyTiles 解压瓦片整包并整目录替换（目录改名，不逐文件覆盖——1 万个文件太慢）。
 func applyTiles(a *App, p updPlan) error {
 	pendingZip := filepath.Join(pendingRoot(a), "tiles", "tiles.zip")
-	target := filepath.Join(a.mapRoot(), "tiles_obj")
-	tmp := filepath.Join(a.workDir, ".update", "tiles-new")
+	mapRoot := a.mapRoot()
+	target := filepath.Join(mapRoot, "tiles_obj")
+	// 临时解压目录建在 mapRoot 同目录内，保证与 target 同盘符，避免跨盘符 os.Rename 报 EXDEV
+	tmp := filepath.Join(mapRoot, ".tiles-new")
 	_ = os.RemoveAll(tmp)
 	if err := os.MkdirAll(tmp, 0755); err != nil {
 		return err
@@ -921,29 +967,36 @@ func applyTiles(a *App, p updPlan) error {
 		return fmt.Errorf("瓦片包是空的")
 	}
 
-	backup := filepath.Join(a.workDir, ".update",
-		"backup-"+time.Now().Format("20060102-150405"), "tiles")
+	backup := filepath.Join(mapRoot, ".tiles-old-"+time.Now().Format("20060102-150405"))
+	hasOld := false
 	if _, err := os.Stat(target); err == nil {
-		_ = os.MkdirAll(filepath.Dir(backup), 0755)
 		if err := os.Rename(target, backup); err != nil {
 			_ = os.RemoveAll(tmp)
 			return fmt.Errorf("备份旧瓦片失败：%w", err)
 		}
+		hasOld = true
 	} else {
 		_ = os.MkdirAll(filepath.Dir(target), 0755)
 	}
 	if err := os.Rename(tmp, target); err != nil {
-		_ = os.Rename(backup, target) // 回滚
+		if hasOld {
+			_ = os.Rename(backup, target) // 回滚
+		}
+		_ = os.RemoveAll(tmp)
 		return fmt.Errorf("替换瓦片目录失败：%w", err)
 	}
+	if hasOld {
+		_ = os.RemoveAll(backup)
+	}
+
+	_ = os.RemoveAll(filepath.Join(pendingRoot(a), "tiles"))
+	_ = os.Remove(pendingRoot(a)) // 空了就顺手删掉
 
 	ap := readApplied(a)
 	ap.TilesVersion = p.Version
 	ap.AppliedAt = time.Now().Format(time.RFC3339)
-	ap.Pending = false
+	ap.Pending = hasPending(a)
 	writeApplied(a, ap)
-	_ = os.RemoveAll(filepath.Join(pendingRoot(a), "tiles"))
-	_ = os.Remove(pendingRoot(a)) // 空了就顺手删掉
 	upd.mu.Lock()
 	upd.tilesLocal, upd.tilesReady = p.Version, false
 	upd.mu.Unlock()
@@ -1178,14 +1231,22 @@ func copyFile(src, dst string) error {
 func (a *App) UpdateState() map[string]any {
 	upd.mu.Lock()
 	snap := upd.snapshotLocked()
+	hasRemoteFull := upd.man != nil && upd.man.Map != nil && upd.man.Tiles != nil && upd.man.Tiles.URL != ""
+	var installBytes int64
+	if hasRemoteFull {
+		installBytes = upd.man.Map.Bytes + upd.man.Tiles.Size
+	}
 	upd.mu.Unlock()
 	mr := a.mapRoot()
-	if snap["mapLocal"] == "" {
-		if _, err := os.Stat(filepath.Join(mr, "index.html")); err == nil {
-			snap["mapLocal"] = "已安装"
-		}
+	fullLocal := hasLocalMap(mr)
+	if !fullLocal {
+		snap["mapLocal"] = ""
+	} else if snap["mapLocal"] == "" {
+		snap["mapLocal"] = "已安装"
 	}
 	snap["tilesInstalled"] = hasLocalTiles(mr)
+	snap["mapCanInstall"] = !fullLocal && hasRemoteFull
+	snap["mapInstallBytes"] = installBytes
 	return snap
 }
 

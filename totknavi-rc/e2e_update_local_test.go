@@ -1,6 +1,8 @@
 package main
 
 import (
+	"archive/zip"
+	"bytes"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -235,6 +237,123 @@ func TestStandaloneSkipsMapUpdate(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(work, "app", "index.html")); !os.IsNotExist(err) {
 		t.Fatalf("不应往独立版目录写入残缺 app/index.html")
+	}
+}
+
+// 独立版一键安装完整离线地图（tiles.zip + map 串联下载 → 重启自动解压落地 → 再次检查不重下）。
+func TestStandaloneInstallFullOfflineMap(t *testing.T) {
+	// 构造包含三层瓦片的内存 tiles.zip
+	var zbuf bytes.Buffer
+	zw := zip.NewWriter(&zbuf)
+	for _, layer := range []string{"ground", "sky", "depths"} {
+		fw, err := zw.Create(layer + "/3/0_0.webp")
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, _ = fw.Write([]byte("WEBP-" + layer))
+	}
+	if err := zw.Close(); err != nil {
+		t.Fatal(err)
+	}
+	tilesBytes := zbuf.Bytes()
+	tilesHash := shaBytes(tilesBytes)
+
+	mapFiles := map[string]string{
+		"index.html":    "<html>TOTK</html>",
+		"js/engine.js":  "console.log('ok');",
+	}
+
+	var srv *httptest.Server
+	srv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case strings.HasPrefix(r.URL.Path, "/manifest.json"):
+			m := map[string]any{
+				"schema":   1,
+				"filesUrl": srv.URL + "/files/",
+				"map": map[string]any{
+					"version":  "V3.0.10",
+					"filesUrl": srv.URL + "/app/",
+					"urlMode":  "path",
+					"bytes":    len(mapFiles["index.html"]) + len(mapFiles["js/engine.js"]),
+					"files": []map[string]any{
+						{"p": "index.html", "h": shaBytes([]byte(mapFiles["index.html"])), "s": len(mapFiles["index.html"])},
+						{"p": "js/engine.js", "h": shaBytes([]byte(mapFiles["js/engine.js"])), "s": len(mapFiles["js/engine.js"])},
+					},
+				},
+				"tiles": map[string]any{
+					"version": "v1",
+					"url":     srv.URL + "/update/tiles.zip",
+					"sha256":  tilesHash,
+					"size":    len(tilesBytes),
+				},
+			}
+			w.Header().Set("Content-Type", "application/json")
+			_ = json.NewEncoder(w).Encode(m)
+		case r.URL.Path == "/update/tiles.zip":
+			_, _ = w.Write(tilesBytes)
+		case strings.HasPrefix(r.URL.Path, "/app/"):
+			name := strings.TrimPrefix(r.URL.Path, "/app/")
+			if b, ok := mapFiles[name]; ok {
+				_, _ = w.Write([]byte(b))
+				return
+			}
+			http.NotFound(w, r)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+	t.Setenv("TOTKNAVI_UPDATE_BASE", srv.URL+"/")
+
+	work := t.TempDir()
+	a := testApp(t, work)
+
+	// 1. 独立版检查更新：不打扰（mapReady=false），但允许手动安装（mapCanInstall=true）
+	a.UpdateCheck()
+	waitUpd(t, a, 10*time.Second)
+	st := a.UpdateState()
+	if st["mapReady"] != false {
+		t.Fatalf("独立版未装离线包时 mapReady 应为 false（不弹窗打扰），实际 %v", st["mapReady"])
+	}
+	if st["mapCanInstall"] != true {
+		t.Fatalf("清单含 map+tiles 时 mapCanInstall 应为 true，实际 %v", st["mapCanInstall"])
+	}
+
+	// 2. 点击「安装离线地图」：一次串联下载 tiles.zip + map
+	res := a.UpdateStart("map")
+	if res["ok"] != true {
+		t.Fatalf("一键安装离线地图应启动成功，实际 %v", res)
+	}
+	waitUpd(t, a, 10*time.Second)
+	st = a.UpdateState()
+	if st["phase"] != "done" || st["pendingRestart"] != true {
+		t.Fatalf("下载应完成并等待重启，实际 phase=%v pending=%v err=%v", st["phase"], st["pendingRestart"], st["error"])
+	}
+
+	// 3. 模拟重启落地：自动解压 tiles_obj 并写入 app/
+	if err := applyPendingAll(a); err != nil {
+		t.Fatalf("应用待更新失败：%v", err)
+	}
+	if !hasLocalMap(a.mapRoot()) {
+		t.Fatalf("重启落地后 hasLocalMap 应为 true（index.html + 三层瓦片齐全）")
+	}
+	for _, layer := range []string{"ground", "sky", "depths"} {
+		got, err := os.ReadFile(filepath.Join(work, "app", "tiles_obj", layer, "3", "0_0.webp"))
+		if err != nil || string(got) != "WEBP-"+layer {
+			t.Fatalf("瓦片层 %s 解压内容异常：got=%q err=%v", layer, got, err)
+		}
+	}
+	if hasPending(a) {
+		t.Fatalf("全部计划落地后不应再有 pending")
+	}
+
+	// 4. 装完再次检查更新：均为最新，不再重复下载
+	a.UpdateCheck()
+	waitUpd(t, a, 10*time.Second)
+	st = a.UpdateState()
+	if st["mapReady"] != false || st["tilesReady"] != false || st["tilesInstalled"] != true || st["mapCanInstall"] != false {
+		t.Fatalf("安装完成后状态异常：mapReady=%v tilesReady=%v tilesInstalled=%v mapCanInstall=%v",
+			st["mapReady"], st["tilesReady"], st["tilesInstalled"], st["mapCanInstall"])
 	}
 }
 

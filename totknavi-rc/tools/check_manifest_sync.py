@@ -120,6 +120,19 @@ def main():
         if act_s != exp_s or act_h != exp_h:
             mismatched.append((rel, exp_s, act_s, f"{exp_h[:8]}->{act_h[:8]}"))
 
+    # 4. 若 manifest.json 含 tiles 段，顺手校验 app/update/tiles.zip
+    tiles_sec = man.get("tiles")
+    if tiles_sec and tiles_sec.get("sha256"):
+        t_blobs = git_read_blobs(repo_root, ref, ["app/update/tiles.zip"])
+        t_data = t_blobs.get("app/update/tiles.zip")
+        if t_data is None:
+            mismatched.append(("update/tiles.zip", tiles_sec.get("size", 0), -1, "missing"))
+        else:
+            t_h = hashlib.sha256(t_data).hexdigest()
+            t_s = len(t_data)
+            if t_h != tiles_sec["sha256"] or t_s != tiles_sec.get("size", -1):
+                mismatched.append(("update/tiles.zip", tiles_sec.get("size", 0), t_s, f"{tiles_sec['sha256'][:8]}->{t_h[:8]}"))
+
     if missing_in_man or extra_in_man or mismatched:
         print("=" * 64, file=sys.stderr)
         print("[pre-push 拦截] app/ 与 app/update/manifest.json 不一致！", file=sys.stderr)

@@ -1,16 +1,15 @@
 #!/usr/bin/env python3
-"""pack_tiles.py — 把瓦片打成一个 zip（发布到 GitHub Release / 网盘）。
+"""pack_tiles.py — 将 app/tiles_obj/ 打包为单文件 app/update/tiles.zip（ZIP_STORED）。
 
-**重要**：瓦片目录里同一批瓦片有两种形态——
-  * `*.webp`  散装（10096 个，41MB）——离线包用它，双击 index.html 也能读
-  * `*.pack`  打包（6 个，41MB）+ `tiles_idx.js` 索引——给部署用（省文件数）
-两者内容重合，一起打进离线包会白白多一倍体积。所以默认只打 webp（mode=webp）。
+说明：
+- 瓦片均已是压缩格式（.webp / .png），使用 ZIP_STORED 原样打包，解压最快且零体积膨胀；
+- 压缩包内部路径为相对 tiles_obj/ 的路径（ground/...、sky/...、depths/...），
+  与 totknavi-rc/updater.go applyTiles() 直接解压替换 app/tiles_obj/ 的约定严格一致；
+- 确定性排序写入，保证同一批瓦片每次打包的 SHA-256 稳定一致。
 
 用法：
-  python pack_tiles.py --tiles-dir ../../app/assets/tiles --version v1.8.1 \\
-      --out ./out/tiles-v1.8.1.zip                 # 离线包：只要 webp
-  python pack_tiles.py ... --mode pack             # 部署用：pack + idx + 低倍 webp
-  python pack_tiles.py ... --mode all              # 两者都带（一般不要）
+  python totknavi-rc/tools/pack_tiles.py
+  python totknavi-rc/tools/pack_tiles.py --src app/tiles_obj --out app/update/tiles.zip
 """
 
 import argparse
@@ -19,75 +18,53 @@ import os
 import sys
 import zipfile
 
-# 已压过的格式：直接存，不 deflate（省时间，也不会变大）
-STORED_EXT = (".webp", ".png", ".jpg", ".jpeg")
-
-
-def keep(name, mode):
-    low = name.lower()
-    if mode == "all":
-        return True
-    if mode == "pack":
-        if low.endswith(".pack") or name == "tiles_idx.js":
-            return True
-        # pack 索引不覆盖 z1~z3，这几级仍要散装瓦片
-        return low.endswith(".webp") and low[:1] in ("1", "2", "3")
-    return low.endswith(".webp")
-
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--tiles-dir", required=True)
-    ap.add_argument("--version", required=True)
-    ap.add_argument("--out", required=True)
-    ap.add_argument("--mode", choices=("webp", "pack", "all"), default="webp",
-                    help="webp=离线包（默认，兼容双击）｜pack=部署用（省文件数）｜all=都带")
-    ap.add_argument("--quiet", action="store_true")
+    ap.add_argument("--src", default="app/tiles_obj", help="瓦片根目录（含 ground/sky/depths）")
+    ap.add_argument("--out", default="app/update/tiles.zip", help="输出 zip 路径")
     a = ap.parse_args()
 
-    root = os.path.abspath(a.tiles_dir)
-    if not os.path.isdir(root):
-        print("目录不存在：", root, file=sys.stderr)
-        return 2
+    src = os.path.abspath(a.src)
     out = os.path.abspath(a.out)
-    os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
+    if not os.path.isdir(src):
+        print(f"[FATAL] 找不到瓦片目录：{src}", file=sys.stderr)
+        return 1
 
-    n, total, skipped = 0, 0, 0
-    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
-        for dirpath, dirnames, filenames in os.walk(root):
-            dirnames.sort()
-            for fn in sorted(filenames):
-                full = os.path.join(dirpath, fn)
-                if not os.path.isfile(full):
-                    continue
-                if not keep(fn, a.mode):
-                    skipped += 1
-                    continue
-                rel = os.path.relpath(full, root).replace(os.sep, "/")
-                ext = os.path.splitext(fn)[1].lower()
-                if ext in STORED_EXT:
-                    z.write(full, rel, compress_type=zipfile.ZIP_STORED)
-                else:
-                    z.write(full, rel, compress_type=zipfile.ZIP_DEFLATED, compresslevel=6)
-                n += 1
-                total += os.path.getsize(full)
+    for layer in ("ground", "sky", "depths"):
+        probe = os.path.join(src, layer, "3", "0_0.webp")
+        if not os.path.isfile(probe):
+            print(f"[FATAL] 瓦片目录缺少必需层样本：{probe}", file=sys.stderr)
+            return 1
 
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    tmp = out + ".tmp"
+    files = []
+    for dp, dns, fns in os.walk(src):
+        dns.sort()
+        for fn in sorted(fns):
+            if fn in (".DS_Store", "Thumbs.db"):
+                continue
+            full = os.path.join(dp, fn)
+            if os.path.isfile(full):
+                rel = os.path.relpath(full, src).replace(os.sep, "/")
+                files.append((rel, full))
+    files.sort(key=lambda x: x[0])
+
+    with zipfile.ZipFile(tmp, "w", compression=zipfile.ZIP_STORED) as z:
+        for rel, full in files:
+            zi = zipfile.ZipInfo(rel, date_time=(2026, 1, 1, 0, 0, 0))
+            zi.compress_type = zipfile.ZIP_STORED
+            with open(full, "rb") as f:
+                z.writestr(zi, f.read())
+
+    os.replace(tmp, out)
     h = hashlib.sha256()
     with open(out, "rb") as f:
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
     size = os.path.getsize(out)
-
-    if not a.quiet:
-        print(f"tiles {a.version}（mode={a.mode}）: {n} 个文件 → {out}")
-        if skipped:
-            print(f"  跳过 {skipped} 个（另一种形态/非瓦片文件）")
-        print(f"  原始 {total/1048576:.1f} MB / 压缩后 {size/1048576:.1f} MB")
-        print(f"  sha256 {h.hexdigest()}")
-        print(f"  size   {size}")
-    if n == 0:
-        print("警告：一个文件都没打进去，检查 --mode 与目录", file=sys.stderr)
-        return 1
+    print(f"tiles.zip -> {out} ({len(files)} files, {size/1048576:.2f} MB, sha256={h.hexdigest()[:12]}...)")
     return 0
 
 

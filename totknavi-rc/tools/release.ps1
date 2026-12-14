@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     totknavi-rc 一键构建 → 白名单打包 → 生成更新清单 → 哈希自检脚本。
 
@@ -197,6 +197,14 @@ if ($MapVersion) {
         "--map-notes-from-changelog", (Join-Path $repoDir "CHANGELOG.md"),
         "--map-program", "TOTKmap",
         "--map-url-mode", "path"
+    )
+}
+$tilesZipPath = Join-Path $repoDir "app\update\tiles.zip"
+if (Test-Path $tilesZipPath) {
+    $genArgs += @(
+        "--tiles-zip", $tilesZipPath,
+        "--tiles-version", "v1",
+        "--tiles-url", "https://totk.yalin.site/update/tiles.zip"
     )
 }
 & python @genArgs
