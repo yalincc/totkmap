@@ -719,7 +719,7 @@ function copyText(t) {
               <div class="card-actions">
                 <button v-if="mapNotes.length" class="text-link" @click="openNotes('map')">更新内容</button>
                 <button v-if="core.upd.pendingRestart && core.upd.kind === 'map'" class="sm-btn primary act-btn" @click="restartNow">立即重启</button>
-                <button v-else-if="!core.upd.tilesInstalled" class="sm-btn act-btn" :disabled="updBusy" @click="checkUpd">检查更新</button>
+                <button v-else-if="!core.upd.tilesInstalled" class="sm-btn act-btn" disabled>检查更新</button>
                 <button v-else-if="core.upd.mapReady" class="sm-btn primary act-btn" :disabled="updBusy" @click="doUpdate('map')">立即更新</button>
                 <button v-else-if="mapChecked" class="sm-btn act-btn" disabled>已是最新</button>
                 <button v-else class="sm-btn act-btn" :disabled="updBusy" @click="checkUpd">检查更新</button>
