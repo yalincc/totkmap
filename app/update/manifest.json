@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated": "2026-12-14T18:53:32+0800",
+  "generated": "2026-12-14T19:16:45+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
     "version": "v4.1.0",
-    "build": "1b322d87",
+    "build": "882448bf",
     "notes": [
       "增强软件内「更新」页功能，导航版可下载完整离线地图包并解包。",
       "「连接」页新增「地图来源」切换，支持随时在优先本地与在线地图间切换",
@@ -29,13 +29,13 @@
       },
       {
         "p": "totknavi-core.exe",
-        "h": "7b4fdba1e89e08d79355d6ff11737af01772e377465ed7cdc38a70889f15854d",
+        "h": "fe2ea06e7ce8a6bf492fee2af939d2ba8d8fbc9b705f81463c7a0a82a3d20135",
         "s": 8258048
       },
       {
         "p": "totknavi.exe",
-        "h": "8e137514179fdac1f8a83df96ec615714bc805db4e2dcb9a94c6f165c7bae1dc",
-        "s": 13038592
+        "h": "8eb3347ded13d3af6a3c370ce62d5d14af3872bc7d23194539882cc5a36c7188",
+        "s": 13039104
       },
       {
         "p": "xnavi-mirror-v0.2.0.apk",
@@ -44,7 +44,7 @@
       }
     ],
     "count": 6,
-    "bytes": 21366163
+    "bytes": 21366675
   },
   "map": {
     "version": "V3.0.10",

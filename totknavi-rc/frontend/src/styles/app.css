@@ -404,6 +404,9 @@
     .hint { font-size: var(--fs-xs); color: var(--text-muted); white-space: nowrap; }
     .ver-pill { font-size: var(--fs-xs); padding: 1px 5px; border-radius: 5px; background: var(--subtle-bg); color: var(--text-secondary); border: 1px solid var(--border); font-weight: 500; }
     .ver-pill.new { background: var(--gold-soft); color: var(--gold); border-color: var(--gold-border); }
+    .ver-pill.pill-act { cursor: pointer; margin-left: 4px; font-family: inherit; transition: filter .12s; }
+    .ver-pill.pill-act:hover:not(:disabled) { filter: brightness(0.94); }
+    .ver-pill.pill-act:disabled { opacity: .55; cursor: not-allowed; }
     .ver-pill.ok { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
 
     .field {

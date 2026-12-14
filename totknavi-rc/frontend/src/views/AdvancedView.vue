@@ -713,13 +713,12 @@ function copyText(t) {
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l-6 3V6l6-3 6 3 6-3v15l-6 3-6-3z" /><path d="M9 3v15M15 6v15" /></svg>
               </span>
               <div class="card-headtext">
-                <div class="card-title">离线地图包 <span class="ver-pill mono" :class="{ new: core.upd.mapReady }">{{ mapPill }}</span></div>
+                <div class="card-title">离线地图包 <span class="ver-pill mono" :class="{ new: core.upd.mapReady }">{{ mapPill }}</span><button v-if="!core.upd.tilesInstalled && core.upd.mapCanInstall && !(core.upd.pendingRestart && core.upd.kind === 'map')" class="ver-pill new pill-act" :disabled="updBusy" @click="doUpdate('map')">下载安装</button></div>
               </div>
               <span class="act-leader"></span>
               <div class="card-actions">
                 <button v-if="mapNotes.length" class="text-link" @click="openNotes('map')">更新内容</button>
-                <button v-if="core.upd.pendingRestart && core.upd.kind === 'map'" class="sm-btn primary act-btn" @click="core.restartApp()">立即重启</button>
-                <button v-else-if="!core.upd.tilesInstalled && core.upd.mapCanInstall" class="sm-btn soft act-btn" :disabled="updBusy" @click="doUpdate('map')">安装离线地图</button>
+                <button v-if="core.upd.pendingRestart && core.upd.kind === 'map'" class="sm-btn primary act-btn" @click="restartNow">立即重启</button>
                 <button v-else-if="!core.upd.tilesInstalled" class="sm-btn act-btn" :disabled="updBusy" @click="checkUpd">检查更新</button>
                 <button v-else-if="core.upd.mapReady" class="sm-btn primary act-btn" :disabled="updBusy" @click="doUpdate('map')">立即更新</button>
                 <button v-else-if="mapChecked" class="sm-btn act-btn" disabled>已是最新</button>
