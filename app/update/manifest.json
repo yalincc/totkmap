@@ -1,14 +1,15 @@
 {
   "schema": 1,
-  "generated": "2026-12-14T15:30:34+0800",
+  "generated": "2026-12-14T18:53:32+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
-    "version": "v4.0.4",
-    "build": "65f71705",
+    "version": "v4.1.0",
+    "build": "1b322d87",
     "notes": [
-      "修复独立版误下载离线地图空文件夹bug",
-      "优化更新的未安装离线地图包的更新逻辑",
-      "「连接」页新增「地图来源」切换，支持本地与在线地图间切换"
+      "增强软件内「更新」页功能，导航版可下载完整离线地图包并解包。",
+      "「连接」页新增「地图来源」切换，支持随时在优先本地与在线地图间切换",
+      "PC 版升级多链共识锁死与降权轮换，解决定位偶发卡死、视角反向及视野掉锁卡顿",
+      "补齐 19 处滑翔伞布料永久同步（交染色坊后不掉完成态）与 5 座神殿通关进度同步"
     ],
     "files": [
       {
@@ -28,13 +29,13 @@
       },
       {
         "p": "totknavi-core.exe",
-        "h": "7412c510da1c96f7e6a468f044121fe92610a15625ee41db6af274305670983a",
+        "h": "7b4fdba1e89e08d79355d6ff11737af01772e377465ed7cdc38a70889f15854d",
         "s": 8258048
       },
       {
         "p": "totknavi.exe",
-        "h": "7cfb4b8d1e724a156eab4d0ca2e891488e7f2080fd002007d1684b0559fb072b",
-        "s": 13035008
+        "h": "8e137514179fdac1f8a83df96ec615714bc805db4e2dcb9a94c6f165c7bae1dc",
+        "s": 13038592
       },
       {
         "p": "xnavi-mirror-v0.2.0.apk",
@@ -43,7 +44,7 @@
       }
     ],
     "count": 6,
-    "bytes": 21362579
+    "bytes": 21366163
   },
   "map": {
     "version": "V3.0.10",
@@ -5254,5 +5255,11 @@
     "bytes": 38513223,
     "filesUrl": "https://totk.yalin.site/",
     "urlMode": "path"
+  },
+  "tiles": {
+    "version": "v1",
+    "url": "https://totk.yalin.site/update/tiles.zip",
+    "sha256": "cfc6196a253f4a451fd1a32e269eab049ecf84d5b3da718ce47e3dc79233e99b",
+    "size": 23212878
   }
 }

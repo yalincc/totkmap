@@ -171,6 +171,7 @@ TOTKmap-*-待确认.*
 *架构现状与建议.html
 app/assets/icons/_bak_*/
 *.zip
+!app/update/tiles.zip
 
 # 本次验收截图（screen/，本地留底不入库）
 screen/
