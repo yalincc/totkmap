@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated": "2026-12-14T19:23:12+0800",
+  "generated": "2026-12-14T19:26:49+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
     "version": "v4.1.0",
-    "build": "0cfd4b88",
+    "build": "0b527666",
     "notes": [
       "增强软件内「更新」页功能，导航版可下载完整离线地图包并解包。",
       "「连接」页新增「地图来源」切换，支持随时在优先本地与在线地图间切换",
@@ -29,12 +29,12 @@
       },
       {
         "p": "totknavi-core.exe",
-        "h": "50386387e0db229665b5336f12a9127194d945c980d335e2882827bed32996b7",
+        "h": "43f2e676d59221dba20cf5bbf0517fa702e57f6a60a706b50455235f99e67ddb",
         "s": 8258048
       },
       {
         "p": "totknavi.exe",
-        "h": "e226760dc8b4dc30ddaa1ef97eb15681d77b5397b3d0b232b561bfbf21893f14",
+        "h": "f3215928cf9aaab88f9e14bbbffcf330e3307fb533020955c90a9294dbfdb3b4",
         "s": 13039104
       },
       {

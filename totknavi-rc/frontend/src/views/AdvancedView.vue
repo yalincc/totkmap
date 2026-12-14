@@ -90,6 +90,11 @@ const EMU_OPTS = [
 const props = defineProps({ modelTab: { type: String, default: 'logs' } })
 const tab = ref(props.modelTab)
 watch(() => props.modelTab, v => { tab.value = v })
+watch(tab, v => {
+  if (v === 'update' && !core.upd.checkedAt && !core.upd.busy) {
+    core.checkUpdates().catch(() => {})
+  }
+})
 
 const lv = ref('all')
 const kw = ref('')
@@ -332,21 +337,30 @@ const updPct = computed(() => {
 const updText = computed(() => {
   const u = core.upd
   if (u.phase === 'checking') return '正在检查…'
-  if (u.phase === 'downloading') return `${u.filesDone}/${u.filesTotal} 个文件 · ${fmtMB(u.bytesDone)} / ${fmtMB(u.bytesTotal)}`
+  if (u.phase === 'downloading') {
+    const prefix = u.msg ? `${u.msg} ` : ''
+    if (u.msg && u.msg.includes('瓦片')) {
+      return `${prefix}${fmtMB(u.bytesDone)} / ${fmtMB(u.bytesTotal)}`
+    }
+    return `${prefix}${u.filesDone}/${u.filesTotal} 个文件 · ${fmtMB(u.bytesDone)} / ${fmtMB(u.bytesTotal)}`
+  }
   if (u.phase === 'applying') return '正在写入…（已下载完成）'
   if (u.phase === 'done') return u.msg || '更新完成'
   if (u.phase === 'error') return u.error || '更新失败'
   return u.msg || ''
 })
+const navPendingRestart = computed(() => !!(core.upd.pendingRestart && core.upd.kind !== 'map'))
+const mapPendingRestart = computed(() => !!(core.upd.pendingRestart && core.upd.kind === 'map'))
 const navPill = computed(() => {
   const u = core.upd
   const cur = u.navLocal || core.version.value || ''
-  if (u.pendingRestart && u.navVersion) return `${u.navVersion}（重启生效）`
+  if (navPendingRestart.value && u.navVersion) return `${u.navVersion}（重启生效）`
   if (u.navReady && u.navVersion) return `${cur} → ${u.navVersion}`
   return cur || u.navVersion || ''
 })
 const mapPill = computed(() => {
   const u = core.upd
+  if (mapPendingRestart.value) return `${u.mapVersion || '已下载'}（重启生效）`
   if (!u.tilesInstalled) return '未安装'
   if (u.mapReady && u.mapVersion) {
     return `${u.mapLocal || '已安装'} → ${u.mapVersion}`
@@ -361,20 +375,12 @@ const mapDesc = computed(() => {
       const sz = u.mapInstallBytes ? `约 ${fmtMB(u.mapInstallBytes)}，` : ''
       return `可选（${sz}含底图瓦片），安装后断网可用；不装默认用在线地图`
     }
-    return '当前默认使用在线地图；点击「检查更新」可按需安装离线地图'
+    return '当前默认使用在线地图；点上方「检查更新」后可下载安装离线地图'
   }
   return '地图与底图瓦片齐全，断网也能用'
 })
 // 地图按钮：没检查过给「检查更新」，检查过且已最新才显示「已是最新」
 const mapChecked = computed(() => !!core.upd.checkedAt && !!core.upd.mapVersion)
-// 瓦片：整包 zip（十多张 webp → 一百多 MB），只有版本变了才提示
-const tilesPill = computed(() => {
-  const u = core.upd
-  if (!u.tilesVersion && !u.tilesLocal) return '随程序自带'
-  if (u.tilesReady) return `${u.tilesLocal || '随程序自带'} → ${u.tilesVersion}`
-  return `${u.tilesVersion || u.tilesLocal}（已最新）`
-})
-const tilesSize = computed(() => core.upd.tilesBytes ? (core.upd.tilesBytes / 1048576).toFixed(0) + ' MB' : '')
 const navNotes = computed(() => core.upd.navNotes || [])
 const mapNotes = computed(() => core.upd.mapNotes || [])
 const modalNotes = computed(() => (notesKind.value === 'map' ? mapNotes.value : navNotes.value))
@@ -694,12 +700,12 @@ function copyText(t) {
               <span class="act-leader"></span>
               <div class="card-actions">
                 <button v-if="navNotes.length" class="text-link" @click="openNotes('nav')">更新内容</button>
-                <button v-if="core.upd.pendingRestart && !updBusy" class="sm-btn primary act-btn" @click="restartNow">立即重启</button>
+                <button v-if="navPendingRestart && !updBusy" class="sm-btn primary act-btn" @click="restartNow">立即重启</button>
                 <button v-else-if="core.upd.navReady" class="sm-btn primary act-btn" :disabled="updBusy" @click="doUpdate('nav')">立即更新</button>
                 <button v-else class="sm-btn act-btn" :disabled="updBusy" @click="checkUpd">检查更新</button>
               </div>
             </div>
-            <div class="upd-desc">{{ core.upd.kind === 'nav' ? updText : (core.upd.pendingRestart ? '已更新，重启程序生效' : '只下载有变化的文件，失败自动回滚') }}</div>
+            <div class="upd-desc">{{ core.upd.kind === 'nav' ? updText : (navPendingRestart ? '已更新，重启程序生效' : '只下载有变化的文件，失败自动回滚') }}</div>
             <div class="pad">
               <div class="prog-track" :class="{ on: updBusy && core.upd.kind === 'nav' }">
                 <div class="prog-fill" :style="{ width: (updBusy && core.upd.kind === 'nav' ? updPct : 0) + '%' }"></div>
@@ -713,12 +719,12 @@ function copyText(t) {
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l-6 3V6l6-3 6 3 6-3v15l-6 3-6-3z" /><path d="M9 3v15M15 6v15" /></svg>
               </span>
               <div class="card-headtext">
-                <div class="card-title">离线地图包 <span class="ver-pill mono" :class="{ new: core.upd.mapReady }">{{ mapPill }}</span><button v-if="!core.upd.tilesInstalled && core.upd.mapCanInstall && !(core.upd.pendingRestart && core.upd.kind === 'map')" class="ver-pill new pill-act" :disabled="updBusy" @click="doUpdate('map')">下载安装</button></div>
+                <div class="card-title">离线地图包 <span class="ver-pill mono" :class="{ new: core.upd.mapReady || mapPendingRestart }">{{ mapPill }}</span><button v-if="!core.upd.tilesInstalled && core.upd.mapCanInstall && !mapPendingRestart" class="ver-pill new pill-act" :disabled="updBusy" @click="doUpdate('map')">下载安装</button></div>
               </div>
               <span class="act-leader"></span>
               <div class="card-actions">
                 <button v-if="mapNotes.length" class="text-link" @click="openNotes('map')">更新内容</button>
-                <button v-if="core.upd.pendingRestart && core.upd.kind === 'map'" class="sm-btn primary act-btn" @click="restartNow">立即重启</button>
+                <button v-if="mapPendingRestart && !updBusy" class="sm-btn primary act-btn" @click="restartNow">立即重启</button>
                 <button v-else-if="!core.upd.tilesInstalled" class="sm-btn act-btn" disabled>检查更新</button>
                 <button v-else-if="core.upd.mapReady" class="sm-btn primary act-btn" :disabled="updBusy" @click="doUpdate('map')">立即更新</button>
                 <button v-else-if="mapChecked" class="sm-btn act-btn" disabled>已是最新</button>
