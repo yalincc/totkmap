@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-13T20:33:34+0800",
+  "generated": "2026-12-14T15:30:34+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
     "version": "v4.0.4",
@@ -47,7 +47,7 @@
   },
   "map": {
     "version": "V3.0.10",
-    "build": "f92b0a91",
+    "build": "97bdef53",
     "notes": [
       "校准全图 18 座女神雕像，补齐渔村、沙漠、忘却神殿与龙头岛",
       "新增「魔人像」独立分类（地上 1 + 地底 6）及天空 12 处「古代石碑」",
@@ -736,13 +736,13 @@
       },
       {
         "p": "assets/icons/ancient_tablet.png",
-        "h": "9415c21d6772717feec5931ae96a86a417d648f2ee9103cf5524fbbf46178b00",
-        "s": 7349
+        "h": "716fd4b7bde63c67440f1559fd6f0405460932342619183933ca4a6d8513879e",
+        "s": 15389
       },
       {
         "p": "assets/icons/bargainer_statue.png",
-        "h": "8e03cdf09fe90d4aeaf70c816cde7a896f58dba79b21b8576058e2fc0ea94d64",
-        "s": 12424
+        "h": "aca2f75115d0835d15994a33421da91cef875de097e06f499d3788afa3ed28b8",
+        "s": 11562
       },
       {
         "p": "assets/icons/battery_refinery.png",
@@ -5251,7 +5251,7 @@
       }
     ],
     "count": 1039,
-    "bytes": 38506045,
+    "bytes": 38513223,
     "filesUrl": "https://totk.yalin.site/",
     "urlMode": "path"
   }
