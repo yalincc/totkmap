@@ -187,7 +187,8 @@
       dock.id = 'cleanBottomDock';
       cleanCoordEl = document.createElement('span');
       cleanCoordEl.id = 'cleanCoordBar';
-      cleanCoordEl.textContent = '未定位';
+      cleanCoordEl.textContent = (window.I18N && window.I18N.t) ? window.I18N.t('ui.notLocated', '未定位') : '未定位';
+      cleanCoordEl.setAttribute('data-i18n', 'ui.notLocated');
       cleanRestoreBtn = document.createElement('button');
       cleanRestoreBtn.id = 'cleanRestoreBtn';
       cleanRestoreBtn.type = 'button';
@@ -212,14 +213,17 @@
     var el = ensureCleanBottomDock();
     if (!el) return;
     if (!p || !p.ok) {
-      el.textContent = '未定位';
+      el.textContent = (window.I18N && window.I18N.t) ? window.I18N.t('ui.notLocated', '未定位') : '未定位';
+      el.setAttribute('data-i18n', 'ui.notLocated');
       return;
     }
     var src = p.pos || p;
     var gx = Math.round(Number(src.gx) || 0);
     var gy = Math.round(Number(src.gy) || 0);
     var gz = Math.round(Number(src.gz) || 0);
-    var ly = p.layer === 20 ? '天空' : (p.layer === 19 ? '地下' : '地上');
+    var _tr = function (k, fb) { return (window.I18N && window.I18N.t) ? window.I18N.t(k, fb) : fb; };
+    var ly = p.layer === 20 ? _tr('layer.sky', '天空') : (p.layer === 19 ? _tr('layer.depths', '地下') : _tr('layer.surface', '地上'));
+    el.removeAttribute('data-i18n');
     el.textContent = ly + ' · ' + gx + ', ' + gy + ', ' + gz;
   };
 

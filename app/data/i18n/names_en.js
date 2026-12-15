@@ -2275,7 +2275,7 @@ window.TOTK_NAMES_EN = {
   "拖把": "Mop",
   "幻影头盔": "Phantom Helmet",
   "风之勇者裤子": "Trousers of the Wind",
-  "旅莱尼尔鞍": "Traveler's Saddle",
+  "旅人马鞍": "Traveler's Saddle",
   "费罗龙的爪子": "Farosh's Claw",
   "鲜奶": "Fresh Milk",
   "烤蛋": "Campfire Egg",
