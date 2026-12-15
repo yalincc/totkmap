@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-14T19:26:49+0800",
+  "generated": "2026-12-15T22:51:50+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
     "version": "v4.1.0",
@@ -47,12 +47,14 @@
     "bytes": 21366675
   },
   "map": {
-    "version": "V3.0.10",
-    "build": "97bdef53",
+    "version": "V3.1.0",
+    "build": "68764cd5",
     "notes": [
-      "校准全图 18 座女神雕像，补齐渔村、沙漠、忘却神殿与龙头岛",
-      "新增「魔人像」独立分类（地上 1 + 地底 6）及天空 12 处「古代石碑」",
-      "修复滑翔伞布料交给染色坊后重新显示为未完成的问题"
+      "新增「魔像」分类，三层 58 处按原版定位",
+      "统一分类名为官方中文，搜旧名仍能找到",
+      "校对声之记忆 240 条字幕，支持搜索直达",
+      "清除英文界面残留中文并补全英文说明",
+      "移除魂之神殿等重复区域文字标签"
     ],
     "files": [
       {
@@ -1882,8 +1884,8 @@
       },
       {
         "p": "data/areas.js",
-        "h": "43b28c9edf1945746281d3171fc8e4387d77976e50dc04b7e2c921e128d35de0",
-        "s": 100928
+        "h": "20920c83374a8f42c540e3298c90862de16a44a4b99c1cb1f399d00b3241bc68",
+        "s": 100365
       },
       {
         "p": "data/armor-upgrade.js",
@@ -1902,13 +1904,13 @@
       },
       {
         "p": "data/catalogs.js",
-        "h": "ded297ed640bc754cb0f0b0e989bda8ced62f533cb8a6fabc2a4541f2d06f255",
-        "s": 25642
+        "h": "0aca68aed8dfe4aee5811f3140fcd860c137df08f3a847b854eb1e25959cd784",
+        "s": 25161
       },
       {
         "p": "data/changelog.js",
-        "h": "5a3ec6f77d3c24a030aef87f8b17e10933b2883f78ff7bb42f6cfd50a347511c",
-        "s": 11918
+        "h": "b53e0bed349d78b42bd89e879cac54488a1690a894b834708dbaca560ed319be",
+        "s": 12413
       },
       {
         "p": "data/chest_trigger.js",
@@ -1997,18 +1999,18 @@
       },
       {
         "p": "data/i18n/en.js",
-        "h": "f858e91af818dc18afbe39b04cf4e2a7708366b7485966612b3e0cd1542308dc",
-        "s": 27416
+        "h": "32c6e643a039c8749cb0a0f9a1a1e23a1e7a2a6cce15c1c7cbdbc03bca8d5991",
+        "s": 27642
       },
       {
         "p": "data/i18n/markers_en.js",
-        "h": "0cb2530468f70e89bdce8c8706c009041d5446f07319a97c974a7848104e9d2b",
-        "s": 90092
+        "h": "4a80c092342e1123e9075957cb58ff79dc8a3e2f1e365b37f9bd43f6c68dea83",
+        "s": 91456
       },
       {
         "p": "data/i18n/names_en.js",
-        "h": "39a911fb463d7aa239b918379f0c38f9b4b5063787029141d2b73f1b26cfeee9",
-        "s": 138789
+        "h": "aabd8b66883a2ba6c97bf2d499125e8bd3d7450a1f81c1511c2277a8e4a87a8a",
+        "s": 138275
       },
       {
         "p": "data/i18n/shrines_guide_en.js",
@@ -2017,8 +2019,8 @@
       },
       {
         "p": "data/i18n/zh.js",
-        "h": "a3b9ecf369ffd9f52d4a4799bdd46ddc702069367ca30e4d41092495dc9cf2ea",
-        "s": 28185
+        "h": "ae147a3572b600171b88f50d3a333c50635d045a01c158ff8f97a9604f744259",
+        "s": 28414
       },
       {
         "p": "data/korok_challenge_paths.js",
@@ -2047,8 +2049,8 @@
       },
       {
         "p": "data/markers.js",
-        "h": "a3a8508846c561613f2a6485d3b7d12be65ccdb549ad8aabdd66662407a02b24",
-        "s": 753494
+        "h": "7663577ca5df80c3fc7001c5a47c56bfd9197055cc4ed95dbe15d35518b92070",
+        "s": 767200
       },
       {
         "p": "data/mat-names.js",
@@ -2112,8 +2114,8 @@
       },
       {
         "p": "index.html",
-        "h": "611a51acb461eaadda95ec1a522bbd0a7f2d775acbe6d60935706d8fbbcf92a4",
-        "s": 45742
+        "h": "6228cc802052ca8a48573a73748af5e6448337b7778e210f242564ada155e6ea",
+        "s": 46025
       },
       {
         "p": "js/adv-settings.js",
@@ -2122,8 +2124,8 @@
       },
       {
         "p": "js/app.js",
-        "h": "0d7e532b154cf90c0d3f07560993d2a308925b369e7adaabc22f8a58d2da8702",
-        "s": 260797
+        "h": "d8c50013bd8155b9c199ee53eccd05a2b8edbcc3f751c6e9ff87b9ff9c8f471e",
+        "s": 264657
       },
       {
         "p": "js/armor/armor-enhance.js",
@@ -2152,13 +2154,13 @@
       },
       {
         "p": "js/hud-sync.js",
-        "h": "dbcc99a99fb34016cb9bd79cdbcc3971cb33c07b0edb047c1b215d0ec86c52fc",
-        "s": 12456
+        "h": "b193d30de10f56791ab9e03d769702267302f5f515e27da6ff7916646cb63ede",
+        "s": 13066
       },
       {
         "p": "js/i18n.js",
-        "h": "c449814030cfd7533c902837c29761227c854f6a87d31a1d300ea45c80f0b4dc",
-        "s": 15987
+        "h": "93c64fa2df08a1675bb4fcf9d22f42f7803da8121d9aed392321dd105eeebfd5",
+        "s": 16097
       },
       {
         "p": "js/korok-layer.js",
@@ -2182,8 +2184,8 @@
       },
       {
         "p": "js/save-parser.js",
-        "h": "3e565500c5507d4bee515516422a537c2d0518673203ef8549ba8d9d0546ef4b",
-        "s": 26037
+        "h": "4a68d2b2e8f709145ac5fb6afa10b5d55698cfa33c05bf5935446c3af9f9b94a",
+        "s": 26031
       },
       {
         "p": "js/save-writer.js",
@@ -2262,7 +2264,7 @@
       },
       {
         "p": "sw.js",
-        "h": "6192c1e6156919ac08e1a3f50669154ca88b070a282c92b21cb91cd4b5d94164",
+        "h": "029caee94bef37202bd71966c9374ae06df0ede3236437da71f787df28c4a97b",
         "s": 4394
       },
       {
@@ -4697,8 +4699,8 @@
       },
       {
         "p": "voice-memories/vm-data.js",
-        "h": "25aff4aaa6b1e908db0dd2f361cda50449257be477e5f2593c5b302588bba916",
-        "s": 207855
+        "h": "a2f8599304b3493d0adc4a035481e823b110cf8b2e9e7406a3fc2dbc685154fc",
+        "s": 207952
       },
       {
         "p": "voice-memories/vm-player.js",
@@ -5252,7 +5254,7 @@
       }
     ],
     "count": 1039,
-    "bytes": 38513223,
+    "bytes": 38532639,
     "filesUrl": "https://totk.yalin.site/",
     "urlMode": "path"
   },

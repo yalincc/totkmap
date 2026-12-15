@@ -7,6 +7,24 @@
 > **摘要块 = 发布正文**：每个版本开头那段「摘要」就是 GitHub Release 正文的内容源，发布时直接复制，
 > 不另起炉灶改写。规范见 [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md)（V2.7.0 起生效，旧版本不回填）。
 
+## TOTKMAP V3.1.0 — 魔像新分类、分类名官中校准与声之记忆字幕校对（2026-12-15）
+
+> **摘要（Release 正文用这几条 · TOTKmap V3.1.0）**
+> - 新增「魔像」分类，三层 58 处按原版定位
+> - 统一分类名为官方中文，搜旧名仍能找到
+> - 校对声之记忆 240 条字幕，支持搜索直达
+> - 清除英文界面残留中文并补全英文说明
+> - 移除魂之神殿等重复区域文字标签
+
+- **魔像新分类（`app/data/markers.js` / `catalogs.js` / `i18n/{markers_en,names_en}.js`）**：按 romfs `Npc_Zonau_Golem_Servant*` / `Npc_Zonau_RaumiGolem` 全量 58 处（地上 4 / 地底 28 / 天空 26）建立三层「魔像」分类（`cat 253/254/255`）；旧 6 条标点（`1997–2001`、`3469`）保留 id 原地改名/对齐坐标并迁类，新增 52 条（`8741–8792`）；`names_en` 补管理/木匠/料理/猎人魔像与米涅鲁。
+- **官中命名校准（`catalogs.js` / `markers.js` / `save-parser.js` / `app.js` / `i18n/{zh,en,names_en}.js`）**：巨霸伽马→巨霸迦马、天空神殿→风之神殿、炼制魔像→制炼魔像；8 组 22 类俗名统一为官方中文（树根→破魔之根、地洞入口→深穴、洞穴入口→洞窟、女神雕像→女神像、滑翔伞布料→滑翔帆的布料、卡邦达立牌→松达告示牌、人马→莱尼尔、独眼巨人→西诺克斯），markers full/name、探索看板、存档同步键同步；搜索保留旧俗名别名（`CAT_SEARCH_ALIAS`）；清残留空分类，地底「特殊NPC」「杂货店」归零隐藏。
+- **区域文字去重（`app/data/areas.js`）**：魂之神殿 5→1（留 854）、阿沅队本部 2→1（留 634），880→875 条；鼓隆城 705/706 经实机确认正常保留。
+- **声之记忆（`app/voice-memories/vm-data.js` + 四份数据校对底表）**：高置信 OCR 21 条 + 地名 2 条（明弗拉的秘泉 / 美洛的梅花园）+ 第二批 30 处（缺字 8 + 标点/ASCII 22），四份底表同步；全局搜索支持 240 条检索（中英文标题/地名/No./id），点击直达并打开卡片。
+- **英文界面与说明（`app/index.html` / `app/js/{app,hud-sync,i18n}.js` / `i18n/*.js`）**：静态按钮 8 处中文属性改 `data-i18n`；设置弹窗 Map Display / Task Names、侧栏 Save Editor / Blueprint Workshop、纯净模式 Not located + 层名双语；`desc_en` 机制上线，补齐松达告示牌 80 + 魔像 54+1 共 135 条英文说明；补 names_en 岩八爪怪/飞燕剑 3 条，修复「旅人马鞍」误伤。
+- **缓存与增量**：`SW_VER = v1.9.4-187`；`app.js?v=374`、`changelog.js?v=21`；`app/update/manifest.json` 刷新 map 段至 V3.1.0（nav/tiles 不变）。
+
+---
+
 ## TOTKnavi v4.1.0 — 单包发布与软件内一键安装完整离线地图（2026-12-14）
 
 > **摘要（Release 正文用这几条 · TOTKnavi v4.1.0）**
