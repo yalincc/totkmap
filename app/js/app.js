@@ -724,24 +724,24 @@
     if (!catName) return null;
     if (catName === '神庙') return 'shrine';
     if (catName === '鸟望台') return 'tower';
-    if (catName === '树根') return 'root';
+    if (catName === '破魔之根' || catName === '树根') return 'root';
     if (catName === '克洛格' || catName === '双倍克洛格') return 'korok';
     if (catName === '宝箱' || catName === '大世界宝箱' || catName === '官方宝箱') return 'chest';
     if (catName === '武器' || catName === '弓与箭' || catName === '弓箭' || catName === '盾牌' || catName === '防具') return 'equip';
-    if (catName === '卡邦达' || catName === '卡邦达立牌') return 'sign';
+    if (catName === '卡邦达' || catName === '松达告示牌' || catName === '卡邦达立牌') return 'sign';
     if (catName === '任务') return 'task';
     // 官方格廉斯勋章 6 类 BOSS（明确排除日常刷取的人马/莱尼尔）
-    if (catName === '独眼巨人' || catName === '岩石巨人' || catName === '方块魔像' ||
+    if (catName === '西诺克斯' || catName === '独眼巨人' || catName === '岩石巨人' || catName === '方块魔像' ||
         catName === '莫尔德拉吉克' || catName === '巨霸迦马' || catName === '古栗欧克') return 'boss';
     if (catName === '魔犹伊' || catName === '魔犹伊遗失物') return 'bubbul';
     if (catName === '井') return 'well';
-    if (catName === '滑翔伞布料') return 'fabric';
+    if (catName === '滑翔帆的布料' || catName === '滑翔伞布料') return 'fabric';
     if (catName === '贤者的遗志') return 'sage';
     if (catName === '残旧的地图') return 'tmap';
     if (catName === '设计图石板') return 'schematic';
     if (catName === '龙之泪') return 'tear';
-    if (catName === '洞穴入口') return 'cave';
-    if (catName === '地洞入口') return 'chasm';
+    if (catName === '洞窟' || catName === '洞穴入口') return 'cave';
+    if (catName === '深穴' || catName === '地洞入口') return 'chasm';
     if (catName === '神殿') return 'temple';
     if (catName === '左纳乌制造机') return 'dispenser';
     if (catName === '大妖精之泉') return 'fairy';
@@ -763,10 +763,10 @@
   /* 3-Tier 视觉阶梯分级（T1地标 / T2任务与BOSS设施 / T3散点装备） */
   function getMarkerTier(catName) {
     if (!catName) return 'T3';
-    if (catName === '神庙' || catName === '鸟望台' || catName === '树根') {
+    if (catName === '神庙' || catName === '鸟望台' || catName === '破魔之根' || catName === '树根') {
       return 'T1';
     }
-    if (catName === '独眼巨人' || catName === '岩石巨人' || catName === '方块魔像' ||
+    if (catName === '西诺克斯' || catName === '独眼巨人' || catName === '岩石巨人' || catName === '方块魔像' ||
         catName === '莫尔德拉吉克' || catName === '巨霸迦马' || catName === '古栗欧克' ||
         catName === '古代研究所' || catName === '神殿' || catName === '大妖精之泉' ||
         catName === '左纳乌制造机' || catName === '村庄' || catName === '驿站' ||
@@ -1850,6 +1850,18 @@
     searchTimer = setTimeout(function () { doSearch(q); }, 180);
   });
 
+  /* 分类旧俗名 → 搜索别名（官中改名后，玩家旧叫法仍可搜到，2026-12-15） */
+  var CAT_SEARCH_ALIAS = {
+    '破魔之根': '树根 lightroot',
+    '深穴': '地洞入口 地洞 chasm',
+    '洞窟': '洞穴入口 洞穴 cave',
+    '女神像': '女神雕像 goddess',
+    '滑翔帆的布料': '滑翔伞布料 滑翔伞 fabric',
+    '松达告示牌': '卡邦达立牌 卡邦达 sign',
+    '莱尼尔': '人马 莱尼尔 lynel',
+    '西诺克斯': '独眼巨人 西诺克斯 hinox'
+  };
+
   function scoreTextMatch(primary, secondary, ql) {
     var p = String(primary || '').toLowerCase();
     if (p === ql) return 0;            // 精确匹配
@@ -1897,6 +1909,8 @@
       } else {
         var enName = window.I18N ? window.I18N.nameOf(m) : '';
         var secondary = (m.no || '') + ' ' + (m.full || '') + ' ' + enName;
+        var mCat = catById(m.layer, m.cat);
+        if (mCat && CAT_SEARCH_ALIAS[mCat.name]) secondary += ' ' + CAT_SEARCH_ALIAS[mCat.name];
         if (kInfo && kInfo.no != null) {
           secondary += ' no.' + String(kInfo.no).padStart(4, '0') + ' ' + kInfo.no;
         }
@@ -3578,17 +3592,17 @@
   var PROGRESS_GROUPS = [
     { key: 'quest', cn: '任务挑战', items: null },
     /* 2026-10-27：图鉴按老大要求当小类挂在「探索」组末尾（一行总数，不拆武器/材料/怪物/动物） */
-    { key: 'explore', cn: '基础探索', items: ['神庙', '树根', '鸟望台', '龙之泪', '地洞入口', '洞穴入口', '井', '图鉴'] },
-    { key: 'collect', cn: '收集要素', items: ['克洛格', '宝箱', '魔犹伊遗失物', '贤者的遗志', '卡邦达立牌', '残旧的地图', '设计图石板', '左纳乌制造机'] },
-    { key: 'hunt', cn: '战斗讨伐', items: ['独眼巨人', '岩石巨人', '巨霸迦马', '方块魔像', '古栗欧克', '莫尔德拉吉克'] }
+    { key: 'explore', cn: '基础探索', items: ['神庙', '破魔之根', '鸟望台', '龙之泪', '深穴', '洞窟', '井', '图鉴'] },
+    { key: 'collect', cn: '收集要素', items: ['克洛格', '宝箱', '魔犹伊遗失物', '贤者的遗志', '松达告示牌', '残旧的地图', '设计图石板', '左纳乌制造机'] },
+    { key: 'hunt', cn: '战斗讨伐', items: ['西诺克斯', '岩石巨人', '巨霸迦马', '方块魔像', '古栗欧克', '莫尔德拉吉克'] }
   ];
 
   var PROGRESS_TOTALS = {
-    '神庙': 152, '树根': 120, '鸟望台': 15, '龙之泪': 12, '地洞入口': 36, '洞穴入口': 197, '井': 58,
+    '神庙': 152, '破魔之根': 120, '鸟望台': 15, '龙之泪': 12, '深穴': 36, '洞窟': 197, '井': 58,
     '图鉴': 509,
-    '克洛格': 1000, '宝箱': 1299, '魔犹伊遗失物': 147, '贤者的遗志': 20, '卡邦达立牌': 81,
+    '克洛格': 1000, '宝箱': 1299, '魔犹伊遗失物': 147, '贤者的遗志': 20, '松达告示牌': 81,
     '残旧的地图': 31, '设计图石板': 46, '左纳乌制造机': 30,
-    '独眼巨人': 68, '岩石巨人': 90, '巨霸迦马': 40, '方块魔像': 34, '古栗欧克': 14, '莫尔德拉吉克': 4,
+    '西诺克斯': 68, '岩石巨人': 90, '巨霸迦马': 40, '方块魔像': 34, '古栗欧克': 14, '莫尔德拉吉克': 4,
     '主线任务': 23, '情节挑战': 66, '神庙挑战': 31, '迷你挑战': 165
   };
 
@@ -4726,7 +4740,7 @@
      * 克洛格已在上方「解法」行（ecSolveRow）展示 m.desc，此处排除 isKorok 与 isChest 避免重复 */
     var isDescFallback = false;
     if (!isKorok && !opts.isChest && !noteRaw && m.desc && m.desc.trim()) {
-      noteRaw = m.desc.trim();
+      noteRaw = (isEn && m.desc_en) ? String(m.desc_en).trim() : m.desc.trim();
       isDescFallback = true;
     }
 

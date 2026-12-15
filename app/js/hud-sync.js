@@ -192,7 +192,8 @@
       cleanRestoreBtn.id = 'cleanRestoreBtn';
       cleanRestoreBtn.type = 'button';
       cleanRestoreBtn.textContent = '👁';
-      cleanRestoreBtn.title = '恢复界面';
+      cleanRestoreBtn.title = (window.I18N ? window.I18N.t('ui.restoreUI', '恢复界面') : '恢复界面');
+      cleanRestoreBtn.setAttribute('data-i18n-title', 'ui.restoreUI');
       dock.appendChild(cleanCoordEl);
       dock.appendChild(cleanRestoreBtn);
       document.body.appendChild(dock);

@@ -233,9 +233,9 @@ var TOTKSaveParser = (function () {
     c('鸟望台', C.TOWERS_FOUND);
     c('龙之泪', DRAGON_TEARS);
     c('神庙', C.SHRINES_STATUS, 'Clear');
-    c('树根', C.LIGHTROOTS_STATUS, 'Open');
-    c('地洞入口', C.LOCATION_CHASMS_VISITED);
-    c('洞穴入口', C.LOCATION_CAVES_VISITED);
+    c('破魔之根', C.LIGHTROOTS_STATUS, 'Open');
+    c('深穴', C.LOCATION_CHASMS_VISITED);
+    c('洞窟', C.LOCATION_CAVES_VISITED);
     c('井', C.LOCATION_WELLS_VISITED);
 
     // 收集要素
@@ -243,7 +243,7 @@ var TOTKSaveParser = (function () {
     c('双倍克洛格', C.KOROKS_CARRY, 'Clear');
     cg('魔犹伊遗失物', C.BUBBULS_GUIDS);
     cg('贤者的遗志', C.SAGE_WILLS_FOUND);
-    cg('卡邦达立牌', C.ADDISON_COMPLETED);
+    cg('松达告示牌', C.ADDISON_COMPLETED);
     c('残旧的地图', C.TREASURE_MAPS_FOUND);
     c('设计图石板', C.SCHEMATICS_STONE_FOUND.concat(C.SCHEMATICS_YIGA_FOUND));
     c('左纳乌制造机', DEVICE_DISPENSERS);
@@ -304,7 +304,7 @@ var TOTKSaveParser = (function () {
     out['宝箱'] = { done: chestDone, total: chestTotal };
 
     // 战斗讨伐
-    c('独眼巨人', C.BOSSES_HINOXES_DEFEATED);
+    c('西诺克斯', C.BOSSES_HINOXES_DEFEATED);
     c('岩石巨人', C.BOSSES_TALUSES_DEFEATED);
     c('巨霸迦马', C.BOSSES_FROXS_DEFEATED);
     c('方块魔像', C.BOSSES_FLUX_CONSTRUCT_DEFEATED);
