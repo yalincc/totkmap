@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-15T22:51:50+0800",
+  "generated": "2026-12-16T00:15:22+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
     "version": "v4.1.0",
@@ -47,14 +47,12 @@
     "bytes": 21366675
   },
   "map": {
-    "version": "V3.1.0",
-    "build": "68764cd5",
+    "version": "V3.1.1",
+    "build": "1c533e5d",
     "notes": [
-      "新增「魔像」分类，三层 58 处按原版定位",
-      "统一分类名为官方中文，搜旧名仍能找到",
-      "校对声之记忆 240 条字幕，支持搜索直达",
-      "清除英文界面残留中文并补全英文说明",
-      "移除魂之神殿等重复区域文字标签"
+      "地底 8 类残影武器统一为官方中文并补全英文名，搜旧名仍可命中",
+      "地底 8 个残影武器图标重绘为统一暖金色扁平风格",
+      "存档修改器补齐官方物品与蓝图零件中文名，支持蓝图清空与单槽删除"
     ],
     "files": [
       {
@@ -1094,58 +1092,43 @@
       },
       {
         "p": "assets/icons/shadow_cobble.png",
-        "h": "648e15e616b22dd3bbf4ab8ae9059fc8d3d12eb1e0cc656af34e39ed6c8363f7",
-        "s": 4848
+        "h": "fbeb8249f85328e743fe5ada51063db6997495037ba2d75d43618c328da10f00",
+        "s": 4467
       },
       {
         "p": "assets/icons/shadow_feather.png",
-        "h": "4bcd95d8d496d075f89cfbb31d8062815b8bea14c3b7d773af6e29da8b8c30ed",
-        "s": 4147
+        "h": "98e4b6737b43afd67dd427a6b279533cc714922bff4f3789bac90b72cca733a3",
+        "s": 5818
       },
       {
         "p": "assets/icons/shadow_forest.png",
-        "h": "9f20da8e9667b6b0e2a26c71032d7fde1c6797e7b71a9e32eb79b43b82b24fee",
-        "s": 3468
+        "h": "fb09a2c9e5126a80d94996d0634a730dbb54c84ce7c19c90fd1e1aa3f4ac828a",
+        "s": 5752
       },
       {
         "p": "assets/icons/shadow_gerudo.png",
-        "h": "32a325993f5c47ef68fbd9f7a8f9a6dbaaca87cc4bdda2c9e3730e6c9d50617a",
-        "s": 3807
+        "h": "86af6202c73d6e6317a55c8e783b11aed39ca586b8c9e5cf694502cacd72548b",
+        "s": 5505
       },
       {
         "p": "assets/icons/shadow_knight.png",
-        "h": "9aac210ec4cff8a0c045d38712011a83b69a1a3ff2ec00382897905ce4cdc56f",
-        "s": 4485
-      },
-      {
-        "p": "assets/icons/shadow_lsword.png",
-        "h": "5401ab7e656b324831e5601510869ad46f093faa9d924f81de03975ad43ab2d4",
-        "s": 4951
+        "h": "1129aa03c3581a7e4e8b05d7256cea05dc127acbc124c21d422da6adf00ec499",
+        "s": 4989
       },
       {
         "p": "assets/icons/shadow_royal.png",
-        "h": "70f84d7370dbcc4edf06af8afc97e081307fa2cd770b608d21cf9d052ffdffba",
-        "s": 5152
+        "h": "a40b4475177d5a81df89cf27e33adef60bc8d7e4de5d3f65eb686ebc7b04bef2",
+        "s": 5608
       },
       {
         "p": "assets/icons/shadow_royal_guard.png",
-        "h": "c6ab7b8a6cbd4168d985fbc77c3257363700d6d3892b14a02c2a567ceb5ff08b",
-        "s": 4620
-      },
-      {
-        "p": "assets/icons/shadow_spear.png",
-        "h": "ee3009206d13228634ae8cc69f4fe5e5fa1f7122326df861d8254f4d5e3d808b",
-        "s": 4991
-      },
-      {
-        "p": "assets/icons/shadow_sword.png",
-        "h": "9360fb6ef10bae8c052d2f9d4a3651ef3bb5b4bf9d096dc2d86c7e4eba9d4c77",
-        "s": 3943
+        "h": "ba73305c21d5e6ab7e55b7f2cc1c2b87b9cc9f4533085cce03681ba72fe5fccb",
+        "s": 5794
       },
       {
         "p": "assets/icons/shadow_zora.png",
-        "h": "d812829234783aef177f3ab9d18457bc177dce4a40116250042719ccc0ddda00",
-        "s": 3114
+        "h": "fffa2b5f8314f90769103433eafba0ac86583b4d22ae5ee327b3523665c1b2e6",
+        "s": 4108
       },
       {
         "p": "assets/markers/bargainer_statue.svg",
@@ -1899,18 +1882,18 @@
       },
       {
         "p": "data/blueprints-preset.js",
-        "h": "2a62f9fddd243cf5b531343c8c36815737ebab9ff5bce9e365f778e1f4b65a8e",
-        "s": 36539
+        "h": "d50a940eaf8cd04f0cbbfb641a41d5b56063cf85a2d40d8ae4773fa6a84f7f33",
+        "s": 260159
       },
       {
         "p": "data/catalogs.js",
-        "h": "0aca68aed8dfe4aee5811f3140fcd860c137df08f3a847b854eb1e25959cd784",
-        "s": 25161
+        "h": "35a1c1fd59abae8fc14a2d39adb4a94821b886df3a599663df7d982ba5c7f89f",
+        "s": 25165
       },
       {
         "p": "data/changelog.js",
-        "h": "b53e0bed349d78b42bd89e879cac54488a1690a894b834708dbaca560ed319be",
-        "s": 12413
+        "h": "86c13627ca63d33f18121f3044882c048b16d53f9fc517062c4083c2c61bec60",
+        "s": 12844
       },
       {
         "p": "data/chest_trigger.js",
@@ -1999,13 +1982,13 @@
       },
       {
         "p": "data/i18n/en.js",
-        "h": "32c6e643a039c8749cb0a0f9a1a1e23a1e7a2a6cce15c1c7cbdbc03bca8d5991",
-        "s": 27642
+        "h": "adcb027cfd53ea074cd6ed1d5b7901140e32d945e4c88c6037641047583cd8b7",
+        "s": 27644
       },
       {
         "p": "data/i18n/markers_en.js",
-        "h": "4a80c092342e1123e9075957cb58ff79dc8a3e2f1e365b37f9bd43f6c68dea83",
-        "s": 91456
+        "h": "b9a74824e08161f4d87edb814a7a338237802f0ad5dd39007693137727385693",
+        "s": 92054
       },
       {
         "p": "data/i18n/names_en.js",
@@ -2019,8 +2002,8 @@
       },
       {
         "p": "data/i18n/zh.js",
-        "h": "ae147a3572b600171b88f50d3a333c50635d045a01c158ff8f97a9604f744259",
-        "s": 28414
+        "h": "bdd5f5c9a963ad73c3c539b0f715e46561da41e3e6594c23ce8b499d94c28040",
+        "s": 28424
       },
       {
         "p": "data/korok_challenge_paths.js",
@@ -2049,13 +2032,13 @@
       },
       {
         "p": "data/markers.js",
-        "h": "7663577ca5df80c3fc7001c5a47c56bfd9197055cc4ed95dbe15d35518b92070",
-        "s": 767200
+        "h": "7bc779abd323d5821f6fe1ba54a8dbeb01a3aa350e5f506d02d15e5966417c2a",
+        "s": 764265
       },
       {
         "p": "data/mat-names.js",
-        "h": "903dd0494b8af0734ca14cf471a3822ff90e32e68bb80e7847a10524ce6c96ee",
-        "s": 23956
+        "h": "9f82c5b55af7e9f260d92fc9834e59359751ef5283593e3109d2fcceabd85d7c",
+        "s": 28081
       },
       {
         "p": "data/materials.js",
@@ -2114,7 +2097,7 @@
       },
       {
         "p": "index.html",
-        "h": "6228cc802052ca8a48573a73748af5e6448337b7778e210f242564ada155e6ea",
+        "h": "5ee2d2fe82df4d52fdb6e22ec81af6b1f2a6c063ccb451e826012d8638382196",
         "s": 46025
       },
       {
@@ -2124,8 +2107,8 @@
       },
       {
         "p": "js/app.js",
-        "h": "d8c50013bd8155b9c199ee53eccd05a2b8edbcc3f751c6e9ff87b9ff9c8f471e",
-        "s": 264657
+        "h": "54493b8605cee3175f46211276c115d6c37928b99bbd83f95f107cea137b65d6",
+        "s": 265157
       },
       {
         "p": "js/armor/armor-enhance.js",
@@ -2134,8 +2117,8 @@
       },
       {
         "p": "js/blueprint.js",
-        "h": "c7830777eb4effd86bd921f8e580a7ec152d88494caf56c82afc94d3525dd19b",
-        "s": 12487
+        "h": "c41532b73977e3bdacfdcbe756f5db977a332ee2c6c6a36d17d6a645d569ad62",
+        "s": 12976
       },
       {
         "p": "js/card-layout.js",
@@ -2189,8 +2172,8 @@
       },
       {
         "p": "js/save-writer.js",
-        "h": "7215b96e33b54965a512dc1e0d276fd0e65f985ce01f3b50ec4fbce0ce863306",
-        "s": 48685
+        "h": "fa87883372be7213bfc04a889d4ed2d38db04d7e71bd1635d5bca80d6406cc7f",
+        "s": 58342
       },
       {
         "p": "js/settings-page.js",
@@ -2244,18 +2227,18 @@
       },
       {
         "p": "save-edit/editor.html",
-        "h": "9d34b515183e5f64b7a8f80f23ac1d18c397caf14c8fadf59fef5cb55ffc83a0",
-        "s": 18447
+        "h": "0fc9610b4e31b4c4f4cf2b849051d22b20ba57aa4c248b57358d3e64b428f5bb",
+        "s": 18615
       },
       {
         "p": "save-edit/save-edit.css",
-        "h": "1263429e7a49347c25e7148d51567066d22b83102ee9fc232807e3f7d92cbed4",
-        "s": 56321
+        "h": "1b4ddc5b95c27ca3bf6efcd0f93b2a5f0898581cc69169bcb6cc89b962401f00",
+        "s": 56941
       },
       {
         "p": "save-edit/save-edit.js",
-        "h": "cdd849195c70dc581cdfe432c9f4541405fb4d68d08d6f3ea1543725034b5ba0",
-        "s": 77076
+        "h": "ef72a90c62214ebd9ac1d96d99f800bf362411c27b80c3a046279b0078ae90ad",
+        "s": 81387
       },
       {
         "p": "settings.html",
@@ -2264,7 +2247,7 @@
       },
       {
         "p": "sw.js",
-        "h": "029caee94bef37202bd71966c9374ae06df0ede3236437da71f787df28c4a97b",
+        "h": "905dc601e45c1940d603c64ddda1cab48ba8f4ab35e9d3a6180886a73306fac2",
         "s": 4394
       },
       {
@@ -5253,8 +5236,8 @@
         "s": 4422
       }
     ],
-    "count": 1039,
-    "bytes": 38532639,
+    "count": 1036,
+    "bytes": 38768754,
     "filesUrl": "https://totk.yalin.site/",
     "urlMode": "path"
   },

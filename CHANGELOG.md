@@ -7,6 +7,19 @@
 > **摘要块 = 发布正文**：每个版本开头那段「摘要」就是 GitHub Release 正文的内容源，发布时直接复制，
 > 不另起炉灶改写。规范见 [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md)（V2.7.0 起生效，旧版本不回填）。
 
+## TOTKMAP V3.1.1 — 地底残影武器官中改名与金色图标及存档蓝图补齐（2026-12-16）
+
+> **摘要（Release 正文用这几条 · TOTKmap V3.1.1）**
+> - 地底 8 类残影武器统一为官方中文并补全英文名，搜旧名仍可命中
+> - 地底 8 个残影武器图标重绘为统一暖金色扁平风格
+> - 存档修改器补齐官方物品与蓝图零件中文名，支持蓝图清空与单槽删除
+
+- **地底残影武器 8 类改名与 8 图标统一（`43892b63`，`catalogs.js` / `markers.js` / `i18n/*` / `app.js` / `assets/icons/shadow_*.png`）**：分类名 `格鲁德兵→格鲁德武器`、`森民戒心→森民·戒心`、`海布拉羽→利特武器`（其余 5 类保留）；更新 394 条标点（`海布拉飞燕剑→斩风羽剑`、`碎岩双手剑→碎岩巨剑` 等）及 503 条 `markers_en`（0 中文残留）；`CAT_SEARCH_ALIAS` 补全旧名搜索别名；8 个 `shadow_*.png` 重绘为 96×96 暖金色扁平描边图标，清理 3 个未引用旧图。
+- **存档修改器与蓝图整改（`9da24e22` + `f324ef37`，`mat-names.js` / `blueprint.js` / `save-writer.js` / `save-edit/*` / `blueprints-preset.js`）**：按 ROMFS 官中 MSBT 补齐 `mat-names.js` 110 条至 710 条（含 `BeeHome→精力蜂的蜂蜜`）；`save-edit.js` 新增缺名可读兜底；`blueprint.js` 串联 `MAT_NAMES / FUSE_NAMES / EQUIP_NAMES` 并补齐常见拼装零件；蓝图支持单槽删除标记 `bpDeletes`、一键「清空全部」、`IsFavorite` 收藏位读写与 60 款预设蓝图。
+- **缓存与清单**：`SW_VER = v1.9.4-190`；`changelog.js?v=22`；`app/update/manifest.json` map 段刷新至 V3.1.1。
+
+---
+
 ## TOTKMAP V3.1.0 — 魔像新分类、分类名官中校准与声之记忆字幕校对（2026-12-15）
 
 > **摘要（Release 正文用这几条 · TOTKmap V3.1.0）**
