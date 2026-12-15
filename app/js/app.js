@@ -732,7 +732,7 @@
     if (catName === '任务') return 'task';
     // 官方格廉斯勋章 6 类 BOSS（明确排除日常刷取的人马/莱尼尔）
     if (catName === '独眼巨人' || catName === '岩石巨人' || catName === '方块魔像' ||
-        catName === '莫尔德拉吉克' || catName === '巨霸伽马' || catName === '古栗欧克') return 'boss';
+        catName === '莫尔德拉吉克' || catName === '巨霸迦马' || catName === '古栗欧克') return 'boss';
     if (catName === '魔犹伊' || catName === '魔犹伊遗失物') return 'bubbul';
     if (catName === '井') return 'well';
     if (catName === '滑翔伞布料') return 'fabric';
@@ -767,7 +767,7 @@
       return 'T1';
     }
     if (catName === '独眼巨人' || catName === '岩石巨人' || catName === '方块魔像' ||
-        catName === '莫尔德拉吉克' || catName === '巨霸伽马' || catName === '古栗欧克' ||
+        catName === '莫尔德拉吉克' || catName === '巨霸迦马' || catName === '古栗欧克' ||
         catName === '古代研究所' || catName === '神殿' || catName === '大妖精之泉' ||
         catName === '左纳乌制造机' || catName === '村庄' || catName === '驿站' ||
         catName === '任务' || catName.startsWith('瘴气魔')) {
@@ -2060,6 +2060,30 @@
       }
     }
 
+    /* 6. 声之记忆（240 条，全三层；支持 标题/地名/EN/No.编号 检索） */
+    var VMS = (window.VoiceMemories && typeof window.VoiceMemories.getData === 'function')
+      ? window.VoiceMemories.getData() : (window.TOTK_VM_DATA || []);
+    if (VMS && VMS.length) {
+      for (var vi = 0; vi < VMS.length; vi++) {
+        var v = VMS[vi];
+        if (!v) continue;
+        var vZh = v.title_zh || v.title_en || '';
+        var vSec = (v.no || '') + ' ' + (v.title_en || '') + ' ' + (v.place_zh || '') + ' ' + (v.place_en || '') + ' ' + (v.id || '') + ' 声之记忆 voicememory';
+        var vScore = scoreTextMatch(vZh, vSec, ql);
+        if (vScore === 99 && v.place_zh && v.place_zh.toLowerCase().indexOf(ql) >= 0) vScore = 5;
+        if (vScore < 99) {
+          allHits.push({
+            type: 'vmem',
+            score: vScore,
+            layer: v.layer,
+            curLayer: v.layer === state.layer ? 0 : 1,
+            typeRank: 3.5,
+            item: v
+          });
+        }
+      }
+    }
+
     /* 排序：匹配度 > 当前层优先 > 类型权重 */
     allHits.sort(function (a, b) {
       if (a.score !== b.score) return a.score - b.score;
@@ -2175,7 +2199,18 @@
           '<span class="sr-name">' + highlightMatch(matDisp, q) + '</span>' +
           '<span class="sr-cat sr-cat-mat">' + esc(matTag) + '</span>' +
           '</div>';
+      } else if (h.type === 'vmem') {
+        var v = h.item;
+        var vTitle = isEn ? (v.title_en || v.title_zh) : (v.title_zh || v.title_en);
+        var vDisp = (v.no ? v.no + ' ' : '') + (vTitle || '');
+        var vCat = (isEn ? 'Voice Memory' : '声之记忆') + ' · ' + layerLabelOf(v.layer);
+        html += '<div class="sr-item" data-vm-id="' + esc(v.id) + '">' +
+          '<span class="sr-hist-ic">🎙</span>' +
+          '<span class="sr-name">' + highlightMatch(vDisp, q) + '</span>' +
+          '<span class="sr-cat' + (v.layer !== state.layer ? ' sr-cat-cross' : '') + '">' + esc(vCat) + '</span>' +
+          '</div>';
       }
+
     }
 
     var remain = totalShown - page.length;
@@ -2289,6 +2324,28 @@
         setTimeout(function () {
           if (window.TaskCard) window.TaskCard.open(t, null);
         }, 820);
+      });
+    });
+
+    /* 声之记忆结果：显示声之记忆标点 + 切层 + 飞行 + 打开卡片（不自动播放） */
+    Array.prototype.forEach.call(box.querySelectorAll('[data-vm-id]'), function (el) {
+      el.addEventListener('click', function () {
+        addSearchHistory(q);
+        var vid = el.getAttribute('data-vm-id');
+        var v = (window.VoiceMemories && typeof window.VoiceMemories.getById === 'function')
+          ? window.VoiceMemories.getById(vid) : null;
+        if (!v) return;
+        box.classList.add('hidden');
+        $('searchInput').value = '';
+        if (window.VoiceMemories && typeof window.VoiceMemories.setLayerVisible === 'function') {
+          window.VoiceMemories.setLayerVisible(true);
+        }
+        if (v.layer !== state.layer) switchLayer(v.layer);
+        gotoMarker({ x: v.x, y: v.y, layer: v.layer, cat: null, name: v.title_zh || v.title_en });
+        toast((isEn ? 'Located Voice Memory: ' : '已定位声之记忆：') + (isEn ? (v.title_en || v.title_zh) : (v.title_zh || v.title_en)) + ' · ' + (v.no || ''));
+        setTimeout(function () {
+          if (window.VoiceMemories && typeof window.VoiceMemories.openCard === 'function') window.VoiceMemories.openCard(v.id, false);
+        }, 750);
       });
     });
 
@@ -3523,7 +3580,7 @@
     /* 2026-10-27：图鉴按老大要求当小类挂在「探索」组末尾（一行总数，不拆武器/材料/怪物/动物） */
     { key: 'explore', cn: '基础探索', items: ['神庙', '树根', '鸟望台', '龙之泪', '地洞入口', '洞穴入口', '井', '图鉴'] },
     { key: 'collect', cn: '收集要素', items: ['克洛格', '宝箱', '魔犹伊遗失物', '贤者的遗志', '卡邦达立牌', '残旧的地图', '设计图石板', '左纳乌制造机'] },
-    { key: 'hunt', cn: '战斗讨伐', items: ['独眼巨人', '岩石巨人', '巨霸伽马', '方块魔像', '古栗欧克', '莫尔德拉吉克'] }
+    { key: 'hunt', cn: '战斗讨伐', items: ['独眼巨人', '岩石巨人', '巨霸迦马', '方块魔像', '古栗欧克', '莫尔德拉吉克'] }
   ];
 
   var PROGRESS_TOTALS = {
@@ -3531,7 +3588,7 @@
     '图鉴': 509,
     '克洛格': 1000, '宝箱': 1299, '魔犹伊遗失物': 147, '贤者的遗志': 20, '卡邦达立牌': 81,
     '残旧的地图': 31, '设计图石板': 46, '左纳乌制造机': 30,
-    '独眼巨人': 68, '岩石巨人': 90, '巨霸伽马': 40, '方块魔像': 34, '古栗欧克': 14, '莫尔德拉吉克': 4,
+    '独眼巨人': 68, '岩石巨人': 90, '巨霸迦马': 40, '方块魔像': 34, '古栗欧克': 14, '莫尔德拉吉克': 4,
     '主线任务': 23, '情节挑战': 66, '神庙挑战': 31, '迷你挑战': 165
   };
 

@@ -129,7 +129,7 @@ const I18N = (() => {
         ['稀有岩石巨人', 'Rare Stone Talus'], ['熔岩巨人', 'Igneo Talus'], ['熔岩石巨人', 'Igneo Talus'],
         ['冰岩石巨人', 'Frost Talus'], ['冰岩巨人', 'Frost Talus'],
         ['岩家巨人', 'Stone Talus'], ['岩石巨人', 'Stone Talus'],
-        ['黑曜巨霸伽马', 'Obsidian Frox'], ['白苍巨霸伽马', 'Blue-White Frox'], ['巨霸伽马', 'Frox'],
+        ['黑曜巨霸迦马', 'Obsidian Frox'], ['黑曜巨霸伽马', 'Obsidian Frox'], ['白苍巨霸迦马', 'Blue-White Frox'], ['白苍巨霸伽马', 'Blue-White Frox'], ['巨霸迦马', 'Frox'], ['巨霸伽马', 'Frox'],
         ['火焰古栗欧克', 'Flame Gleeok'], ['冰冻古栗欧克', 'Frost Gleeok'], ['雷电古栗欧克', 'Thunder Gleeok'],
         ['古栗欧克王', 'King Gleeok'], ['古力欧克之王', 'King Gleeok'], ['古栗欧克', 'Gleeok'], ['古力欧克', 'Gleeok'],
         ['初级方块魔像', 'Flux Construct I'], ['中级方块魔像', 'Flux Construct II'], ['特级方块魔像', 'Flux Construct III'],

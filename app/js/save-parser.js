@@ -306,7 +306,7 @@ var TOTKSaveParser = (function () {
     // 战斗讨伐
     c('独眼巨人', C.BOSSES_HINOXES_DEFEATED);
     c('岩石巨人', C.BOSSES_TALUSES_DEFEATED);
-    c('巨霸伽马', C.BOSSES_FROXS_DEFEATED);
+    c('巨霸迦马', C.BOSSES_FROXS_DEFEATED);
     c('方块魔像', C.BOSSES_FLUX_CONSTRUCT_DEFEATED);
     c('古栗欧克', C.BOSSES_GLEEOKS_DEFEATED);
     c('莫尔德拉吉克', C.BOSSES_MOLDUGAS_DEFEATED);

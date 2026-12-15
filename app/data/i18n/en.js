@@ -367,7 +367,6 @@ window.TOTK_I18N.en = {
   "cat.古代研究所": "Tech Labs",
   "cat.神殿": "Temples",
   "cat.矿场": "Mines",
-  "cat.烹饪点": "Cooking Pots",
   "cat.龙的轨迹": "Dragon Paths",
   "cat.克洛格": "Koroks",
   "cat.双倍克洛格": "Carry Koroks",
@@ -377,7 +376,6 @@ window.TOTK_I18N.en = {
   "cat.魔犹伊遗失物": "Bubbul Gems",
   "cat.残旧的地图": "Old Maps",
   "cat.滑翔伞布料": "Paraglider Fabrics",
-  "cat.升级素材": "Upgrade Materials",
   "cat.贤者的遗志": "Sage's Wills",
   "cat.设计图石板": "Schema Stones",
   "cat.近卫武器": "Royal Guard's",
@@ -409,10 +407,10 @@ window.TOTK_I18N.en = {
   "cat.岩石巨人": "Stone Taluses",
   "cat.方块魔像": "Flux Constructs",
   "cat.莫尔德拉吉克": "Moldugas",
-  "cat.巨霸伽马": "Frox",
+  "cat.巨霸迦马": "Frox",
+  "cat.魔像": "Constructs",
   "cat.古栗欧克": "Gleeoks",
   "cat.八爪怪": "Octoroks",
-  "cat.发光青蛙": "Bubbulfrogs",
   "cat.急冻盖拉": "Colgera",
 
   // Quest Categories
