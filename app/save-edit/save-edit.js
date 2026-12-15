@@ -109,6 +109,9 @@
   function matNameOf(actor) {
     return (window.MAT_NAMES && window.MAT_NAMES[actor]) || null;
   }
+  function fallbackLabel(prefix, actor) {
+    return prefix + ' (' + actor + ')';
+  }
 
   var FUSE_PRESETS = [
     { id: 'Item_Enemy_151', cn: '白银莱尼尔的刃角', tag: '+55攻', life: 0 },
@@ -143,7 +146,7 @@
         if (fnKeys[fi].indexOf(stem) === 0) return FN[fnKeys[fi]];
       }
     }
-    return actor;
+    return fallbackLabel('未译物体', actor);
   }
   function defaultFuseLife(actor) {
     if (!actor) return -1;
@@ -265,25 +268,28 @@
     if (m && m.ok) {
       m.items.forEach(function (it) {
         var g = window.SaveWriter.classifyMaterial(it.name);
+        var cn = matNameOf(it.name);
         list.push({
           key: 'materials|' + it.i, cat: 'materials', i: it.i,
-          name: it.name, cn: matNameOf(it.name) || it.name, group: g, qty: it.qty
+          name: it.name, cn: cn || fallbackLabel('未译物品', it.name), group: g, qty: it.qty
         });
       });
     }
     if (z && z.ok) {
       z.items.forEach(function (it) {
+        var cn = matNameOf(it.name);
         list.push({
           key: 'zonai|' + it.i, cat: 'zonai', i: it.i,
-          name: it.name, cn: matNameOf(it.name) || it.name, group: 'zonai', qty: it.qty
+          name: it.name, cn: cn || fallbackLabel('未译装置', it.name), group: 'zonai', qty: it.qty
         });
       });
     }
     if (a && a.ok) {
       a.items.forEach(function (it) {
+        var cn = matNameOf(it.name);
         list.push({
           key: 'arrows|' + it.i, cat: 'arrows', i: it.i,
-          name: it.name, cn: matNameOf(it.name) || it.name, group: 'arrows', qty: it.qty
+          name: it.name, cn: cn || fallbackLabel('未译箭矢', it.name), group: 'arrows', qty: it.qty
         });
       });
     }
@@ -466,7 +472,7 @@
       var key = state.eqCat + '|' + it.i;
       var saved = state.eqEdits[key];
       var cn = nameOf(it.name);
-      var title = cn ? esc(cn) : esc(it.name);
+      var title = cn ? esc(cn) : esc(fallbackLabel('未译装备', it.name));
       var parts = eqStatusParts(it, saved, SW);
       var curCombName = (saved && saved.combName !== undefined) ? saved.combName : (it.combName || '');
       var curCombLife = (saved && typeof saved.combLife === 'number') ? saved.combLife : it.combLife;

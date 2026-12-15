@@ -82,6 +82,11 @@
     AsbObj_MetalPole_A_LL_01: '长金属杆',
     AsbObj_WoodWheel_A_01: '木车轮',
     AsbObj_Assassin_Raft_01: '依盖队木筏',
+    AsbObj_WoodRectangle_A_M_01: '木板',
+    AsbObj_WoodRectangle_A_LL_01: '长木板',
+    AsbObj_StoneLightSquare_A_M_01: '轻石板',
+    AsbObj_StoneRectangle_B_LL_01: '大石板',
+    DgnObj_BoardIron_E: '铁板',
     Item_Enemy_214: '龙鳞',
     Item_Enemy_158: '怪物素材',
     Item_Fruit_A: '苹果'
@@ -100,8 +105,15 @@
       if (!map[id]) { map[id] = 0; order.push(id); }
       map[id]++;
     }
+    function actorLabel(id) {
+      return ACTOR_CN[id] ||
+        (window.MAT_NAMES && window.MAT_NAMES[id]) ||
+        (window.FUSE_NAMES && window.FUSE_NAMES[id]) ||
+        (window.EQUIP_NAMES && window.EQUIP_NAMES[id]) ||
+        ('未译零件 (' + id + ')');
+    }
     var parts = order.map(function (id) {
-      return { id: id, name: ACTOR_CN[id] || id, count: map[id] };
+      return { id: id, name: actorLabel(id), count: map[id] };
     });
     var summary = parts.length
       ? parts.slice(0, 4).map(function (p) { return p.name + (p.count > 1 ? '×' + p.count : ''); }).join('、') +
