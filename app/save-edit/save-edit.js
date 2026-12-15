@@ -32,6 +32,7 @@
     pos: null,
     bp: null,
     bpImports: [],      // [{ i, data, camPos, camAt, from, summary }]
+    bpDeletes: {},      // { [slotIdx]: true }
     bpSelSlot: 0,
     bpAliases: (function () { try { return JSON.parse(localStorage.getItem('totkmap_bp_aliases') || '{}'); } catch (_) { return {}; } })(),
     bpLibrary: (function () {
@@ -60,7 +61,8 @@
       energy: segValOf('segEnergy'),
       bagEdits: cloneSimple(state.bagEdits),
       eqEdits: cloneSimple(state.eqEdits),
-      bpImports: state.bpImports.slice()
+      bpImports: state.bpImports.slice(),
+      bpDeletes: cloneSimple(state.bpDeletes)
     };
   }
   function pushUndo() {
@@ -83,6 +85,7 @@
     state.bagEdits = s.bagEdits || {};
     state.eqEdits = s.eqEdits || {};
     state.bpImports = s.bpImports || [];
+    state.bpDeletes = s.bpDeletes || {};
     renderBag();
     renderEquip();
     renderBpPending();
@@ -242,8 +245,9 @@
 
     state.bp = sw.readBlueprints();
     state.bpImports = [];
+    state.bpDeletes = {};
     if ($('bpSharePanel')) $('bpSharePanel').hidden = true;
-    renderBlueprints();
+    renderBpPending();
 
     $('btnApply').disabled = false;
     $('btnReset').disabled = false;
@@ -672,12 +676,26 @@
       if (tbody) tbody.innerHTML = '<tr><td colspan="3" class="empty">加载存档后显示 30 个蓝图槽</td></tr>';
       if ($('bpExport')) $('bpExport').disabled = true;
       if ($('bpShare')) $('bpShare').disabled = true;
+      if ($('bpClearAll')) { $('bpClearAll').disabled = true; $('bpClearAll').textContent = '清空全部'; }
       return;
     }
 
-    var used = 0, firstUsed = -1;
-    b.slots.forEach(function (s) { if (s.used) { used++; if (firstUsed < 0) firstUsed = s.i; } });
-    cnt.textContent = b.count + ' 槽 · 已用 ' + used;
+    var used = 0, firstUsed = -1, delCount = 0;
+    b.slots.forEach(function (s) {
+      if (s.used) {
+        used++;
+        if (firstUsed < 0) firstUsed = s.i;
+        if (state.bpDeletes[s.i]) delCount++;
+      }
+    });
+    cnt.textContent = b.count + ' 槽 · 已用 ' + used + (delCount ? '（待删 ' + delCount + '）' : '');
+    var clearBtn = $('bpClearAll');
+    if (clearBtn) {
+      var hasAny = used > 0 || state.bpImports.length > 0;
+      var allMarkedDel = used > 0 && delCount === used && state.bpImports.length === 0;
+      clearBtn.disabled = !hasAny;
+      clearBtn.textContent = allMarkedDel ? '取消清空' : '清空全部';
+    }
     src.innerHTML = b.slots.map(function (s) {
       return '<option value="' + s.i + '">' + esc(bpLabel(s)) + '</option>';
     }).join('');
@@ -693,12 +711,14 @@
     if (!tbody) return;
     tbody.innerHTML = b.slots.map(function (s) {
       var qInfo = qBySlot[s.i];
+      var isDel = s.used && !!state.bpDeletes[s.i];
       var alias = state.bpAliases && state.bpAliases[s.i];
       var info = s.used ? bpInspectSlot(s) : null;
       var partsText = (info && info.valid) ? (info.actorCount + '件 · ' + info.summary) : (s.used ? '已占用（无明细）' : '空槽');
 
       var cls = [];
       if (qInfo) cls.push('queued');
+      else if (isDel) cls.push('deleting');
       else if (s.used) cls.push('used');
       else if (s.i === nextEmpty) cls.push('next-empty');
       if (state.bpSelSlot === s.i) cls.push('selected');
@@ -707,6 +727,10 @@
       if (qInfo) {
         descHtml = '<span class="bp-alias-tag" style="color:var(--tk-gold);background:rgba(212,169,90,.16)">待写入 · ' + esc(qInfo.q.from || '蓝图') + '</span>' +
           '<span class="bp-parts-txt">' + esc(qInfo.q.summary || partsText) + '</span>';
+      } else if (isDel) {
+        descHtml = '<span class="bp-del-tag">待删除</span>' +
+          (alias ? '<span class="bp-alias-tag">' + esc(alias) + '</span>' : '') +
+          '<span class="bp-parts-txt">' + esc(partsText) + '</span>';
       } else {
         descHtml = (alias ? '<span class="bp-alias-tag">' + esc(alias) + '</span>' : '') +
           '<span class="bp-parts-txt">' + esc(partsText) + (s.i === nextEmpty && !s.used ? '（可拖放到此）' : '') + '</span>';
@@ -715,9 +739,12 @@
       var opsHtml = '';
       if (qInfo) {
         opsHtml = '<button type="button" class="btn-mini bp-slot-rm" data-qidx="' + qInfo.idx + '">移除</button>';
+      } else if (isDel) {
+        opsHtml = '<button type="button" class="btn-mini bp-slot-undel" data-slot="' + s.i + '">撤销</button>';
       } else if (s.used) {
         opsHtml = '<button type="button" class="btn-mini bp-row-exp" data-slot="' + s.i + '">导出</button>' +
-                  '<button type="button" class="btn-mini bp-row-shr" data-slot="' + s.i + '">分享</button>';
+                  '<button type="button" class="btn-mini bp-row-shr" data-slot="' + s.i + '">分享</button>' +
+                  '<button type="button" class="btn-mini danger bp-row-del" data-slot="' + s.i + '">删除</button>';
       } else {
         opsHtml = '<span style="font-size:12px;color:var(--tk-text-3)">—</span>';
       }
@@ -730,8 +757,12 @@
     }).join('');
   }
 
+  function bpDelList() {
+    return Object.keys(state.bpDeletes).map(function (k) { return +k; }).sort(function (a, b) { return a - b; });
+  }
+
   function renderBpPending() {
-    if ($('tabBpBadge')) $('tabBpBadge').textContent = state.bpImports.length;
+    if ($('tabBpBadge')) $('tabBpBadge').textContent = state.bpImports.length + bpDelList().length;
     renderBlueprints();
   }
 
@@ -752,6 +783,7 @@
         summary: info.valid ? (info.actorCount + ' 零件：' + info.summary) : ''
       };
       pushUndo();
+      delete state.bpDeletes[i];
       var replaced = false;
       for (var k = 0; k < state.bpImports.length; k++) {
         if (state.bpImports[k].i === i) { state.bpImports[k] = rec; replaced = true; break; }
@@ -885,6 +917,8 @@
     if (items.length) p.items = items;
 
     if (state.bpImports.length) p.blueprints = state.bpImports;
+    var dels = bpDelList();
+    if (dels.length) p.blueprintDeletes = dels;
 
     return p;
   }
@@ -945,6 +979,17 @@
         html += '<div class="chg"><span class="nm">蓝图 · #' + String(b.i + 1).padStart(2, '0') + '</span>' +
           '<span class="va">' + act + ' ← <b>' + esc(b.from || '蓝图') + '</b></span></div>';
       });
+    }
+    var delSlots = bpDelList();
+    if (delSlots.length) {
+      delSlots.forEach(function (si) {
+        var s = state.bp && state.bp.slots && state.bp.slots[si];
+        var info = s ? bpInspectSlot(s) : null;
+        var desc = (info && info.valid) ? info.summary : '已有蓝图';
+        html += '<div class="chg"><span class="nm">蓝图 · #' + String(si + 1).padStart(2, '0') + '</span>' +
+          '<span class="va" style="color:#f87171">删除 · <b>' + esc(desc) + '</b></span></div>';
+      });
+      html += '<div class="tip">删除蓝图后，其余蓝图将自动紧凑前移补位并清零尾部，避免游戏读档闪退。</div>';
     }
 
     var vr = res.verify();
@@ -1034,6 +1079,7 @@
     if (plan.pos) n++;
     if (plan.items) n += plan.items.length;
     if (plan.blueprints) n += plan.blueprints.length;
+    if (plan.blueprintDeletes) n += plan.blueprintDeletes.length;
 
     $('sbCount').textContent = n + ' 项';
     $('sbCount').className = n ? 'mod' : '';
@@ -1082,6 +1128,9 @@
     });
     state.bpImports.forEach(function (b, idx) {
       logs.push({ t: 'bp', k: String(idx), html: '蓝图 · #' + String(b.i + 1).padStart(2, '0') + ' ← <b>' + esc(b.from || '蓝图') + '</b>' });
+    });
+    bpDelList().forEach(function (si) {
+      logs.push({ t: 'bpdel', k: String(si), html: '蓝图 · #' + String(si + 1).padStart(2, '0') + ' <b style="color:#f87171">删除</b>' });
     });
 
     if (!logs.length) {
@@ -1490,6 +1539,23 @@
       if (exp) { bpExport(+exp.dataset.slot); return; }
       var shr = e.target.closest('.bp-row-shr');
       if (shr) { bpShare(+shr.dataset.slot); return; }
+      var del = e.target.closest('.bp-row-del');
+      if (del) {
+        var dIdx = +del.dataset.slot;
+        pushUndo();
+        state.bpDeletes[dIdx] = true;
+        renderBpPending();
+        updateFoot();
+        return;
+      }
+      var undel = e.target.closest('.bp-slot-undel');
+      if (undel) {
+        pushUndo();
+        delete state.bpDeletes[+undel.dataset.slot];
+        renderBpPending();
+        updateFoot();
+        return;
+      }
 
       var tr = e.target.closest('tr[data-slot]');
       if (!tr) return;
@@ -1524,6 +1590,27 @@
         showBpMsg('蓝图载入失败：' + esc(err.message), 'warn');
       }
     });
+
+    if ($('bpClearAll')) {
+      $('bpClearAll').addEventListener('click', function () {
+        if (!state.bp || !state.bp.ok) return;
+        var usedSlots = state.bp.slots.filter(function (s) { return s.used; });
+        var allMarkedDel = usedSlots.length > 0 &&
+          usedSlots.every(function (s) { return !!state.bpDeletes[s.i]; }) &&
+          state.bpImports.length === 0;
+        pushUndo();
+        if (allMarkedDel) {
+          state.bpDeletes = {};
+          showBpMsg('已取消清空全部蓝图。', '');
+        } else {
+          state.bpImports = [];
+          usedSlots.forEach(function (s) { state.bpDeletes[s.i] = true; });
+          showBpMsg('已将全部 ' + usedSlots.length + ' 张已有蓝图标记为待删除（点击底部「提交修改并导出」生效，可随时撤销）。', 'warn');
+        }
+        renderBpPending();
+        updateFoot();
+      });
+    }
 
     if ($('bpExport')) $('bpExport').addEventListener('click', function () { bpExport(); });
     if ($('bpShare')) $('bpShare').addEventListener('click', function () { bpShare(); });
@@ -1716,6 +1803,9 @@
         } else if (t === 'bp') {
           state.bpImports.splice(+k, 1);
           renderBpPending();
+        } else if (t === 'bpdel') {
+          delete state.bpDeletes[+k];
+          renderBpPending();
         }
         updateFoot();
       });
@@ -1764,6 +1854,7 @@
       state.bagEdits = {};
       state.bagSelKey = null;
       state.bpImports = [];
+      state.bpDeletes = {};
       if ($('bpSharePanel')) $('bpSharePanel').hidden = true;
       showBpMsg('');
       $('bpCode').value = '';

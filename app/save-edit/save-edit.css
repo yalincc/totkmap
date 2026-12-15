@@ -1278,8 +1278,21 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .bp-table tbody tr:hover { background: rgba(255, 255, 255, .04); }
 .bp-table tbody tr.selected { background: rgba(111, 211, 224, .09); }
 .bp-table tbody tr.queued { background: rgba(212, 169, 90, .10); }
+.bp-table tbody tr.deleting { background: rgba(239, 68, 68, .12); }
+.bp-table tbody tr.deleting .bp-parts-txt { text-decoration: line-through; opacity: .65; }
 .bp-table tbody tr.drag-over { background: rgba(212, 169, 90, .24); outline: 1px dashed var(--tk-gold); }
 .bp-table tbody tr[draggable="true"] { cursor: grab; }
+.bp-del-tag {
+  display: inline-block; padding: 1px 6px; margin-right: 6px; border-radius: 4px;
+  background: rgba(239, 68, 68, .2); color: #f87171; font-weight: 600; font-size: 12px;
+}
+.btn-mini.danger {
+  border-color: rgba(239, 68, 68, .45); color: #f87171;
+}
+.btn-mini.danger:hover:not(:disabled) {
+  background: rgba(239, 68, 68, .16); border-color: rgba(239, 68, 68, .75); color: #fca5a5;
+}
+.btn-mini.danger:disabled { opacity: .4; cursor: not-allowed; }
 .bp-alias-tag {
   display: inline-block; padding: 1px 6px; margin-right: 6px; border-radius: 4px;
   background: rgba(111, 211, 224, .14); color: var(--tk-cyan); font-weight: 600; font-size: 12px;

@@ -156,7 +156,8 @@
     index: 'AutoBuilder.Draft.Content.Index',
     info: 'AutoBuilder.Draft.Content.CombinedActorInfo',
     camPos: 'AutoBuilder.Draft.Content.CameraPos',
-    camAt: 'AutoBuilder.Draft.Content.CameraAt'
+    camAt: 'AutoBuilder.Draft.Content.CameraAt',
+    isFav: 'AutoBuilder.Draft.Content.IsFavorite'
   };
   var BP_DATA = 6688;
   var BP_STRIDE = 6692;
@@ -375,7 +376,8 @@
        * 结构不对 / 版本不含蓝图变量时一律 ok:false，绝不拿可疑地址去写。 */
       readBlueprints: function () {
         var bi = blockOff(BP.index), bf = blockOff(BP.info),
-            bp = blockOff(BP.camPos), ba = blockOff(BP.camAt);
+            bp = blockOff(BP.camPos), ba = blockOff(BP.camAt),
+            bfav = blockOff(BP.isFav);
         if (bi < 0 || bf < 0 || bp < 0 || ba < 0) {
           return { ok: false, error: '这个存档里没有蓝图数据（可能还没解锁蓝图能力）' };
         }
@@ -384,6 +386,7 @@
         if (count(BP.index) !== n || count(BP.camPos) !== n || count(BP.camAt) !== n) {
           return { ok: false, error: '蓝图各字段容量不一致，已停用以免写错位置' };
         }
+        var hasFav = bfav >= 0 && count(BP.isFav) === n && (bfav + 4 + Math.ceil(n / 32) * 4 <= size);
         var base = bf + 4;                    // 第一个槽的长度头
         if (base + n * BP_STRIDE > size) return { ok: false, error: '蓝图数据区越界，已停用' };
 
@@ -391,6 +394,11 @@
           var o = b + 4 + k * 12;
           if (o + 12 > size) return { x: 0, y: 0, z: 0 };
           return { x: view.getFloat32(o, true), y: view.getFloat32(o + 4, true), z: view.getFloat32(o + 8, true) };
+        }
+        function favAt(k) {
+          if (!hasFav) return false;
+          var word = view.getUint32(bfav + 4 + (k >> 5) * 4, true);
+          return ((word >>> (k & 31)) & 1) === 1;
         }
         function headOf(d) {
           return d.length >= 6 && d[0] === 67 && d[1] === 109 && d[2] === 98 &&
@@ -413,6 +421,7 @@
             index: view.getInt32(bi + 4 + k * 4, true),
             used: !suspect && headOf(data),
             suspect: suspect,
+            favorite: favAt(k),
             data: data,
             camPos: vec(bp, k),
             camAt: vec(ba, k)
@@ -757,22 +766,200 @@
           });
         }
 
-        /* ---- 蓝图导入：定长覆写一个或多个槽，不动结构、不改文件长度 ----
+        /* ---- 蓝图导入与删除：定长覆写 / 紧凑前移，不动结构、不改文件长度 ----
          * plan.blueprints = [{ i, data(6688), camPos?, camAt? }, ...]（兼容单条 plan.blueprint）
-         * 覆写目标槽的 4 字节长度头 + 6688 字节数据 + 相机参数。
-         * Index 沿用开源编辑器行为保持不变；只有 -1（从未启用过的空槽）才顺延补序号，
-         * 否则游戏不会把这条新历史列出来。 */
+         * plan.blueprintDeletes = [slotIdx, ...]（删除已有蓝图槽）
+         * 关键约束：TotK BinaryArray 读档按 [u32 len][len bytes] 顺序步进，
+         * 已用槽中间不能留 len=0 空洞；因此存在删除时，统一将保留槽 + 新增槽紧凑前移至 0..M-1，
+         * 同步搬运 CameraPos / CameraAt / Index / IsFavorite，并将尾部空槽清零。 */
         var bpList = Array.isArray(plan.blueprints) ? plan.blueprints
                    : (plan.blueprint ? [plan.blueprint] : []);
-        if (bpList.length) {
+        var bpDeletes = Array.isArray(plan.blueprintDeletes) ? plan.blueprintDeletes : [];
+        if (bpList.length || bpDeletes.length) {
           var qb = blockOff(BP.info), qi = blockOff(BP.index),
-              qp = blockOff(BP.camPos), qa = blockOff(BP.camAt);
+              qp = blockOff(BP.camPos), qa = blockOff(BP.camAt),
+              qfav = blockOff(BP.isFav);
           var qn = count(BP.info);
           if (qb < 0 || qi < 0 || qp < 0 || qa < 0) {
             errs.push('蓝图字段定位失败');
           } else if (qn < 1 || qn > 64) {
             errs.push('蓝图槽数量异常');
+          } else if (count(BP.index) !== qn || count(BP.camPos) !== qn || count(BP.camAt) !== qn) {
+            errs.push('蓝图各字段容量不一致');
+          } else if (bpDeletes.length) {
+            /* ---- 分支 A：含删除（紧凑前移 + 尾部清零） ---- */
+            var favWordCount = Math.ceil(qn / 32);
+            var hasQFav = qfav >= 0 && count(BP.isFav) === qn && (qfav + 4 + favWordCount * 4 <= size);
+            var delSet = {};
+            for (var di = 0; di < bpDeletes.length; di++) {
+              var dSlot = bpDeletes[di];
+              if (typeof dSlot !== 'number' || dSlot < 0 || dSlot >= qn) {
+                errs.push('待删除蓝图槽非法');
+                break;
+              }
+              delSet[dSlot] = true;
+            }
+            var impBySlot = {}, seenImp = {};
+            if (!errs.length) {
+              for (var bi0 = 0; bi0 < bpList.length; bi0++) {
+                var bq0 = bpList[bi0];
+                var qd0 = bq0 && bq0.data;
+                var qOk0 = !!qd0 && qd0.length === BP_DATA;
+                if (qOk0) {
+                  var qh0 = 'CmbAct';
+                  for (var hi0 = 0; hi0 < 6; hi0++) { if (qd0[hi0] !== qh0.charCodeAt(hi0)) { qOk0 = false; break; } }
+                  if (qOk0 && (qd0[8] < 1 || qd0[8] > 10 || qd0[9] < 1 || qd0[9] > 64)) qOk0 = false;
+                }
+                if (!bq0 || typeof bq0.i !== 'number' || bq0.i < 0 || bq0.i >= qn) {
+                  errs.push('目标蓝图槽非法'); break;
+                }
+                if (seenImp[bq0.i]) {
+                  errs.push('目标蓝图槽 #' + (bq0.i + 1) + ' 重复'); break;
+                }
+                if (!qOk0) {
+                  errs.push('蓝图 #' + (bq0.i + 1) + ' 数据无效（非有效 6688 字节 CmbAct 结构）'); break;
+                }
+                seenImp[bq0.i] = true;
+                impBySlot[bq0.i] = bq0;
+              }
+            }
+            if (!errs.length) {
+              /* 扫描当前连续有效槽（按 BinaryArray 顺序） */
+              var origUsed = 0;
+              var origSlots = [];
+              var mx0 = -1;
+              for (var z0 = 0; z0 < qn; z0++) {
+                var zv0 = view.getInt32(qi + 4 + z0 * 4, true);
+                if (zv0 > mx0) mx0 = zv0;
+              }
+              function readVec3(baseOff, k) {
+                var vo = baseOff + 4 + k * 12;
+                return { x: view.getFloat32(vo, true), y: view.getFloat32(vo + 4, true), z: view.getFloat32(vo + 8, true) };
+              }
+              function readFavBit(k) {
+                if (!hasQFav) return false;
+                return ((view.getUint32(qfav + 4 + (k >> 5) * 4, true) >>> (k & 31)) & 1) === 1;
+              }
+              for (var k0 = 0; k0 < qn; k0++) {
+                var hp0 = qb + 4 + k0 * BP_STRIDE;
+                var l0 = view.getUint32(hp0, true);
+                var d0 = bytes.slice(hp0 + 4, hp0 + 4 + BP_DATA);
+                var isH0 = l0 === BP_DATA && d0[0] === 67 && d0[1] === 109 && d0[2] === 98 && d0[3] === 65 && d0[4] === 99 && d0[5] === 116;
+                if (isH0) {
+                  origUsed = k0 + 1;
+                  origSlots.push({
+                    origI: k0,
+                    data: d0,
+                    camPos: readVec3(qp, k0),
+                    camAt: readVec3(qa, k0),
+                    index: view.getInt32(qi + 4 + k0 * 4, true),
+                    favorite: readFavBit(k0)
+                  });
+                }
+              }
+              /* 组装最终紧凑列表：先保留原有效槽（若被覆盖则替换、若在 delSet 中则剔除），再追加新增槽 */
+              var finalList = [];
+              var handledImp = {};
+              origSlots.forEach(function (os) {
+                if (impBySlot[os.origI]) {
+                  var rep = impBySlot[os.origI];
+                  handledImp[os.origI] = true;
+                  finalList.push({
+                    data: rep.data,
+                    camPos: rep.camPos || os.camPos,
+                    camAt: rep.camAt || os.camAt,
+                    index: os.index >= 0 ? os.index : (++mx0),
+                    favorite: os.favorite
+                  });
+                } else if (!delSet[os.origI]) {
+                  finalList.push({
+                    data: os.data,
+                    camPos: os.camPos,
+                    camAt: os.camAt,
+                    index: os.index,
+                    favorite: os.favorite
+                  });
+                }
+              });
+              bpList.forEach(function (bqAdd) {
+                if (handledImp[bqAdd.i]) return;
+                mx0 += 1;
+                finalList.push({
+                  data: bqAdd.data,
+                  camPos: bqAdd.camPos || { x: 0, y: 0, z: 0 },
+                  camAt: bqAdd.camAt || { x: 0, y: 0, z: 0 },
+                  index: mx0,
+                  favorite: false
+                });
+              });
+              if (finalList.length > qn) {
+                errs.push('最终蓝图数量超过上限（' + qn + '）');
+              } else {
+                /* 按原 Index 升序重新连续编号为 0..M-1，防止游戏历史记录列表出现空黑框 */
+                var rankOrder = finalList.map(function (it, idx) {
+                  return { idx: idx, oldIndex: it.index };
+                }).sort(function (a, b) {
+                  return (a.oldIndex - b.oldIndex) || (a.idx - b.idx);
+                });
+                rankOrder.forEach(function (r, newIdx) {
+                  finalList[r.idx].index = newIdx;
+                });
+                var M = finalList.length;
+                /* 写入前 M 个紧凑槽 */
+                for (var fi = 0; fi < M; fi++) {
+                  var item = finalList[fi];
+                  var fhp = qb + 4 + fi * BP_STRIDE;
+                  if (fhp + 4 + BP_DATA > size) { errs.push('蓝图 #' + (fi + 1) + ' 越界，已中止'); break; }
+                  edits.push({ off: fhp, len: 4, kind: 'i32', value: BP_DATA, label: '蓝图 #' + (fi + 1) + ' 长度头' });
+                  edits.push({ off: fhp + 4, len: BP_DATA, kind: 'bytes', value: item.data, label: '蓝图 #' + (fi + 1) + ' 数据' });
+                  ['camPos', 'camAt'].forEach(function (key, kk) {
+                    var c = item[key] || { x: 0, y: 0, z: 0 };
+                    var vo = (kk === 0 ? qp : qa) + 4 + fi * 12;
+                    ['x', 'y', 'z'].forEach(function (ax, ai) {
+                      edits.push({ off: vo + ai * 4, len: 4, kind: 'f32', value: +c[ax] || 0, label: '蓝图 #' + (fi + 1) + ' 视角' });
+                    });
+                  });
+                  edits.push({ off: qi + 4 + fi * 4, len: 4, kind: 'i32', value: item.index, label: '蓝图 #' + (fi + 1) + ' 序号' });
+                }
+                /* 清空尾部 M .. qn-1 槽的 Index / Camera */
+                for (var ei = M; ei < qn; ei++) {
+                  edits.push({ off: qi + 4 + ei * 4, len: 4, kind: 'i32', value: -1, label: '蓝图 #' + (ei + 1) + ' 清空序号' });
+                  ['camPos', 'camAt'].forEach(function (key, kk) {
+                    var vo = (kk === 0 ? qp : qa) + 4 + ei * 12;
+                    for (var ai2 = 0; ai2 < 3; ai2++) {
+                      edits.push({ off: vo + ai2 * 4, len: 4, kind: 'f32', value: 0, label: '蓝图 #' + (ei + 1) + ' 清空视角' });
+                    }
+                  });
+                }
+                /* 同步更新 IsFavorite（bit-packed u32 数组） */
+                if (hasQFav) {
+                  for (var wi = 0; wi < favWordCount; wi++) {
+                    var wVal = 0;
+                    for (var bit = 0; bit < 32; bit++) {
+                      var sIdx = wi * 32 + bit;
+                      if (sIdx < M && finalList[sIdx].favorite) wVal |= (1 << bit);
+                    }
+                    edits.push({ off: qfav + 4 + wi * 4, len: 4, kind: 'i32', value: wVal | 0, label: '蓝图收藏标记同步' });
+                  }
+                }
+                /* 清零 CombinedActorInfo 尾部（严格限制在原有效区末尾内，绝不踩到后续变量） */
+                var clearStart = qb + 4 + M * BP_STRIDE;
+                var origStreamEnd = qb + 4 + origUsed * BP_STRIDE + (qn - origUsed) * 4;
+                var minTailEnd = clearStart + (qn - M) * 4;
+                var clearEnd = Math.max(origStreamEnd, minTailEnd);
+                if (clearEnd > clearStart && clearEnd <= size) {
+                  edits.push({
+                    off: clearStart,
+                    len: clearEnd - clearStart,
+                    kind: 'bytes',
+                    value: new Uint8Array(clearEnd - clearStart),
+                    label: '蓝图尾部空槽清零'
+                  });
+                }
+              }
+            }
           } else {
+            /* ---- 分支 B：纯写入/覆盖（原逻辑保持兼容） ---- */
             var mx = -1;
             for (var z = 0; z < qn; z++) {
               var zv = view.getInt32(qi + 4 + z * 4, true);
