@@ -698,6 +698,12 @@
     delete state.selected[175];
     delete state.selected[202];
     delete state.selected[216];
+    delete state.selected[188];
+    delete state.selected[189];
+    delete state.selected[203];
+    delete state.selected[80];
+    delete state.selected[103];
+    delete state.selected[125];
   }
   /* 该层是否已经由用户选过（区别于"默认兜底"） */
   function hasUserSelection(l) {
@@ -745,10 +751,11 @@
     if (catName === '神殿') return 'temple';
     if (catName === '左纳乌制造机') return 'dispenser';
     if (catName === '大妖精之泉') return 'fairy';
+    if (catName === '魔人像') return 'bargainer';
     if (catName === '特殊NPC' && m) {
       var nm = String(m.name || '');
       if (nm.indexOf('魔人像') >= 0) return 'bargainer';
-      if (nm.indexOf('马神') >= 0) return 'fairy';
+      if (nm.indexOf('马神') >= 0 || nm.indexOf('马泷') >= 0) return 'fairy';
     }
     return null;
   }
