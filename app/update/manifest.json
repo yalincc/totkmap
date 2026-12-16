@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-16T00:15:22+0800",
+  "generated": "2026-12-16T22:27:51+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
     "version": "v4.1.0",
@@ -47,12 +47,12 @@
     "bytes": 21366675
   },
   "map": {
-    "version": "V3.1.1",
-    "build": "1c533e5d",
+    "version": "V3.1.2",
+    "build": "e2038727",
     "notes": [
-      "地底 8 类残影武器统一为官方中文并补全英文名，搜旧名仍可命中",
-      "地底 8 个残影武器图标重绘为统一暖金色扁平风格",
-      "存档修改器补齐官方物品与蓝图零件中文名，支持蓝图清空与单槽删除"
+      "移除误导性的「矿场」与「怪物营地」残留分类，补全魔像独立图标",
+      "按游戏原版数据校准残旧的地图、贤者的遗志、设计图石板与深穴等百余处三维坐标",
+      "补齐全部 8 处怪物商店与 3 处伯库林位置，修正布料错字与完成标记隐藏漏判"
     ],
     "files": [
       {
@@ -1131,6 +1131,11 @@
         "s": 4108
       },
       {
+        "p": "assets/icons/zonai_construct.png",
+        "h": "2c0700b5f0712a24cfe371bdc3d8d7ff629b22e62ccbf71b22ec70ef30b89ebd",
+        "s": 10637
+      },
+      {
         "p": "assets/markers/bargainer_statue.svg",
         "h": "639dee66c965b71c2c876ec488e29f69bc83aa62ac2783c5315d23b7299231ee",
         "s": 2084
@@ -1887,13 +1892,13 @@
       },
       {
         "p": "data/catalogs.js",
-        "h": "35a1c1fd59abae8fc14a2d39adb4a94821b886df3a599663df7d982ba5c7f89f",
-        "s": 25165
+        "h": "470faac2a91cace0d3dc1c9fff39c09370a53db42893a588464f8e164632e045",
+        "s": 24238
       },
       {
         "p": "data/changelog.js",
-        "h": "86c13627ca63d33f18121f3044882c048b16d53f9fc517062c4083c2c61bec60",
-        "s": 12844
+        "h": "802979f3d2ed874608cb8819c8f5552a710bd3d98564f84a1f18e6476368a85c",
+        "s": 13248
       },
       {
         "p": "data/chest_trigger.js",
@@ -1982,13 +1987,13 @@
       },
       {
         "p": "data/i18n/en.js",
-        "h": "adcb027cfd53ea074cd6ed1d5b7901140e32d945e4c88c6037641047583cd8b7",
-        "s": 27644
+        "h": "cfd8ad7a588d7ebbc199f223d291f9b7fa710484ce6748d1b498503a811643bd",
+        "s": 27580
       },
       {
         "p": "data/i18n/markers_en.js",
-        "h": "b9a74824e08161f4d87edb814a7a338237802f0ad5dd39007693137727385693",
-        "s": 92054
+        "h": "5141e332893e6fed9d4902970ee96954e09c26993f321aac8cb634cf241f3682",
+        "s": 90774
       },
       {
         "p": "data/i18n/names_en.js",
@@ -2002,8 +2007,8 @@
       },
       {
         "p": "data/i18n/zh.js",
-        "h": "bdd5f5c9a963ad73c3c539b0f715e46561da41e3e6594c23ce8b499d94c28040",
-        "s": 28424
+        "h": "c4cb19e34765f1c3c5d5986dc140c5a65f762ea1bd20d326f2d86f1461ec2571",
+        "s": 28360
       },
       {
         "p": "data/korok_challenge_paths.js",
@@ -2032,8 +2037,8 @@
       },
       {
         "p": "data/markers.js",
-        "h": "7bc779abd323d5821f6fe1ba54a8dbeb01a3aa350e5f506d02d15e5966417c2a",
-        "s": 764265
+        "h": "b2eccace01b75cced5460df786857ae96a3893156b3ca3b66d9ea21ed8a68ecc",
+        "s": 757415
       },
       {
         "p": "data/mat-names.js",
@@ -2097,7 +2102,7 @@
       },
       {
         "p": "index.html",
-        "h": "5ee2d2fe82df4d52fdb6e22ec81af6b1f2a6c063ccb451e826012d8638382196",
+        "h": "56318bf3f27de8895193cf2879e4f306ec5001ced944751880e767af5876da4f",
         "s": 46025
       },
       {
@@ -2107,8 +2112,8 @@
       },
       {
         "p": "js/app.js",
-        "h": "54493b8605cee3175f46211276c115d6c37928b99bbd83f95f107cea137b65d6",
-        "s": 265157
+        "h": "74a8e6097ccce7ede35c4563b676e71c4902dd2150d8552b3663c00e80c4c2d4",
+        "s": 265430
       },
       {
         "p": "js/armor/armor-enhance.js",
@@ -2247,7 +2252,7 @@
       },
       {
         "p": "sw.js",
-        "h": "905dc601e45c1940d603c64ddda1cab48ba8f4ab35e9d3a6180886a73306fac2",
+        "h": "2191c88c434ce5bf38bdd59f5296a22b8491c67f49e56bc9b837c19abd96197e",
         "s": 4394
       },
       {
@@ -5236,8 +5241,8 @@
         "s": 4422
       }
     ],
-    "count": 1036,
-    "bytes": 38768754,
+    "count": 1037,
+    "bytes": 38770883,
     "filesUrl": "https://totk.yalin.site/",
     "urlMode": "path"
   },
