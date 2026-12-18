@@ -519,6 +519,7 @@
     .fb-tag { padding: 3px 9px; border-radius: 9999px; border: 1px solid var(--border-strong); background: var(--subtle-bg); color: var(--text-secondary); font-size: var(--fs-sm); }
     .fb-tag.selected { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); font-weight: 600; }
     .fb-textarea { width: 100%; height: 60px; padding: 7px 9px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--subtle-bg); color: var(--text-primary); font-size: var(--fs-sm); resize: none; line-height: 1.5; }
+    .fb-input { width: 100%; height: 30px; margin-top: 7px; padding: 0 9px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--subtle-bg); color: var(--text-primary); font-size: var(--fs-sm); box-sizing: border-box; }
     .fb-snap { margin-top: 8px; padding: 6px 9px; border-radius: 8px; background: var(--subtle-bg); font-size: var(--fs-xs); color: var(--text-muted); line-height: 1.6; }
     .fb-snap b { color: var(--text-secondary); font-weight: 600; }
     .diag-detail { padding: 7px 10px; border-radius: 8px; background: var(--subtle-bg); font-size: var(--fs-xs); color: var(--text-secondary); line-height: 1.75; white-space: normal; width: 100%; }

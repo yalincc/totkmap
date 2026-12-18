@@ -20,6 +20,8 @@ import (
 // defaultDiagUploadURL 诊断日志直发接口（EdgeOne Pages Node Function，沿用旧版）。
 const defaultDiagUploadURL = "https://botw.yalin.site/api/diag"
 
+var diagUploadURL = defaultDiagUploadURL
+
 // hostname 机器名（best effort）。
 func hostname() string {
 	h, err := os.Hostname()
@@ -240,8 +242,8 @@ func (a *App) NetworkCheck() map[string]any {
 }
 
 // UploadDiagnostics 把脱敏诊断摘要 POST 到中转接口发往作者（沿用旧版 API）。
-// tags = 用户选的问题标签，note = 补充说明。
-func (a *App) UploadDiagnostics(tags, note string) string {
+// tags = 用户选的问题标签，note = 补充说明，contact = 可选回复邮箱。
+func (a *App) UploadDiagnostics(tags, note, contact string) string {
 	env := a.collectEnvDiag()
 	diagText, _ := env["summary"].(string)
 	// status.json 只带排障需要的字段，避免整包历史和坐标刷屏
@@ -279,6 +281,7 @@ func (a *App) UploadDiagnostics(tags, note string) string {
 		"version":  appVersion,
 		"tags":     strings.TrimSpace(tags),
 		"note":     strings.TrimSpace(note),
+		"contact":  strings.TrimSpace(contact),
 		"info":     a.buildDiagInfoText(),
 		"diag":     diagText,
 		"status":   statusBrief,
@@ -289,7 +292,7 @@ func (a *App) UploadDiagnostics(tags, note string) string {
 		return "打包失败: " + err.Error()
 	}
 	client := http.Client{Timeout: 10 * time.Second}
-	resp, err := client.Post(defaultDiagUploadURL, "application/json", bytes.NewReader(body))
+	resp, err := client.Post(diagUploadURL, "application/json", bytes.NewReader(body))
 	if err != nil {
 		return "上传失败: " + err.Error()
 	}

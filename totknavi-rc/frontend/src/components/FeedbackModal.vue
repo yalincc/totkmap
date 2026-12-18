@@ -16,6 +16,7 @@ const QQ_GROUP_NO = '1129187280'
 
 const fbTag = ref('wrong')
 const fbNote = ref('')
+const fbContact = ref('')
 const fbSending = ref(false)
 const showThanks = ref(false)
 const exportHint = ref('')
@@ -34,6 +35,7 @@ watch(() => core.feedbackOpen.value, open => {
     ? 'nofind'
     : (core.feedbackTag.value || 'wrong')
   fbNote.value = ''
+  fbContact.value = ''
   exportHint.value = ''
 })
 
@@ -54,7 +56,7 @@ async function submitFeedback() {
   exportHint.value = ''
   try {
     const label = FB_TAGS.find(t => t.id === fbTag.value)?.label || ''
-    const r = await core.uploadDiag(label, fbNote.value)
+    const r = await core.uploadDiag(label, fbNote.value, fbContact.value)
     if (r && r.includes('失败')) {
       exportHint.value = r
     } else {
@@ -78,6 +80,7 @@ async function submitFeedback() {
         <button v-for="t in FB_TAGS" :key="t.id" class="fb-tag" :class="{ selected: fbTag === t.id }" @click="fbTag = t.id">{{ t.label }}</button>
       </div>
       <textarea v-model="fbNote" class="fb-textarea" placeholder="补充一句（选填），比如刚做了什么操作"></textarea>
+      <input v-model="fbContact" type="email" class="fb-input" maxlength="120" placeholder="邮箱（选填，方便作者回复）" />
       <div class="fb-snap">会一起发送：当前状态 <b>{{ platformText }}</b> · 日志摘要与环境信息（已脱敏，不含存档内容）</div>
       <div style="display:flex; align-items:center; justify-content:space-between; margin-top:9px;">
         <button class="text-link" @click="doExport">先导出诊断包</button>

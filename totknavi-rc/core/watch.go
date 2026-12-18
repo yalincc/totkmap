@@ -45,7 +45,7 @@ func pickLiveKey() (Key, Candidate, bool) {
 		}
 		if fpid != 0 {
 			for _, c := range cands {
-				if c.PID == fpid {
+				if c.PID == fpid && !(c.ProbeStep == "open" && c.ProbeErr == 5) {
 					return k, c, true
 				}
 			}
@@ -55,7 +55,12 @@ func pickLiveKey() (Key, Candidate, bool) {
 				return k, c, true
 			}
 		}
-		return k, cands[0], true
+		for _, c := range cands {
+			if !(c.ProbeStep == "open" && c.ProbeErr == 5) {
+				return k, c, true
+			}
+		}
+		return nil, Candidate{}, false
 	}
 
 	var fallbackKey Key
@@ -63,6 +68,9 @@ func pickLiveKey() (Key, Candidate, bool) {
 	for _, k := range allKeys() {
 		cands := k.Probe()
 		for _, c := range cands {
+			if c.ProbeStep == "open" && c.ProbeErr == 5 {
+				continue
+			}
 			if fpid != 0 && c.PID == fpid {
 				return k, c, true
 			}
@@ -145,7 +153,14 @@ func stateMachine() {
 				state.mu.Unlock()
 				if time.Since(lastWaitLog) >= 10*time.Second {
 					lastWaitLog = time.Now()
-					logInfo("未检测到运行中的游戏（TotK PC / Ryujinx / Eden），等待启动...")
+					fk, _ := getForcedKey()
+					if name, denied := procAccessDenied(fk); denied {
+						logWarn("检测到 %s 进程，但无权读取内存（权限不足，错误 5）—— 请右键以管理员身份运行 TOTKnavi，或以普通权限启动游戏/模拟器", name)
+					} else if fk != "" {
+						logWarn("已指定 %s，但没检测到它的进程 —— 请启动 %s 并进入游戏（10 秒后重试）", keyDisplayName(fk), keyDisplayName(fk))
+					} else {
+						logInfo("未检测到运行中的游戏（TotK PC / Ryujinx / Eden），等待启动...")
+					}
 				}
 				continue
 			}
@@ -172,4 +187,41 @@ func stateMachine() {
 			}
 		}
 	}
+}
+
+// procAccessDenied 检查指定（或任意）平台是否存在进程但全部因权限不足（错误 5）无法打开。
+func procAccessDenied(fid string) (string, bool) {
+	ids := []string{"totkpc", "ryujinx", "eden"}
+	if fid != "" {
+		ids = []string{fid}
+	}
+	for _, id := range ids {
+		var pids []uint32
+		if id == "totkpc" {
+			for _, pr := range listTotkPCProcesses() {
+				pids = append(pids, pr.pid)
+			}
+		} else {
+			pids = findPidsByPrefix(id)
+		}
+		if len(pids) == 0 {
+			continue
+		}
+		anyOK, anyDenied := false, false
+		for _, pid := range pids {
+			h, openErr := openProcessErr(pid)
+			if h != 0 {
+				closeHandle(h)
+				anyOK = true
+				break
+			}
+			if openErr == 5 {
+				anyDenied = true
+			}
+		}
+		if !anyOK && anyDenied {
+			return keyDisplayName(id), true
+		}
+	}
+	return "", false
 }

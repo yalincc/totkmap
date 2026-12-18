@@ -4,6 +4,8 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"sort"
@@ -93,5 +95,31 @@ func TestSaveInfoKeepsProgressWhenSavePresent(t *testing.T) {
 	}
 	if _, ok := got["stats"]; !ok {
 		t.Fatal("有当前存档时应带出 stats")
+	}
+}
+
+func TestUploadDiagnosticsIncludesContact(t *testing.T) {
+	var received map[string]any
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		defer r.Body.Close()
+		if err := json.NewDecoder(r.Body).Decode(&received); err != nil {
+			t.Errorf("decode payload: %v", err)
+		}
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte(`{"ok":true}`))
+	}))
+	defer ts.Close()
+
+	origURL := diagUploadURL
+	diagUploadURL = ts.URL
+	t.Cleanup(func() { diagUploadURL = origURL })
+
+	a := &App{workDir: t.TempDir()}
+	res := a.UploadDiagnostics("红点位置不对", "测试附注", "  player@example.com  ")
+	if !strings.Contains(res, "已发送") {
+		t.Fatalf("unexpected UploadDiagnostics result: %q", res)
+	}
+	if received["game"] != "totk" || received["contact"] != "player@example.com" || received["tags"] != "红点位置不对" {
+		t.Fatalf("unexpected uploaded payload: %+v", received)
 	}
 }

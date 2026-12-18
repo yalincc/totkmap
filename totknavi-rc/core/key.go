@@ -15,7 +15,9 @@ import (
 type Candidate struct {
 	PID        uint32
 	Exe        string
-	GameLoaded bool // 模拟器=有 ≥256MB guest 块；totkpc=0x7000000000 主模块可读
+	GameLoaded bool   // 模拟器=有 ≥256MB guest 块；totkpc=0x7000000000 主模块可读
+	ProbeStep  string // 失败环节："" / "open" / "read"
+	ProbeErr   uint32 // Win32 错误码（例如 5 = ERROR_ACCESS_DENIED）
 }
 
 // Key 一把钥匙。
@@ -56,6 +58,19 @@ func keyByID(id string) Key {
 		}
 	}
 	return nil
+}
+
+func keyDisplayName(id string) string {
+	switch strings.ToLower(id) {
+	case "totkpc":
+		return "TotK-PC"
+	case "ryujinx":
+		return "Ryujinx"
+	case "eden":
+		return "Eden"
+	default:
+		return id
+	}
 }
 
 func keyIDsJoined() string {

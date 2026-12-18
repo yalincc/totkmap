@@ -270,11 +270,11 @@ export async function exportDiag() {
   try { await navigator.clipboard.writeText(txt); return '日志已复制' } catch (e) { return '导出失败' }
 }
 
-// 上传反馈给作者（标签 + 附注 + 脱敏诊断摘要），沿用旧版 /api/diag 接口。
-export async function uploadDiag(tags, note) {
+// 上传反馈给作者（标签 + 附注 + 可选邮箱 + 脱敏诊断摘要），沿用旧版 /api/diag 接口。
+export async function uploadDiag(tags, note, contact = '') {
   const w = window
   if (w.go?.main?.App?.UploadDiagnostics) {
-    try { return await w.go.main.App.UploadDiagnostics(tags, note) } catch (e) { return '发送失败: ' + e }
+    try { return await w.go.main.App.UploadDiagnostics(tags, note, contact || '') } catch (e) { return '发送失败: ' + e }
   }
   return '浏览器调试模式不支持发送'
 }

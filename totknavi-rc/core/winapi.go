@@ -79,6 +79,41 @@ func openProcess(pid uint32) (uintptr, error) {
 	return r, nil
 }
 
+// openProcessErr 返回句柄及原始 Win32 错误码（例如 5 = ERROR_ACCESS_DENIED）。
+func openProcessErr(pid uint32) (uintptr, uint32) {
+	r, _, e := procOpenProcess.Call(processQueryInformation|processVMRead, 0, uintptr(pid))
+	if r == 0 {
+		if eno, ok := e.(syscall.Errno); ok {
+			return 0, uint32(eno)
+		}
+		return 0, 1
+	}
+	return r, 0
+}
+
+// findPidsByPrefix 按进程名前缀查找（不区分大小写），返回全部匹配的 pid。
+func findPidsByPrefix(prefix string) []uint32 {
+	snap, _, _ := procCreateToolhelp32Snapshot.Call(th32csSnapprocess, 0)
+	if snap == 0 || snap == uintptr(^uintptr(0)) {
+		return nil
+	}
+	defer closeHandle(snap)
+
+	var out []uint32
+	lp := strings.ToLower(prefix)
+	var e ProcessEntry32W
+	e.Size = uint32(unsafe.Sizeof(e))
+	r, _, _ := procProcess32FirstW.Call(snap, uintptr(unsafe.Pointer(&e)))
+	for r != 0 {
+		name := utf16ToString(e.ExeFile[:])
+		if strings.HasPrefix(strings.ToLower(name), lp) {
+			out = append(out, e.ProcessID)
+		}
+		r, _, _ = procProcess32NextW.Call(snap, uintptr(unsafe.Pointer(&e)))
+	}
+	return out
+}
+
 // findPid 按进程名前缀查找（不区分大小写），返回第一个匹配的 pid。
 func findPid(prefix string) uint32 {
 	snap, _, _ := procCreateToolhelp32Snapshot.Call(th32csSnapprocess, 0)

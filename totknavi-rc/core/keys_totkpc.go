@@ -42,13 +42,20 @@ func (k *totkpcKey) Probe() []Candidate {
 	out := make([]Candidate, 0, len(procs))
 	for _, pr := range procs {
 		loaded := false
-		if h, err := openProcess(pr.pid); err == nil && h != 0 {
+		step := ""
+		var probeErr uint32
+		if h, openErr := openProcessErr(pr.pid); h != 0 {
 			if b := readMem(h, totkPCMainBase, 64); len(b) >= 12 {
 				loaded = true
+			} else {
+				step = "read"
 			}
 			closeHandle(h)
+		} else {
+			step = "open"
+			probeErr = openErr
 		}
-		out = append(out, Candidate{PID: pr.pid, Exe: pr.name, GameLoaded: loaded})
+		out = append(out, Candidate{PID: pr.pid, Exe: pr.name, GameLoaded: loaded, ProbeStep: step, ProbeErr: probeErr})
 	}
 	return out
 }

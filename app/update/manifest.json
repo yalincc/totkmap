@@ -1,15 +1,14 @@
 {
   "schema": 1,
-  "generated": "2026-12-16T22:27:51+0800",
+  "generated": "2026-12-18T14:39:23+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
-    "version": "v4.1.0",
-    "build": "0b527666",
+    "version": "v4.1.1",
+    "build": "41392df9",
     "notes": [
-      "增强软件内「更新」页功能，导航版可下载完整离线地图包并解包。",
-      "「连接」页新增「地图来源」切换，支持随时在优先本地与在线地图间切换",
-      "PC 版升级多链共识锁死与降权轮换，解决定位偶发卡死、视角反向及视野掉锁卡顿",
-      "补齐 19 处滑翔伞布料永久同步（交染色坊后不掉完成态）与 5 座神殿通关进度同步"
+      "优化游戏内小地图浮窗置顶稳定性，防抢焦点且不掉帧",
+      "新增权限不足（错误 5）排查提示，优化进程列表与停止复位",
+      "增强 Eden 自定义存档目录自动识别与手工目录兼容"
     ],
     "files": [
       {
@@ -19,8 +18,8 @@
       },
       {
         "p": "TROUBLESHOOTING.md",
-        "h": "9e109d05f554e3096d6c1f88665ee299623809c3e199c5a348f62ff56c205b22",
-        "s": 7321
+        "h": "fe684f19d2bd3024aee5fe55b56a8d9c7ff86f0893af51db6f54793653ca83d6",
+        "s": 8422
       },
       {
         "p": "data/shrine_entrances.json",
@@ -29,13 +28,13 @@
       },
       {
         "p": "totknavi-core.exe",
-        "h": "43f2e676d59221dba20cf5bbf0517fa702e57f6a60a706b50455235f99e67ddb",
-        "s": 8258048
+        "h": "cf8053c48b87d2737c5a550eb3c7d43fee4dd88be1e07d20f88d87ab037081d5",
+        "s": 8272896
       },
       {
         "p": "totknavi.exe",
-        "h": "f3215928cf9aaab88f9e14bbbffcf330e3307fb533020955c90a9294dbfdb3b4",
-        "s": 13039104
+        "h": "bbd2fecf79f58fd4a0f211120baa0f33e4f07fa82539afdce1b2975d081bbc1c",
+        "s": 13041664
       },
       {
         "p": "xnavi-mirror-v0.2.0.apk",
@@ -44,7 +43,7 @@
       }
     ],
     "count": 6,
-    "bytes": 21366675
+    "bytes": 21385184
   },
   "map": {
     "version": "V3.1.2",

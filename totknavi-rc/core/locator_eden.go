@@ -277,6 +277,7 @@ func edenScanAll(h uintptr, blocks []MemBlock, refs [][3]float32, window float32
 // 偏移 + totkSane + 位置去重兜底过滤 BOTW 污染。
 func edenFindTotkSaveFiles(root string) []string {
 	var out []string
+	override := getEdenSaveDirOverride() != ""
 	filepath.WalkDir(root, func(p string, d os.DirEntry, err error) error {
 		if err != nil {
 			return nil
@@ -284,7 +285,7 @@ func edenFindTotkSaveFiles(root string) []string {
 		if !d.IsDir() {
 			n := strings.ToLower(d.Name())
 			if n == "progress.sav" || n == "caption.sav" {
-				if strings.Contains(p, totkTitleID) {
+				if override || strings.Contains(strings.ToUpper(p), totkTitleID) {
 					out = append(out, p)
 					return nil
 				}

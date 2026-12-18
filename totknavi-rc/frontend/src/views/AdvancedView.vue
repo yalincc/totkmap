@@ -517,8 +517,8 @@ function copyText(t) {
               <div class="row-ctl">
                 <select v-model="pcPid" class="field" @change="applyPc">
                   <option v-if="!pcProcs.length" value="" disabled>未检测到王国之泪 PC 版</option>
-                  <option v-for="p in pcProcs" :key="p.pid" :value="String(p.pid)">
-                    {{ p.exe || 'TotK-PC' }} #{{ p.pid }}{{ p.loaded ? ' · 已加载游戏' : ' · 未就绪' }}
+                  <option v-for="p in pcProcs" :key="p.pid" :value="String(p.pid)" :disabled="p.denied">
+                    {{ p.exe || 'TotK-PC' }} #{{ p.pid }}{{ p.denied ? ' · 无权限(请管理员运行TOTKnavi)' : (p.loaded ? ' · 已加载游戏' : ' · 未就绪') }}
                   </option>
                 </select>
                 <button class="sm-btn" @click="refreshProcs">刷新</button>
@@ -545,8 +545,8 @@ function copyText(t) {
               <div class="row-ctl">
                 <select v-model="emuSel" class="field" @change="applyEmu">
                   <option value="auto">自动识别</option>
-                  <option v-for="p in emuProcs" :key="p.key + p.pid" :value="String(p.pid)">
-                    {{ KEY_NAMES[p.key] || p.key }} #{{ p.pid }}{{ p.loaded ? ' · 已加载' : ' · 未就绪' }}
+                  <option v-for="p in emuProcs" :key="p.key + p.pid" :value="String(p.pid)" :disabled="p.denied">
+                    {{ KEY_NAMES[p.key] || p.key }} #{{ p.pid }}{{ p.denied ? ' · 无权限(请管理员运行TOTKnavi)' : (p.loaded ? ' · 已加载' : ' · 未就绪') }}
                   </option>
                 </select>
                 <button class="sm-btn" @click="refreshProcs">刷新</button>

@@ -197,6 +197,7 @@ func (s *server) handleControl(w http.ResponseWriter, r *http.Request) {
 			logInfo("/control: locate start (pid=%d key=%q)", req.PID, req.Key)
 		case "stop":
 			locateEnabled.Store(false)
+			setForcedKey("", 0)
 			phaseMu.Lock()
 			lostUntil = time.Time{}
 			relockUntil = time.Time{}
@@ -222,20 +223,36 @@ func (s *server) handleProcesses(w http.ResponseWriter, r *http.Request) {
 		PID    uint32 `json:"pid"`
 		Exe    string `json:"exe"`
 		Loaded bool   `json:"loaded"`
+		Denied bool   `json:"denied,omitempty"`
 		Key    string `json:"key"`
 	}
 	items := []item{}
 	seen := map[uint32]bool{}
-	add := func(pid uint32, exe, key string, loaded bool) {
+	add := func(pid uint32, exe, key string, loaded, denied bool) {
 		if pid == 0 || seen[pid] {
 			return
 		}
 		seen[pid] = true
-		items = append(items, item{PID: pid, Exe: exe, Loaded: loaded, Key: key})
+		items = append(items, item{PID: pid, Exe: exe, Loaded: loaded, Denied: denied, Key: key})
 	}
 	for _, k := range allKeys() {
 		for _, c := range k.Probe() {
-			add(c.PID, c.Exe, k.ID(), c.GameLoaded)
+			add(c.PID, c.Exe, k.ID(), c.GameLoaded, c.ProbeStep == "open" && c.ProbeErr == 5)
+		}
+	}
+	// 补充检查系统里在跑、但尚未加载游戏或无权限访问的模拟器进程
+	for _, key := range []string{"ryujinx", "eden"} {
+		for _, pid := range findPidsByPrefix(key) {
+			if seen[pid] {
+				continue
+			}
+			h, openErr := openProcessErr(pid)
+			if h != 0 {
+				closeHandle(h)
+				add(pid, keyDisplayName(key), key, false, false)
+			} else if openErr == 5 {
+				add(pid, keyDisplayName(key), key, false, true)
+			}
 		}
 	}
 	writeJSON(w, map[string]any{"ok": true, "items": items})

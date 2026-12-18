@@ -304,7 +304,16 @@ func edenSaveRoots(h uintptr) []string {
 	}
 	if h != 0 {
 		if p := edenProcessPath(h); p != "" {
-			out = append(out, filepath.Join(filepath.Dir(p), "user", "nand", "user", "save"))
+			dir := filepath.Dir(p)
+			for _, ini := range []string{
+				filepath.Join(dir, "user", "config", "qt-config.ini"),
+				filepath.Join(dir, "..", "user", "config", "qt-config.ini"),
+			} {
+				if nd := parseEdenNandDir(ini); nd != "" {
+					out = append(out, filepath.Join(nd, "user", "save"))
+				}
+			}
+			out = append(out, filepath.Join(dir, "user", "nand", "user", "save"))
 		}
 	}
 	// 便携 Eden 常见根探测：枚举常见盘符下的 YUZU\eden（Eden 便携版布局，
@@ -320,14 +329,44 @@ func edenSaveRoots(h uintptr) []string {
 			}
 		}
 	}
-	// APPDATA 安装布局（Eden/yuzu 优先；Ryujinx 是历史残留目录，最后兜底）。
+	// APPDATA 安装布局（含 qt-config.ini 自定义路径；Eden/yuzu 优先；Ryujinx 是历史残留目录，最后兜底）。
 	appdata := os.Getenv("APPDATA")
 	if appdata != "" {
+		for _, ini := range []string{
+			filepath.Join(appdata, "eden", "config", "qt-config.ini"),
+			filepath.Join(appdata, "Eden", "config", "qt-config.ini"),
+			filepath.Join(appdata, "yuzu", "config", "qt-config.ini"),
+			filepath.Join(appdata, "Yuzu", "config", "qt-config.ini"),
+		} {
+			if nd := parseEdenNandDir(ini); nd != "" {
+				out = append(out, filepath.Join(nd, "user", "save"))
+			}
+		}
 		out = append(out,
 			filepath.Join(appdata, "Eden", "user", "nand", "user", "save"),
+			filepath.Join(appdata, "eden", "user", "nand", "user", "save"),
 			filepath.Join(appdata, "yuzu", "user", "nand", "user", "save"),
 			filepath.Join(appdata, "Ryujinx", "bis", "user", "save"),
 		)
 	}
 	return out
+}
+
+// parseEdenNandDir 从 Eden/Yuzu 的 qt-config.ini 提取自定义 nand_directory（未设置时返回空）。
+func parseEdenNandDir(iniPath string) string {
+	data, err := os.ReadFile(iniPath)
+	if err != nil {
+		return ""
+	}
+	for _, line := range strings.Split(string(data), "\n") {
+		line = strings.TrimSpace(line)
+		if !strings.HasPrefix(line, "nand_directory=") {
+			continue
+		}
+		val := strings.TrimSpace(strings.TrimPrefix(line, "nand_directory="))
+		if val != "" && val != `""` {
+			return strings.Trim(val, `"`)
+		}
+	}
+	return ""
 }

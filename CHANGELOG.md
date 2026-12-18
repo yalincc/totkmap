@@ -7,6 +7,20 @@
 > **摘要块 = 发布正文**：每个版本开头那段「摘要」就是 GitHub Release 正文的内容源，发布时直接复制，
 > 不另起炉灶改写。规范见 [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md)（V2.7.0 起生效，旧版本不回填）。
 
+## TOTKnavi v4.1.1 — 浮窗置顶优化、权限不足诊断与 Eden 存档兼容（2026-12-18）
+
+> **摘要（Release 正文用这几条 · TOTKnavi v4.1.1）**
+> - 优化游戏内小地图浮窗置顶稳定性，防抢焦点且不掉帧
+> - 新增权限不足（错误 5）排查提示，优化进程列表与停止复位
+> - 增强 Eden 自定义存档目录自动识别与手工目录兼容
+
+- **游戏内小地图浮窗置顶优化（`overlay_windows.go` / `docs/TROUBLESHOOTING.md`）**：锁定态补充 `WS_EX_NOACTIVATE`（防误触抢游戏焦点）；新增 500ms 轻量 Z-order 置顶保活 `ensureTopmostIfCovered()`，跳过同为 `WS_EX_TOPMOST` 的系统辅助窗及与浮窗不相交的窗口，兼顾无边框全屏/伪全屏防压挡与避免 1% Low 帧抖动；`TROUBLESHOOTING.md` 补充 N 卡 Vulkan 无边框全屏置顶指南与错误 5 权限排查说明。
+- **权限不足（错误 5）统一诊断与进程列表校验（`core/{winapi,key,keys_totkpc,watch,control}.go` / `AdvancedView.vue`）**：透传 `OpenProcess` Win32 错误码，跳过无权限候选并在等待日志中明确引导管理员权限一致；`/control: locate stop` 复位 `setForcedKey("", 0)` 防误选卡死；`/processes` 补扫运行中模拟器并标记 `denied`，前端下拉框显示 `无权限(请管理员运行TOTKnavi)` 且禁用点选。
+- **Eden 自定义存档目录增强（`core/{platform_eden,locator_eden}.go`）**：`edenSaveRoots()` 补充解析 Eden/Yuzu `qt-config.ini` 的自定义 `nand_directory`；GUI 手工指定 Eden 存档目录时放宽 `0100F2C0115B6000` 标题 ID 过滤。
+- **反馈弹窗与单测补齐（`diagnostics.go` / `FeedbackModal.vue` / `useCore.js` / `app.css` / `*_test.go`）**：反馈弹窗支持选填联系邮箱（对接现有 `/api/diag` 自动设 `replyTo`）；补齐 `TestParseEdenNandDir`、`TestEdenFindTotkSaveFilesOverride`、`TestUploadDiagnosticsIncludesContact` 及 `TestControlStartStop` 复位断言。
+
+---
+
 ## TOTKMAP V3.1.2 — 全站左侧栏分类 ROMFS 三维校准、清理矿场/怪物营地与魔像独立图标（2026-12-16）
 
 > **摘要（Release 正文用这几条 · TOTKmap V3.1.2）**
