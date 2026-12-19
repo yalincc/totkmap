@@ -2786,15 +2786,45 @@
   function gotoArmor(armorKey) {
     var cats = catalogIdsOfArmor();
     if (!cats.length) { toast('地图上没有防具分类'); return; }
-    /* 按名字反查标点 */
     var A = (window.TOTK_ARMORS || []).filter(function (a) { return a.key === armorKey; })[0];
     if (!A) { toast('找不到该防具'); return; }
-    var hit = MARKERS.filter(function (m) {
-      return cats.indexOf(m.cat) >= 0 && (m.name || '').trim() === A.name;
-    })[0];
+
+    var hit = null;
+    /* 1. 优先以权威宝箱表 chests_official.js + TOTK_CHEST_TO_EQUIP 为单一坐标源反查标点 */
+    var chests = window.TOTK_CHESTS_OFFICIAL || [];
+    var c2e = window.TOTK_CHEST_TO_EQUIP || {};
+    var matchedChest = null;
+    for (var ci = 0; ci < chests.length; ci++) {
+      if (chests[ci] && chests[ci].drop === armorKey) {
+        matchedChest = chests[ci];
+        break;
+      }
+    }
+    if (matchedChest && c2e[matchedChest.id]) {
+      var mids = Array.isArray(c2e[matchedChest.id]) ? c2e[matchedChest.id] : [c2e[matchedChest.id]];
+      for (var mi = 0; mi < mids.length && !hit; mi++) {
+        hit = MARKERS.filter(function (m) { return m.id === mids[mi]; })[0] || null;
+      }
+    }
+    /* 2. 精确名匹配（非宝箱类防具，如任务/商店/挑战独立标点） */
+    if (!hit) {
+      hit = MARKERS.filter(function (m) {
+        return cats.indexOf(m.cat) >= 0 && (m.name || '').trim() === A.name;
+      })[0] || null;
+    }
+    /* 3. 兜底：去除标点名末尾括号后缀（如“左纳尼乌姆之头盔（能源套装）”）再匹配 */
+    if (!hit) {
+      hit = MARKERS.filter(function (m) {
+        if (cats.indexOf(m.cat) < 0) return false;
+        var base = (m.name || '').trim().replace(/[（(][^）)]*[）)]\s*$/, '').trim();
+        return base === A.name;
+      })[0] || null;
+    }
+
     if (!hit) {
       /* 地图上没逐件标点（商店防具就是这样，一个「防具店」代表整家店） */
-      if (A.layer != null) switchLayer(A.layer);
+      var fallbackLayer = matchedChest && matchedChest.layer != null ? matchedChest.layer : A.layer;
+      if (fallbackLayer != null) switchLayer(fallbackLayer);
       toast('「' + A.name + '」在地图上没有单独标点，商店类可在地图搜「防具店」');
       return;
     }

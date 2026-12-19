@@ -714,7 +714,7 @@
 <!-- 克洛格挑战轨迹：ROM 官方追小花/飞圈圈起点与连线 -->
 <script src="data/korok_challenge_paths.js?v=292"></script>
 <!-- 任务数据与底层（提前加载：保证 app.js 首次 buildCatalogPanel 同步渲染任务分类） -->
-<script src="data/armors.js?v=235"></script>
+<script src="data/armors.js?v=236"></script>
 <script src="data/armor-upgrade.js?v=233"></script>
 <script src="data/task-plan.js?v=278"></script>
 <script src="data/task-save.js?v=234"></script>
@@ -726,7 +726,7 @@
 <script src="js/save-parser.js?v=7"></script>
 <script src="js/card-layout.js?v=302"></script>
 <script src="data/changelog.js?v=23"></script>
-<script src="js/app.js?v=375"></script>
+<script src="js/app.js?v=376"></script>
 <script src="voice/voice-nav.js?v=13"></script>
 <!-- 声之记忆（240 条）独立可插拔模块：独立文件夹与进度隔离，不进入左侧栏 -->
 <script src="voice-memories/vm-data.js?v=4"></script>
@@ -752,7 +752,7 @@
 <!-- M6.5：防具面板 + 数据合并层。必须在 data/armors.js / data/armor-upgrade.js
      之后加载（ArmorData 依赖它们），且在 ArmorCard 之前。 -->
 <!-- V2.1 M6.6：防具增强（给探索卡片补防具信息，不新增 Tab/面板） -->
-<script src="js/armor/armor-enhance.js?v=233"></script>
+<script src="js/armor/armor-enhance.js?v=234"></script>
 <!-- V1.9.4 问题3：Service Worker 瓦片/静态资源持久缓存，地图打开秒开
      ★ V2.1 M6.5 补：sw.js 自己也走 cache-first（注册没带 ?v=），
        不 bump 它的 SW_VER 就永远拿不到新版 —— 表现为「改了代码页面没变化」。
@@ -760,7 +760,7 @@
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw.js?v=6', { updateViaCache: 'none' })
+    navigator.serviceWorker.register('sw.js?v=7', { updateViaCache: 'none' })
       .then(function (reg) {
         /* 检查到新 SW 装好了就提示一次刷新。
            用自定义事件而不是 confirm()：confirm 在页面加载时弹出来很突兀，

@@ -42,6 +42,9 @@
     var n = String(ptName || '').trim();
     if (!n) return null;
     if (BY_NAME[n]) return { armor: BY_NAME[n], mode: 'name' };
+    /* 去除标点名末尾括号后缀（如「左纳尼乌姆之头盔（能源套装）」）再比对单件名 */
+    var stripped = n.replace(/[（(][^）)]*[）)]\s*$/, '').trim();
+    if (stripped && BY_NAME[stripped]) return { armor: BY_NAME[stripped], mode: 'name' };
 
     var s = n.replace(/\s+/g, '');
     if (BY_SET[s]) return { set: s, items: BY_SET[s], mode: 'set' };
@@ -102,9 +105,9 @@
         var pSlot = isEnA ? (slotMap[a.slot] || a.slot) : a.slot;
         var pName = isEnA ? (window.I18N.nameOf(a.name) || a.name) : a.name;
         var pTitle = isEnA ? (pSlot + ' · Def ' + (a.def != null ? a.def : '—')) : (a.slot + ' · 防御 ' + (a.def != null ? a.def : '—'));
-        return '<span class="ae-piece" title="' + esc(pTitle) + '">' +
+        return '<button type="button" class="ae-piece" data-go-armor="' + esc(a.key) + '" title="' + esc(pTitle) + '">' +
           '<img src="' + esc(a.icon || '') + '" alt="">' +
-          esc(pName) + '</span>';
+          esc(pName) + '</button>';
       }).join('');
       var headerText = isEnA
         ? ('Set · ' + esc(setNameA) + '<span class="ae-src">' + hit.items.length + ' Pieces</span>')
