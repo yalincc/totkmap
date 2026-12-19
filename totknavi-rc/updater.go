@@ -23,6 +23,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"io/fs"
 	"net/http"
 	"os"
 	"os/exec"
@@ -68,10 +69,12 @@ type updSection struct {
 
 // updTiles 瓦片整包：本地是 1 万张散装 webp，传不进 EdgeOne，只能整包 zip。
 type updTiles struct {
-	Version string `json:"version"`
-	URL     string `json:"url"`
-	SHA256  string `json:"sha256"`
-	Size    int64  `json:"size"`
+	Version           string `json:"version"`
+	URL               string `json:"url"`
+	SHA256            string `json:"sha256"`
+	Size              int64  `json:"size"`
+	Count             int    `json:"count,omitempty"`             // 解压后瓦片文件总数
+	UncompressedBytes int64  `json:"uncompressedBytes,omitempty"` // 解压后总字节数
 }
 
 type updManifest struct {
@@ -107,6 +110,11 @@ type updState struct {
 	navLocalBuild      string   // 本地已装导航内容指纹（老程序无此字段时为空）
 	navRemoteBuild     string   // 线上清单的导航内容指纹
 	tilesLocal         string   // 本地瓦片版本（装过才有）
+	localTilesCount    int      // 本地 tiles_obj 实际文件数（上次检查/体检结果）
+	localTilesBytes    int64    // 本地 tiles_obj 实际总字节数
+	tilesExpectedCount int      // 清单声明的解压后瓦片文件数
+	tilesExpectedBytes int64    // 清单声明的解压后瓦片总字节数
+	tilesIncomplete    bool     // 检测到本地瓦片目录残缺（文件数或总字节与清单不符）
 	navReady, mapReady bool     // 是否"可更新"
 	tilesReady         bool     // 瓦片整包可更新
 	pendingRestart     bool     // 程序本体已换，需要重启
@@ -378,6 +386,27 @@ func splitSemVer(s string) ([3]int, string) {
 	return nums, strings.ToLower(pre)
 }
 
+// countLocalTiles 统计 mapRoot/tiles_obj 下的实际文件数与总字节数（只做 WalkDir，不算哈希）。
+func countLocalTiles(mapRoot string) (count int, totalBytes int64) {
+	if mapRoot == "" {
+		return 0, 0
+	}
+	tilesDir := filepath.Join(mapRoot, "tiles_obj")
+	_ = filepath.WalkDir(tilesDir, func(_ string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return nil
+		}
+		info, ierr := d.Info()
+		if ierr != nil {
+			return nil
+		}
+		count++
+		totalBytes += info.Size()
+		return nil
+	})
+	return count, totalBytes
+}
+
 // hasLocalTiles 检测离线地图目录里是否真的存在三层底图瓦片（避免空目录或单层缺失误判）。
 func hasLocalTiles(mapRoot string) bool {
 	if mapRoot == "" {
@@ -453,16 +482,30 @@ func (a *App) UpdateCheck() map[string]any {
 		}
 		tilesLocal := ""
 		tilesReady := false
+		localTilesCount := 0
+		var localTilesBytes int64
+		tilesExpectedCount := 0
+		var tilesExpectedBytes int64
+		tilesIncomplete := false
 		if m.Tiles != nil {
+			tilesExpectedCount = m.Tiles.Count
+			tilesExpectedBytes = m.Tiles.UncompressedBytes
 			tilesLocal = ap.TilesVersion
-			// 没装过整包、但程序自带 app/assets/tiles 时按清单瓦片版本当作已装，避免误导成"未安装/需下载 100MB"
-			if tilesLocal == "" {
-				if hasLocalTiles(a.mapRoot()) {
-					tilesLocal = m.Tiles.Version
+			localTilesPresent := hasLocalTiles(a.mapRoot())
+			if localTilesPresent {
+				localTilesCount, localTilesBytes = countLocalTiles(a.mapRoot())
+				if tilesExpectedCount > 0 && localTilesCount != tilesExpectedCount {
+					tilesIncomplete = true
+				} else if tilesExpectedBytes > 0 && localTilesBytes != tilesExpectedBytes {
+					tilesIncomplete = true
 				}
 			}
-			// 本地没有瓦片目录、或版本变了，才算可更新（整包 100MB 量级，不轻易下）
-			tilesReady = tilesLocal == "" || tilesLocal != m.Tiles.Version
+			// 没装过整包、但程序自带完整 app/tiles_obj 时按清单瓦片版本当作已装，避免误导成"未安装/需下载"
+			if tilesLocal == "" && localTilesPresent && !tilesIncomplete {
+				tilesLocal = m.Tiles.Version
+			}
+			// 本地没有瓦片目录、瓦片残缺、或版本变了，才算可更新/需重装
+			tilesReady = tilesLocal == "" || tilesIncomplete || tilesLocal != m.Tiles.Version
 		}
 		navLocal := ap.NavVersion
 		navLocalBuild := ap.NavBuild
@@ -509,6 +552,11 @@ func (a *App) UpdateCheck() map[string]any {
 		upd.mapReady = mapReady
 		if m.Tiles != nil {
 			upd.tilesLocal = tilesLocal
+			upd.localTilesCount = localTilesCount
+			upd.localTilesBytes = localTilesBytes
+			upd.tilesExpectedCount = tilesExpectedCount
+			upd.tilesExpectedBytes = tilesExpectedBytes
+			upd.tilesIncomplete = tilesIncomplete
 			upd.tilesReady = tilesReady
 		}
 		upd.navLocal = navLocal
@@ -666,7 +714,7 @@ func (a *App) downloadTilesToPending(t *updTiles) error {
 		return fmt.Errorf("瓦片包校验不通过（可能没下完整，重试即可）")
 	}
 	if err := writePlan(a, updPlan{Kind: "tiles", Version: t.Version,
-		Files: []string{"tiles.zip"}, Created: time.Now().Format(time.RFC3339)}); err != nil {
+		Files: []string{"tiles.zip"}, TilesCount: t.Count, Created: time.Now().Format(time.RFC3339)}); err != nil {
 		_ = os.RemoveAll(dir)
 		return err
 	}
@@ -828,12 +876,13 @@ func (a *App) runUpdate(kind string, sec *updSection, root string, need []updEnt
 // ---- 待应用计划（下载完 → 重启 → 退出后替换）----
 
 type updPlan struct {
-	Kind     string   `json:"kind"` // nav | map
-	Version  string   `json:"version"`
-	Build    string   `json:"build,omitempty"` // 清单里的内容指纹，落地后记进 state.json
-	Files    []string `json:"files"`
-	Created  string   `json:"created"`
-	Attempts int      `json:"attempts"`
+	Kind       string   `json:"kind"` // nav | map
+	Version    string   `json:"version"`
+	Build      string   `json:"build,omitempty"` // 清单里的内容指纹，落地后记进 state.json
+	Files      []string `json:"files"`
+	TilesCount int      `json:"tilesCount,omitempty"` // tiles 计划期望解压出的文件数
+	Created    string   `json:"created"`
+	Attempts   int      `json:"attempts"`
 }
 
 func pendingRoot(a *App) string { return filepath.Join(a.workDir, ".update", "pending") }
@@ -966,6 +1015,10 @@ func applyTiles(a *App, p updPlan) error {
 		_ = os.RemoveAll(tmp)
 		return fmt.Errorf("瓦片包是空的")
 	}
+	if p.TilesCount > 0 && n != p.TilesCount {
+		_ = os.RemoveAll(tmp)
+		return fmt.Errorf("瓦片解压文件数不符：期望 %d，实际 %d", p.TilesCount, n)
+	}
 
 	backup := filepath.Join(mapRoot, ".tiles-old-"+time.Now().Format("20060102-150405"))
 	hasOld := false
@@ -998,7 +1051,8 @@ func applyTiles(a *App, p updPlan) error {
 	ap.Pending = hasPending(a)
 	writeApplied(a, ap)
 	upd.mu.Lock()
-	upd.tilesLocal, upd.tilesReady = p.Version, false
+	upd.tilesLocal, upd.tilesReady, upd.tilesIncomplete = p.Version, false, false
+	upd.localTilesCount = n
 	upd.mu.Unlock()
 	logToFile(a, fmt.Sprintf("[update] applied tiles -> %s (%d files)", p.Version, n))
 	return nil
@@ -1259,6 +1313,9 @@ func (s *updState) snapshotLocked() map[string]any {
 		"navLocal": s.navLocal, "mapLocal": s.mapLocal,
 		"navLocalBuild": s.navLocalBuild, "navRemoteBuild": s.navRemoteBuild,
 		"tilesLocal": s.tilesLocal, "tilesReady": s.tilesReady,
+		"localTilesCount": s.localTilesCount, "localTilesBytes": s.localTilesBytes,
+		"tilesExpectedCount": s.tilesExpectedCount, "tilesExpectedBytes": s.tilesExpectedBytes,
+		"tilesIncomplete": s.tilesIncomplete,
 		"navReady": s.navReady, "mapReady": s.mapReady,
 		"pendingRestart": s.pendingRestart,
 		"base":           s.baseUsed,

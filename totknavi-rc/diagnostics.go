@@ -47,12 +47,27 @@ func tailLinesText(path string, maxLines int) string {
 // coreLogPath 与 NewApp 里的 logPath 一致（core 输出日志）。
 func (a *App) coreLogPath() string { return filepath.Join(a.workDir, "totknavi-core-out.log") }
 
-// buildDiagInfoText 系统信息摘要。
+// buildDiagInfoText 系统信息摘要（含离线地图完整性与小窗浮窗状态一行，方便定位黑屏）。
 func (a *App) buildDiagInfoText() string {
+	mr := a.mapRoot()
+	hasMap := hasLocalMap(mr)
+	tilesCnt, tilesBytes := countLocalTiles(mr)
+	tilesInfo := fmt.Sprintf("hasLocalMap=%v tilesCount=%d tilesBytes=%d", hasMap, tilesCnt, tilesBytes)
+	upd.mu.Lock()
+	if upd.tilesExpectedCount > 0 {
+		tilesInfo += fmt.Sprintf(" expected=%d/%d incomplete=%v", upd.tilesExpectedCount, upd.tilesExpectedBytes, upd.tilesIncomplete)
+	}
+	upd.mu.Unlock()
+
+	ovLine := "open=false"
+	if a.overlay != nil {
+		st := a.overlay.Status()
+		ovLine = fmt.Sprintf("open=%v visible=%v source=%s url=%q err=%q", st.Open, st.Visible, st.ActualSource, st.URL, st.Error)
+	}
 	return fmt.Sprintf(
-		"totknavi diagnostics\n====================\nGUI version: %s\nOS: %s/%s\nCPU cores: %d\nHostname: %s\nTime: %s\nworkDir: %s\n\n",
+		"totknavi diagnostics\n====================\nGUI version: %s\nOS: %s/%s\nCPU cores: %d\nHostname: %s\nTime: %s\nworkDir: %s\nmapRoot: %s (%s)\noverlay: %s\n\n",
 		appVersion, stdruntime.GOOS, stdruntime.GOARCH, stdruntime.NumCPU(), hostname(),
-		time.Now().Format("2006-01-02 15:04:05"), a.workDir,
+		time.Now().Format("2006-01-02 15:04:05"), a.workDir, mr, tilesInfo, ovLine,
 	)
 }
 

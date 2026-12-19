@@ -5249,6 +5249,8 @@
     "version": "v1",
     "url": "https://totk.yalin.site/update/tiles.zip",
     "sha256": "cfc6196a253f4a451fd1a32e269eab049ecf84d5b3da718ce47e3dc79233e99b",
-    "size": 23212878
+    "size": 23212878,
+    "count": 7530,
+    "uncompressedBytes": 22393196
   }
 }

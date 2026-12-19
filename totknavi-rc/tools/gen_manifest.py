@@ -27,6 +27,7 @@ import os
 import shutil
 import subprocess
 import sys
+import zipfile
 import time
 
 # 运行期产物：绝不能进清单，否则每次启动都"有更新"
@@ -274,15 +275,22 @@ def main():
         if not a.tiles_url:
             print("警告：没给 --tiles-url，客户端不知道去哪下瓦片", file=sys.stderr)
         zp = os.path.abspath(a.tiles_zip)
+        with zipfile.ZipFile(zp, "r") as zf:
+            file_infos = [info for info in zf.infolist() if not info.is_dir()]
+            tile_count = len(file_infos)
+            tile_uncompressed = sum(info.file_size for info in file_infos)
         man["tiles"] = {
             "version": a.tiles_version or "unknown",
             "url": a.tiles_url or "",
             "sha256": sha256_of(zp),
             "size": os.path.getsize(zp),
+            "count": tile_count,
+            "uncompressedBytes": tile_uncompressed,
         }
         if not a.quiet:
             print(f"tiles {man['tiles']['version']}: "
-                  f"{man['tiles']['size']/1048576:.1f} MB，sha {man['tiles']['sha256'][:12]}…")
+                  f"{man['tiles']['size']/1048576:.1f} MB ({tile_count} files, "
+                  f"{tile_uncompressed/1048576:.1f} MB raw)，sha {man['tiles']['sha256'][:12]}…")
 
     dst = os.path.join(out, "manifest.json")
     with io.open(dst, "w", encoding="utf-8", newline="\n") as f:
