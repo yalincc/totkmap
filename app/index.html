@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>塞尔达传说：王国之泪 · 互动地图</title>
-<link rel="stylesheet" href="css/style.css?v=258">
+<link rel="stylesheet" href="css/style.css?v=260">
 <link rel="stylesheet" href="voice-memories/vm-style.css?v=5">
 </head>
 <body>
@@ -114,7 +114,7 @@
       <a id="saveEditBtn" class="su-link" href="save-edit/editor.html" target="_blank" rel="noopener" data-i18n="save.editBtn" data-i18n-title="save.editBtnTip" title="打开存档修改器：卢比 / 材料 / 装备 / 坐标传送">🔧 存档修改</a>
       <a id="bpWorkshopBtn" class="su-link bp" href="save-edit/editor.html#blueprint" target="_blank" rel="noopener" data-i18n="save.bpBtn" data-i18n-title="save.bpBtnTip" title="打开蓝图工坊：精选蓝图库 · 拖拽导入导出与分享">📐 蓝图工坊</a>
       <button type="button" id="btnChangelog" class="su-link cl" data-i18n="save.changelogBtn" data-i18n-title="save.changelogTip" title="查看最近版本更新内容">📢 更新公告</button>
-      <button type="button" id="btnFeedback" class="su-link fb" data-i18n="save.feedbackBtn" data-i18n-title="save.feedbackTip" title="问题反馈与 QQ 交流群">💬 反馈</button>
+      <button type="button" id="btnFeedback" class="su-link fb" data-i18n="save.feedbackBtn" data-i18n-title="save.feedbackTip" title="下载导航程序、问题反馈与 QQ 交流群">📥 下载反馈</button>
     </div>
   </div>
 
@@ -632,10 +632,22 @@
 
 <!-- ============ 问题反馈与交流群弹窗 ============ -->
 <div id="feedbackBox" class="help-box fb-box hidden" role="dialog" aria-modal="true" aria-labelledby="fbTitle">
-  <h3><span id="fbTitle" data-i18n="feedback.title">💬 问题反馈与交流</span>
+  <h3><span id="fbTitle" data-i18n="feedback.title">📥 下载与反馈</span>
     <button id="fbClose" class="help-close" data-i18n-title="common.close" title="关闭">×</button>
   </h3>
   <div class="fb-body">
+    <div class="fb-dl-card">
+      <div class="fb-dl-head">
+        <span class="fb-dl-title" data-i18n="feedback.dlTitle">🧭 TOTKnavi 实时导航下载</span>
+        <a class="fb-dl-author" href="https://space.bilibili.com/437993101?spm_id_from=333.1007.0.0" target="_blank" rel="noopener" title="打开 B站主页">疋林@Bilibili ↗</a>
+      </div>
+      <p class="fb-dl-desc" data-i18n-html="feedback.dlDesc">三平台合一（<b>PC 重编译版 / Ryujinx / Eden</b>），解压运行 <code>TOTKnavi.exe</code> 即可实时红点跟随、存档自动同步，支持软件内一键安装离线地图。</p>
+      <div class="fb-dl-btns">
+        <a class="fb-mini-btn fb-dl-primary" href="https://pan.quark.cn/s/60475293c1b8" target="_blank" rel="noopener" data-i18n="feedback.dlQuark">夸克网盘</a>
+        <a class="fb-mini-btn fb-join" href="https://pan.baidu.com/s/1QYXReO0BSbPQ8iIeu8wPHg?pwd=yt7a" target="_blank" rel="noopener" title="提取码：yt7a" data-i18n="feedback.dlBaidu">百度网盘 (yt7a)</a>
+        <a class="fb-mini-btn" href="https://github.com/yalincc/totkmap/releases" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
     <div class="fb-qr-wrap">
       <img src="assets/qq-group-qr.jpg" alt="QQ group QR code" class="fb-qr-img">
     </div>
@@ -716,7 +728,7 @@
 <!-- 任务数据与底层（提前加载：保证 app.js 首次 buildCatalogPanel 同步渲染任务分类） -->
 <script src="data/armors.js?v=236"></script>
 <script src="data/armor-upgrade.js?v=233"></script>
-<script src="data/task-plan.js?v=280"></script>
+<script src="data/task-plan.js?v=281"></script>
 <script src="data/task-save.js?v=234"></script>
 <script src="js/task/task-data.js?v=273"></script>
 <script src="js/task/task-done.js?v=234"></script>
