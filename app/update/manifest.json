@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-18T14:39:23+0800",
+  "generated": "2026-12-20T20:18:43+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
     "version": "v4.1.1",
@@ -46,12 +46,13 @@
     "bytes": 21385184
   },
   "map": {
-    "version": "V3.1.2",
-    "build": "e2038727",
+    "version": "V3.1.3",
+    "build": "fd169871",
     "notes": [
-      "移除误导性的「矿场」与「怪物营地」残留分类，补全魔像独立图标",
-      "按游戏原版数据校准残旧的地图、贤者的遗志、设计图石板与深穴等百余处三维坐标",
-      "补齐全部 8 处怪物商店与 3 处伯库林位置，修正布料错字与完成标记隐藏漏判"
+      "优化任务卡片，补齐龙之泪、驿站画作及NPC等任务关键流程点",
+      "校对全站 253 项任务文案与三列分工，修正多处错字错标",
+      "新增侧栏「下载与反馈」，修复手机端弹窗被遮挡",
+      "修复防具套装卡片点击失配，同步 82 件宝箱防具坐标"
     ],
     "files": [
       {
@@ -1851,8 +1852,8 @@
       },
       {
         "p": "css/style.css",
-        "h": "395fbef1fa2f50b0cd7d755cffd697fcae22f9fb12e6778023210c2a14e1a862",
-        "s": 85420
+        "h": "cb7bb8fd38868de0e597c3a973703215c075e117b9baf9df12790cd3cafab23e",
+        "s": 88055
       },
       {
         "p": "data/area_cave.js",
@@ -1881,8 +1882,8 @@
       },
       {
         "p": "data/armors.js",
-        "h": "5d4905b87704eb0e3257aa779d66a29baaeaf180c2ecc016868f0d0f7fb4b5f3",
-        "s": 129946
+        "h": "929bb1ad376097f64aa8f9c33197c3b97de38107f82b4860160d65067d79d51f",
+        "s": 129625
       },
       {
         "p": "data/blueprints-preset.js",
@@ -1896,8 +1897,8 @@
       },
       {
         "p": "data/changelog.js",
-        "h": "802979f3d2ed874608cb8819c8f5552a710bd3d98564f84a1f18e6476368a85c",
-        "s": 13248
+        "h": "1666c3da6ae7d087ec1bdc2942e89aa78924d281bc52b0e724d40cfbf9c36870",
+        "s": 13680
       },
       {
         "p": "data/chest_trigger.js",
@@ -1986,8 +1987,8 @@
       },
       {
         "p": "data/i18n/en.js",
-        "h": "cfd8ad7a588d7ebbc199f223d291f9b7fa710484ce6748d1b498503a811643bd",
-        "s": 27580
+        "h": "6a0d0bf221cbee80b0265de3a065a92fad17eed813cdc4c8b9f814ffa9df07ba",
+        "s": 27968
       },
       {
         "p": "data/i18n/markers_en.js",
@@ -2006,8 +2007,8 @@
       },
       {
         "p": "data/i18n/zh.js",
-        "h": "c4cb19e34765f1c3c5d5986dc140c5a65f762ea1bd20d326f2d86f1461ec2571",
-        "s": 28360
+        "h": "36aea6efa19d8aabded45a77a6a0637fb0af054aa1a79838ff9ae97ca8578175",
+        "s": 28816
       },
       {
         "p": "data/korok_challenge_paths.js",
@@ -2071,8 +2072,8 @@
       },
       {
         "p": "data/task-plan.js",
-        "h": "3bd1c58b12d513ef25a2470b126425d226a346a7039dde714ee723086b725440",
-        "s": 594107
+        "h": "db744d4ae8323077ed2232e091618eb943fc41dadadb3494291835d1b24702ab",
+        "s": 626573
       },
       {
         "p": "data/task-save.js",
@@ -2101,8 +2102,8 @@
       },
       {
         "p": "index.html",
-        "h": "56318bf3f27de8895193cf2879e4f306ec5001ced944751880e767af5876da4f",
-        "s": 46025
+        "h": "7ed29a713413b5e9120cf87d21717365aebfb943aa572dd27ce4275ee50f7d73",
+        "s": 47338
       },
       {
         "p": "js/adv-settings.js",
@@ -2111,13 +2112,13 @@
       },
       {
         "p": "js/app.js",
-        "h": "74a8e6097ccce7ede35c4563b676e71c4902dd2150d8552b3663c00e80c4c2d4",
-        "s": 265430
+        "h": "e7466daad09e5c65ec35ba2cc0ac9892fd078364a72f63c9f16fcc398a7ba6fc",
+        "s": 266749
       },
       {
         "p": "js/armor/armor-enhance.js",
-        "h": "9da384910c0bec2aa8711e8c5d57c76264a55703980a629ebbdd0cefa8383838",
-        "s": 18206
+        "h": "ba8ef8e4e667fb651bdd9165cfd38b7247943f5f738c652f82ed921f527e79c3",
+        "s": 18537
       },
       {
         "p": "js/blueprint.js",
@@ -2186,13 +2187,13 @@
       },
       {
         "p": "js/task/task-card.js",
-        "h": "730f4f5f761bc7ac62541e53692521f665f889bcd95a0524576f006e3a84f6ac",
-        "s": 96261
+        "h": "da67a999e0232f874bc76736d16c96fdf0f53cb9b630775b1225f0141ce245c5",
+        "s": 99641
       },
       {
         "p": "js/task/task-data.js",
-        "h": "556c3d94e086e2ea99a4a5572d2a47c663db296b5c8f8330dcaf7085b267c2e5",
-        "s": 30915
+        "h": "61c161bb4d9550e284e9bdb55beaf3fcc5da805cd1e2f7ee91ca9c59f55116c5",
+        "s": 31053
       },
       {
         "p": "js/task/task-done.js",
@@ -2201,13 +2202,13 @@
       },
       {
         "p": "js/task/task-flow.js",
-        "h": "48a43eb7ccb7b4db7b03964d954dc774323e0764efcd954ddb7424e0f294ca0d",
-        "s": 36927
+        "h": "3883812059eaba04b01845cc3f64714759bdc7d8f5b2badf25eb21335fcc37b8",
+        "s": 36698
       },
       {
         "p": "js/task/task-panel.js",
-        "h": "109514d839b940e4104e3bcfb4282d7f0bcc0e1fc7f03c84acc60bd9f4fda75b",
-        "s": 36775
+        "h": "9e26f66bb43e88c1d77444ebd3f35829222a81bd7e7e6ddc316437247cf25e77",
+        "s": 37095
       },
       {
         "p": "js/totk-canvas-layer.js",
@@ -2251,7 +2252,7 @@
       },
       {
         "p": "sw.js",
-        "h": "2191c88c434ce5bf38bdd59f5296a22b8491c67f49e56bc9b837c19abd96197e",
+        "h": "5a8efc48599d9281e2ea194673a873d6840ef19846744591894bf059388bcfe4",
         "s": 4394
       },
       {
@@ -5241,7 +5242,7 @@
       }
     ],
     "count": 1037,
-    "bytes": 38770883,
+    "bytes": 38813511,
     "filesUrl": "https://totk.yalin.site/",
     "urlMode": "path"
   },
