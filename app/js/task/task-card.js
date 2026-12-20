@@ -202,21 +202,22 @@
     var g = t.guide || {};
     var out = '';
     var isEn = window.I18N && window.I18N.getLang() === 'en';
-    var npc = isEn ? (qg.npc_en || t.npcCn || '') : (qg.npc_zh || t.npcCn || '');
+    var npc = isEn ? (qg.npc_en || t.npcCn || '') : (t.npcCn || '');
 
-    var startVal = isEn ? (qg.start_en || g.start) : (qg.start_zh || g.start);
+    var startVal = isEn ? (qg.start_en || g.start) : g.start;
     if (startVal || npc) {
       var npcName = window.I18N ? (window.I18N.nameOf(npc) || npc) : npc;
       var locName = t.locCn ? (window.I18N ? (window.I18N.regionOf(t.locCn) || t.locCn) : t.locCn) : '';
+      var nonPersonRe = /(日记|日志|笔记|石碑|神庙|声音|之声|联动|自动|宝箱|碑文|恶魔像|魔像|信件|书籍)/;
       var start = startVal
         ? esc(startVal)
-        : (npc ? (isEn ? ('Talk to ' + esc(npcName) + (locName ? ' (' + esc(locName) + ')' : '')) : ('对话' + esc(npc) + (t.locCn ? '（' + esc(t.locCn) + '）' : ''))) : '');
+        : (npc ? (isEn ? ((nonPersonRe.test(npc) ? '' : 'Talk to ') + esc(npcName) + (locName ? ' (' + esc(locName) + ')' : '')) : ((nonPersonRe.test(npc) ? '' : '对话') + esc(npc) + (t.locCn ? '（' + esc(t.locCn) + '）' : ''))) : '');
       if (start) {
         out += kv(window.I18N ? window.I18N.t('task.start') : '接取', start);
       }
     }
 
-    var noteVal = isEn ? (qg.note_en || g.note) : (qg.note_zh || g.note);
+    var noteVal = isEn ? (qg.note_en || g.note) : g.note;
     if (noteVal) {
       var suspect = GUIDE_NOTE_SUSPECT[t.key];
       out += kv(window.I18N ? window.I18N.t('task.notice') : '注意', mdBold(esc(noteVal)).replace(/\n/g, '<br>') +
@@ -226,10 +227,10 @@
             '<span class="tk-guide-fix">以官方步骤为准 →</span></div>'
           : ''));
     }
-    var deliverVal = isEn ? (qg.deliver_en || g.deliver) : (qg.deliver_zh || g.deliver);
+    var deliverVal = isEn ? (qg.deliver_en || g.deliver) : g.deliver;
     if (deliverVal) out += kv(window.I18N ? window.I18N.t('task.deliver') : '交付', mdBold(esc(deliverVal)).replace(/\n/g, '<br>'));
 
-    var rewards = (isEn && qg.reward_en && qg.reward_en.length) ? qg.reward_en : (qg.reward_zh && qg.reward_zh.length ? qg.reward_zh : g.reward);
+    var rewards = (isEn && qg.reward_en && qg.reward_en.length) ? qg.reward_en : g.reward;
     if (rewards && rewards.length) {
       var rewardList = rewards.map(function (r) {
         var rName = window.I18N ? (window.I18N.nameOf(r) || r) : r;
@@ -619,7 +620,7 @@
        内联在名字行内，文字小、暗金色与「前置条件」小标题一致） */
     var qg = (window.TOTK_QUESTS_GUIDE && window.TOTK_QUESTS_GUIDE[t.key]) || {};
     var isEn = window.I18N && window.I18N.getLang() === 'en';
-    var qTitle = isEn ? (qg.name_en || (window.I18N ? window.I18N.nameOf(t.name) : t.name)) : (qg.name_zh || t.name);
+    var qTitle = isEn ? (qg.name_en || (window.I18N ? window.I18N.nameOf(t.name) : t.name)) : t.name;
 
     h += '<div class="tk-title-row">';
     h += '<span class="tk-no-badge">' + (t.no ? '#' + esc(t.no) : '') + '</span>';
@@ -651,6 +652,29 @@
          这两栏是同一个任务链的两头（前→后），放一起才看得出
          「我做它之前要先怎样，做完它之后会怎样」。
          原来它排在「任务原文」之后，被夹在正文中间，割裂。 */
+    /* 神庙挑战交叉提示（对齐 BOTWmap v1.9.3）：神庙已通关但挑战任务尚未完成时显式提醒 */
+    if (t.group === '神庙挑战' && !dst.done && global.TOTK_APP && global.TOTK_APP.isMarkerDone && global.TOTK_MARKERS) {
+      var shPt = null;
+      var allPts = t.flowPts || [];
+      for (var spi = allPts.length - 1; spi >= 0; spi--) {
+        if (allPts[spi] && (allPts[spi].type === 'shrine' || spi === allPts.length - 1)) { shPt = allPts[spi]; break; }
+      }
+      if (shPt && shPt.gx != null && shPt.gz != null) {
+        var matchedSh = null;
+        for (var smi = 0; smi < global.TOTK_MARKERS.length; smi++) {
+          var mk0 = global.TOTK_MARKERS[smi];
+          if ((mk0.cat !== 63 && mk0.cat !== 109) || mk0.layer !== shPt.layer) continue;
+          var sdx = mk0.y - shPt.gx, sdz = mk0.x - shPt.gz;
+          if (sdx * sdx + sdz * sdz <= 25) { matchedSh = mk0; break; }
+        }
+        if (matchedSh && global.TOTK_APP.isMarkerDone(matchedSh.id)) {
+          h += '<div class="tk-shrine-hint">💡 ' +
+            (isEn ? 'Shrine cleared, but the Shrine Quest is not yet complete.'
+                  : '神庙已通关，但神庙挑战任务尚未完成。') + '</div>';
+        }
+      }
+    }
+
     h += overlapHtml(t);
     h += reqsHtml(t);
     h += unlockHtml(t);
@@ -683,18 +707,24 @@
     });
     if (fpts.length) {
       var num = ['①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩','⑪','⑫','⑬','⑭','⑮','⑯','⑰','⑱','⑲','⑳'];
+      var FP_TYPE_CN = { take: '接取', deliver: '交付', shrine: '神庙', chest: '宝箱', battle: '战斗', other: '关键点' };
+      var FP_TYPE_EN = { take: 'Start', deliver: 'Deliver', shrine: 'Shrine', chest: 'Chest', battle: 'Battle', other: 'Key' };
       var ptsHtml = fpts.map(function (q, i) {
         var isEn = window.I18N && window.I18N.getLang() === 'en';
         var autoName = resolvePointName(t, q, i);
         var rawName = q.note || autoName;
         var nm = rawName ? (window.I18N ? (window.I18N.nameOf(rawName) || rawName) : rawName)
                          : (window.I18N ? window.I18N.t('task.pointNum').replace('{0}', i + 1) : ((i + 1) + ' 号点'));
-        var tip = '' + gameRound(q.gx) + '，' + gameRound(-q.gz) +
+        var tpKey = q.type || 'other';
+        var badgeTxt = isEn ? (FP_TYPE_EN[tpKey] || 'Key') : (FP_TYPE_CN[tpKey] || '关键点');
+        var xyz = '' + gameRound(q.gx) + '，' + gameRound(-q.gz) +
           (q.gy != null ? '，' + gameRound(q.gy - ELEV_UI_OFFSET) : '');
-        return '<span class="fp" data-tk-pt="' + i + '" title="' + (window.I18N ? window.I18N.t('task.pointLocate') : '点击定位') + '">' +
+        var fullTip = nm + ' · ' + badgeTxt;
+        return '<span class="fp fp-t-' + esc(tpKey) + '" data-tk-pt="' + i + '" title="' + esc(fullTip) + '">' +
           '<span class="num">' + (num[i] || (i + 1)) + '</span>' +
           '<span class="txt">' + esc(nm) + '</span>' +
-          '<span class="tip"><span class="xy">' + esc(tip) + '</span></span></span>';
+          (q.type ? '<span class="fp-badge">' + esc(badgeTxt) + '</span>' : '') +
+          '<span class="tip">' + esc(fullTip) + '<br><span class="xy">' + esc(xyz) + '</span></span></span>';
       }).join('');
       flow = '<div class="tk-flow-t">'+(window.I18N ? window.I18N.t('task.flow') : '流程地点')+'' +
         (fpts.length > 1 ? (window.I18N && window.I18N.getLang() === 'en' ? (' · ' + fpts.length + ' spots') : (' · ' + fpts.length + ' 处')) : '') + '</div>' +
@@ -1617,7 +1647,7 @@
     /* 触控最小可点高度 40px（Apple/Google 的 44px 基线在窄屏放不下，
        40px 是移动端公认的合格下限）。实测 34px 在手机上会误触。
        用 min-height 而不是 height：文案变两行时不至于把字挤出去。 */
-    '.tk-actions .btn { flex:1; min-height:40px; }',
+    '.tk-actions .btn { flex:1; min-height:40px; white-space:nowrap; }',
     /* ★ V2.5.0 v4：底部按钮统一地图金色主题——主按钮金色渐变，
        目标地点（追踪）用描边金幽灵；追踪开启态保留亮金高亮 */
     '.tk-actions .btn.act {',
@@ -1702,23 +1732,38 @@
     '  flex-wrap:wrap; }',
     '.tk-flow-hint { font-size:12px; color:rgba(255,255,255,.55); flex:1; line-height:1.55; }',
     '.tk-flow-btn { flex:0 0 auto; }',
-    '/* 流程地点（★ V2.5.0 v4 定稿；老大 2026-10-11 要求最多 3 列自动缩放）*/',
+    '/* 流程地点（2026-12-20 对齐 BOTWmap v1.9.3 定稿：2 列网格 + 6 类彩色徽章） */',
+    '.tk-shrine-hint { margin:6px 0 8px; padding:6px 8px; border-radius:6px;',
+    '  background:rgba(245,158,11,.13); border:1px solid rgba(245,158,11,.42);',
+    '  color:#fbbf24; font-size:12px; line-height:1.45; }',
     '.tk-flow-t { font-size:11.5px; color:#9a8a6c; font-weight:bold;',
     '  letter-spacing:1px; margin-bottom:2px; flex:1 1 100%; display:block; }',
-    '.flow-pts { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr));',
-    '  gap:8px; flex:1 1 100%; }',
-    '.fp { display:flex; align-items:center; gap:6px; background:#232b33;',
-    '  border:1px solid #333d47; border-radius:8px; padding:6px 9px; cursor:pointer;',
-    '  font-size:12px; position:relative; min-width:0; }',
-    '.fp:hover { border-color:#eac27e; }',
-    '/* 纯黄数字无底色（老大定的，不要金底圆块） */',
-    '.fp .num { color:#eac27e; font-weight:bold; font-size:13px; flex:0 0 16px; text-align:center; }',
-    '.fp .txt { color:#dcd7cb; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }',
+    '.flow-pts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr));',
+    '  gap:7px; flex:1 1 100%; }',
+    '.fp { display:flex; align-items:center; gap:5px; background:#232b33;',
+    '  border:1px solid #333d47; border-radius:8px; padding:6px 7px; cursor:pointer;',
+    '  font-size:12px; position:relative; min-width:0; transition:border-color .15s, background .15s; }',
+    '.fp:hover { border-color:#eac27e; background:rgba(234,194,126,.08); }',
+    '/* 纯色序号无底色 + 6 类着色 */',
+    '.fp .num { color:#eac27e; font-weight:bold; font-size:13px; flex:0 0 15px; text-align:center; font-variant-numeric:tabular-nums; }',
+    '.fp .txt { color:#dcd7cb; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1 1 auto; min-width:0; }',
+    '.fp-badge { flex:0 0 auto; font-size:10px; line-height:1; padding:2px 4px; border-radius:4px;',
+    '  border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.06); color:#d8d1c2; white-space:nowrap; }',
+    '.fp.fp-t-take .num, .fp.fp-t-deliver .num { color:#7dd3a0; }',
+    '.fp.fp-t-take .fp-badge, .fp.fp-t-deliver .fp-badge { color:#7dd3a0; border-color:rgba(125,211,160,.4); background:rgba(125,211,160,.12); }',
+    '.fp.fp-t-shrine .num { color:#5ec8ff; }',
+    '.fp.fp-t-shrine .fp-badge { color:#5ec8ff; border-color:rgba(94,200,255,.4); background:rgba(94,200,255,.12); }',
+    '.fp.fp-t-chest .num { color:#f2c94c; }',
+    '.fp.fp-t-chest .fp-badge { color:#f2c94c; border-color:rgba(242,201,76,.42); background:rgba(242,201,76,.12); }',
+    '.fp.fp-t-battle .num { color:#ff8a8a; }',
+    '.fp.fp-t-battle .fp-badge { color:#ff8a8a; border-color:rgba(255,138,138,.42); background:rgba(255,138,138,.12); }',
+    '.fp.fp-t-other .num { color:#d2c3a4; }',
+    '.fp.fp-t-other .fp-badge { color:#d2c3a4; border-color:rgba(210,195,164,.35); background:rgba(210,195,164,.10); }',
     '.fp .tip { display:none; position:absolute; bottom:125%; left:50%; transform:translateX(-50%);',
     '  background:#0d1114; border:1px solid #3a434d; border-radius:6px; padding:4px 8px;',
-    '  font-size:11px; color:#eac27e; white-space:nowrap; z-index:9; }',
+    '  font-size:11px; color:#eac27e; white-space:nowrap; z-index:9; text-align:center; }',
     '.fp:hover .tip { display:block; }',
-    '.fp .tip .xy { color:#b8b2a6; }',
+    '.fp .tip .xy { color:#b8b2a6; font-variant-numeric:tabular-nums; }',
 
     '/* V2.5.0：坐标定位的临时红点 + 脉冲光圈（老大 2026-10-11）',
     ' * 红点与脉冲同中心：wrap 12x12 iconAnchor [6,6]，dot/ring 10x10 需 left:1px; top:1px',

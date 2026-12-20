@@ -155,11 +155,11 @@
       return [p.gz, p.gx];              /* ★ Leaflet latlng = (gz, gx) */
     });
 
-    /*小跨度（点位几乎重合）时：点只剩红点、也不连线。
-       连出来的虚线在3 米间距下是一团糊影，比不画更糟。 */
-    var tiny = spanTooTiny(latlngs);
-
-    if (latlngs.length >= 2 && !tiny) {
+    /* 2026-12-20 改版（老大拍板方案 A）：
+     *   不再因局部两点 < 20m 就把整条流程线退化为无序号红点；
+     *   全程保留步骤序号，仅把「同坐标重叠点」（如接取=交付同一 NPC）
+     *   合并为 1 枚多号徽标（如 ①·③），悬浮气泡逐行列出每一步。 */
+    if (latlngs.length >= 2) {
       L.polyline(latlngs, {
         color: FLOW_COLOR[t.group] || '#eac27e',
         weight: 2.5,
@@ -172,88 +172,85 @@
       }).addTo(g);
     }
 
-    /* 节点：序号 + hover 提示
-     * ★★ 第 1 个点**不画序号圆**，改用下面的「起」徽标代替。
-     *   原因：第 1 个点就是任务自己的位置，任务图标（18px）画在完全相同的
-     *   坐标上，两个圆心重合怎么调zIndex 都是「一个盖住另一个」——
-     *   节点盖住图标就打不开卡片（老大 2026-10-07 报的问题），
-     *   图标盖住序号 1 则「第 1 步」这个信息就丢了。
-     *   合并成一个「起」徽标后：图标 + 起 + 序号 2/3/4 各占各的位置，全可读。
-     *
-     * ★★ tiny（小跨度退化）：点位几乎重合时（实测 7 条 L1 跨度<30 米，
-     *   最短 0 米）不画序号数字，只画小红点。详见 spanTooTiny 的注释。 */
-    latlngs.forEach(function (ll, i) {
-      if (i === 0) return;                 /* 第 1 个点交给「起」徽标 */
-      var n = i + 1;
-      var m = L.marker(ll, {
+    var TYPE_CN = { take: '接取', other: '关键点', battle: '战斗', chest: '宝箱', deliver: '交付', shrine: '神庙' };
+    var TYPE_EN = { take: 'Start', other: 'Key Point', battle: 'Battle', chest: 'Chest', deliver: 'Deliver', shrine: 'Shrine' };
+    var CIRCLED = ['①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩','⑪','⑫','⑬','⑭','⑮','⑯','⑰','⑱','⑲','⑳'];
+    var isEn = window.I18N && window.I18N.getLang() === 'en';
+
+    /* 按同坐标（水平距离 < 2.5m 且同层）聚类合并为徽标组，保持首次出现顺序 */
+    var clusters = [];
+    sp.here.forEach(function (p, i) {
+      var ll = [p.gz, p.gx];
+      var hit = null;
+      for (var c = 0; c < clusters.length; c++) {
+        var cl = clusters[c];
+        var dx = p.gx - cl.gx, dz = p.gz - cl.gz;
+        if (dx * dx + dz * dz <= 2.5 * 2.5) { hit = cl; break; }
+      }
+      if (!hit) {
+        hit = { gx: p.gx, gz: p.gz, ll: ll, steps: [] };
+        clusters.push(hit);
+      }
+      hit.steps.push({ idx: i, no: i + 1, p: p });
+    });
+
+    clusters.forEach(function (cl) {
+      var hasFirst = (cl.steps[0].idx === 0);
+      var isMerged = cl.steps.length >= 2;
+      var label;
+      if (isMerged) {
+        var nos = cl.steps.map(function (s) { return CIRCLED[s.idx] || String(s.no); });
+        label = nos.length <= 3 ? nos.join('·') : (nos[0] + '·' + nos[nos.length - 1] + '+');
+      } else if (hasFirst && latlngs.length >= 2) {
+        label = isEn ? 'S' : '起';
+      } else {
+        label = String(cl.steps[0].no);
+      }
+
+      var tipLines = cl.steps.map(function (s) {
+        var noTxt = CIRCLED[s.idx] || ('#' + s.no);
+        var nm = s.p.note || (isEn ? ('Point ' + s.no) : ('第 ' + s.no + ' 个地点'));
+        var ty = s.p.type ? ((isEn ? TYPE_EN[s.p.type] : TYPE_CN[s.p.type]) || '') : '';
+        return noTxt + ' ' + esc(nm) + (ty ? ' · ' + esc(ty) : '');
+      });
+      var tipHtml = tipLines.join('<br>') +
+        '<div style="opacity:.65;font-size:10px;margin-top:2px;">' +
+        (isEn ? 'Click to open quest card' : '点击打开任务卡片') + '</div>';
+
+      /* 若包含起点（第 1 步）且有多点：移至右上角避免压住任务图标（zIndexOffset 900） */
+      var cls = isMerged ? 'tkf-node tkf-merged' : (hasFirst && latlngs.length >= 2 ? 'tkf-start' : 'tkf-node');
+      var w = isMerged ? Math.max(30, 14 + cl.steps.length * 14) : (hasFirst && latlngs.length >= 2 ? 16 : 20);
+      var h = isMerged ? 20 : (hasFirst && latlngs.length >= 2 ? 16 : 20);
+      var anchor = (hasFirst && latlngs.length >= 2) ? [isMerged ? -10 : -4, isMerged ? 22 : 18] : [Math.round(w / 2), Math.round(h / 2)];
+      var zOff = hasFirst ? 700 : 600;
+
+      var m = L.marker(cl.ll, {
         icon: L.divIcon({
           className: 'tkf-node-wrap',
-          /* title 用「第n 个地点」，别暴露 L1/L2/L3 这种内部术语 */
-          html: tiny
-            ? '<div class="tkf-dot" data-n="' + n + '"></div>'
-            : '<div class="tkf-node" data-n="' + n + '"><span class="tkf-no">' +
-              n + '</span></div>',
-          iconSize: tiny ? [12, 12] : [20, 20],
-          iconAnchor: tiny ? [6, 6] : [10, 10]
+          html: '<div class="' + cls + '" data-n="' + cl.steps.map(function (s) { return s.no; }).join(',') + '">' +
+                '<span class="tkf-no">' + esc(label) + '</span></div>',
+          iconSize: [w, h],
+          iconAnchor: anchor
         }),
-        title: (window.I18N && window.I18N.getLang() === 'en') ? ('Point ' + n) : ('第 ' + n + ' 个地点'),
-        zIndexOffset: 600,
+        title: cl.steps.map(function (s) { return (s.p.note || ((isEn ? 'Point ' : '第 ') + s.no)); }).join(' / '),
+        zIndexOffset: zOff,
         riseOnHover: true
       });
-      var nodeTip = (window.I18N && window.I18N.getLang() === 'en') ? ('Point ' + n + ' · Click to open quest card') : ('第 ' + n + ' 个地点 · 点击打开任务卡片');
-      m.bindTooltip(nodeTip, {
+      m.bindTooltip(tipHtml, {
         direction: 'top', offset: [0, -10], className: 'mk-label tkf-tip'
       });
-      /* ★ 点节点 = 打开该任务卡片（2026-10-07老大提）
-       *
-       * 为什么要这个：追踪后卡片被关掉（点地图空白），地图上只剩线和节点。
-       * 玩家要取消追踪必须先重新打开卡片，而当时唯一的入口是任务图标——
-       * 但节点画在**同一坐标**上把图标盖住了（已用 zIndexOffset 900 修），
-       * 双保险：不管图标在不在，点线上的任一个点都能回卡片。
-       * 只弹 toast 说「第 n 个地点」对玩家没用——他要看的是这张卡片。 */
       m.on('click', function (e) {
         var C = global.TaskCard;
         if (C && cur) { C.open(cur, e); return; }
-        toast('第 ' + n + ' 个地点 · ' + ll[0].toFixed(0) + ', ' + ll[1].toFixed(0));
+        toast(cl.steps.map(function (s) { return '第 ' + s.no + ' 点'; }).join(' / '));
       });
       m.addTo(g);
     });
 
-    /* 起点徽标：既是「第 1 个地点」也是「起点」，合并成一个。
-     * ★ iconAnchor [1,17] 把它甩到右上角，不压住任务图标。
-     * ★ zIndexOffset 700：压在图标(900)之下、节点(600)之上——
-     *   保证它自己可见，又不会抢走图标的点击。 */
-    if (latlngs.length >= 2) {
-      var s0 = L.marker(latlngs[0], {
-        icon: L.divIcon({
-          className: 'tkf-node-wrap',
-          /* 小跨度时「起」也会和别的点撞上，同样退化成红点 */
-          html: tiny
-            ? '<div class="tkf-dot" data-n="1"></div>'
-            : '<div class="tkf-start" title="' + ((window.I18N && window.I18N.getLang() === 'en') ? 'Point 1 · Start' : '第 1 个地点 · 起点') + '">' + ((window.I18N && window.I18N.getLang() === 'en') ? 'S' : '起') + '</div>',
-          iconSize: tiny ? [12, 12] : [16, 16],
-          iconAnchor: tiny ? [6, 6] : [1, 17]
-        }),
-        title: (window.I18N && window.I18N.getLang() === 'en') ? 'Point 1 · Start' : '第 1 个地点 · 起点',
-        zIndexOffset: 700,
-        riseOnHover: true
-      });
-      var s0Tip = (window.I18N && window.I18N.getLang() === 'en') ? 'Point 1 · Start · Click to open quest card' : '第 1 个地点 · 起点 · 点击打开任务卡片';
-      s0.bindTooltip(s0Tip, {
-        direction: 'top', offset: [0, -10], className: 'mk-label tkf-tip'
-      });
-      /* 起点同样可点开卡片（与其它节点一致的手感） */
-      s0.on('click', function (e) {
-        var C = global.TaskCard;
-        if (C && cur) { C.open(cur, e); }
-      });
-      s0.addTo(g);
-    }
-
     g.addTo(map);
     lineLayer = g;
     lastKey = t.key;
-    updateCardHint(t, sp.off, latlngs.length, tiny);
+    updateCardHint(t, sp.off, latlngs.length, false);
     /* 视野自适应：拉远装下全部点 + 放大分开太挤的点（见 framePoints 注释） */
     framePoints(latlngs);
     /* ★ 记下「干活的那个点」= 本层最后一个流程点。
@@ -622,7 +619,7 @@
           /* ★ 2026-10-07：原来这里提示「需重新点『显示流程』」，
              但那个按钮已经被老大删掉了（入口合并到「任务目标」按钮），
              玩家照着提示去点会找不到按钮。改成实际存在的按钮名。 */
-          toast('已切图层，流程线需重新点「任务目标」');
+          toast('已切图层，流程线需重新点「任务连线」');
         }
       }).observe(sw, { attributes: true, subtree: true, attributeFilter: ['class'] });
     }
@@ -712,6 +709,13 @@
       '  box-shadow:0 1px 6px rgba(0,0,0,.6);',
       '  cursor:pointer; }',
       '.tkf-node-wrap:hover .tkf-start { transform:scale(1.25); }',
+      '.tkf-node.tkf-merged {',
+      '  width:auto; min-width:30px; padding:0 5px; border-radius:10px;',
+      '  background:rgba(28,24,18,.94);',
+      '  border:2px solid #eac27e;',
+      '  white-space:nowrap; }',
+      '.tkf-node.tkf-merged .tkf-no { font-size:10px; font-weight:700; letter-spacing:0; }',
+      '.tkf-start .tkf-no { color:#3a2f18; font-weight:700; font-size:10px; }',
       '.tkf-tip { white-space:nowrap; }'
     ].join('\n');
     document.head.appendChild(st);

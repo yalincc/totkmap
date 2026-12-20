@@ -394,7 +394,7 @@
     var half = Math.round(sz / 2);
     var isEn = window.I18N && window.I18N.getLang() === 'en';
     var qg = (window.TOTK_QUESTS_GUIDE && window.TOTK_QUESTS_GUIDE[t.key]) || {};
-    var tName = isEn ? (qg.name_en || (window.I18N ? window.I18N.nameOf(t.name) : t.name)) : (qg.name_zh || t.name);
+    var tName = isEn ? (qg.name_en || (window.I18N ? window.I18N.nameOf(t.name) : t.name)) : t.name;
     return L.divIcon({
       className: 'tk-dot-wrap',
       /* data-tkkey 给验收脚本和流程线做稳定标识 */
@@ -414,7 +414,7 @@
     var isEn = window.I18N && window.I18N.getLang() === 'en';
     var qg = (window.TOTK_QUESTS_GUIDE && window.TOTK_QUESTS_GUIDE[t.key]) || {};
     var nm = isEn ? (qg.name_en || (window.I18N ? window.I18N.nameOf(t.name) : t.name))
-                  : (qg.name_zh || t.name);
+                  : t.name;
     return {
       name: nm,
       cat: window.I18N ? window.I18N.catOf(gk) : gk,
@@ -483,7 +483,7 @@
       if (!pt) { pt = { gz: t.gz, gx: t.gx }; }
       var isEn = window.I18N && window.I18N.getLang() === 'en';
       var qg = (window.TOTK_QUESTS_GUIDE && window.TOTK_QUESTS_GUIDE[t.key]) || {};
-      var tName = isEn ? (qg.name_en || (window.I18N ? window.I18N.nameOf(t.name) : t.name)) : (qg.name_zh || t.name);
+      var tName = isEn ? (qg.name_en || (window.I18N ? window.I18N.nameOf(t.name) : t.name)) : t.name;
       var gName = isEn ? (window.I18N ? window.I18N.catOf(t.group) : t.group) : (t.group || '');
       var tipTitle = (isDone ? '✓ ' : '') + (t.no ? '#' + t.no + ' ' + gName + ' ' : '') + tName;
       var m = L.marker([pt.gz, pt.gx], {
@@ -574,6 +574,54 @@
   }
 
   load();
+  /* ---------- 样式（.tk- 前缀，与 app.js 的样式完全隔离） ----------
+     ★ Debug #61 修复：TASK_CSS 必须在 injectCSS() 调用之前定义并赋值；
+       原代码在第 577 行调用 injectCSS() 时 var TASK_CSS 尚未赋值（undefined），
+       导致整套 .tk-dot / .mk-done-check / .is-done / .is-tracked 样式全部失效。 */
+  var TASK_CSS = [
+    /* 分组标题右侧的任务总数 */
+    '.tk-group .tk-count { margin-left:6px; font-size:11px; color:rgba(255,255,255,.38); font-weight:normal; font-variant-numeric:tabular-nums; }',
+    /* 「全库 N」：斜体更淡，区分于本层数字。
+       它的作用是让人一眼看出标题里的数字是**分层统计**而不是全量，
+       避免切到地底层看到「0/3」时以为数据丢了。 */
+    '.tk-count-all { margin-left:7px; font-style:italic; color:rgba(255,255,255,.2); }',
+    /* 任务点在地图上：方形徽标，按种类分色。glyph 区分流程档位
+       ◆=L1 有流程线可画 ●=L2 单点 ○=L3 仅列表（玩家看不到 L1/L2 术语，只看到形状不同） */
+    '.tk-dot-wrap { background:none; border:none; }',
+    '.tk-dot {',
+    '  position:relative;',
+    '  display:flex; align-items:center; justify-content:center;',
+    '  filter:drop-shadow(0 2px 4px rgba(0,0,0,.6));',
+    '  transition:transform .12s; user-select:none; }',
+    '.tk-dot img { width:100%; height:100%; object-fit:contain; pointer-events:none; }',
+    '.tk-dot-wrap:hover .tk-dot { transform:scale(1.25); z-index:900; }',
+    '.tk-dot .mk-done-check {',
+    '  position:absolute; right:-4px; top:-5px;',
+    '  font-size:12px; line-height:1; font-weight:700;',
+    '  color:#4ade80; text-shadow:0 0 2px rgba(0,0,0,.95), 0 0 2px rgba(0,0,0,.6);',
+    '  pointer-events:none; }',
+    /* 追踪中（task-flow.js 的「任务目标」按钮点亮后）：脉动光环。
+     * 作用 = 告诉玩家「这条流程线属于这个图标」，也是回卡片的指引。
+     * ★ 动画放在 filter drop-shadow 上而不是 transform —— Leaflet 用 transform
+     *   定位 marker，动画它会让图标位置漂移。 */
+    '.tk-dot.is-tracked {',
+    '  filter:drop-shadow(0 0 6px rgba(234,194,126,.9));',
+    '  animation:tkTrackPulse 1.6s ease-in-out infinite; }',
+    '@keyframes tkTrackPulse {',
+    '  0%,100% { filter:drop-shadow(0 0 4px rgba(234,194,126,.7)); }',
+    '  50%     { filter:drop-shadow(0 0 9px rgba(234,194,126,1)); } }',
+    '.tk-dot.is-tracked.is-done { opacity:.75; }',
+    /* --- V2.1M5.1 完成态 ---
+       语义与探索侧 .mk-done-check 一致：右上角绿勾= 已完成。
+       额外压低不透明度 + 去饱和，让已完成任务在密集图标海里退到背景，
+       未完成的自动跳出来 —— 这比只加个勾更省眼力。 */
+    '.tk-dot.is-done {',
+    '  opacity:.42; filter:saturate(.45); }',
+    '.tk-dot.is-done:hover { opacity:.9; filter:none; }',
+    /* 悬停标签与现有 .mk-label 同风格 */
+    '.tk-tip { white-space:nowrap; }'
+  ].join('\n');
+
   injectCSS();
 
   global.TaskPanel = {
@@ -754,50 +802,6 @@
     st.textContent = TASK_CSS;
     document.head.appendChild(st);
   }
-
-  var TASK_CSS = [
-    /* 分组标题右侧的任务总数 */
-    '.tk-group .tk-count { margin-left:6px; font-size:11px; color:rgba(255,255,255,.38); font-weight:normal; font-variant-numeric:tabular-nums; }',
-    /* 「全库 N」：斜体更淡，区分于本层数字。
-       它的作用是让人一眼看出标题里的数字是**分层统计**而不是全量，
-       避免切到地底层看到「0/3」时以为数据丢了。 */
-    '.tk-count-all { margin-left:7px; font-style:italic; color:rgba(255,255,255,.2); }',
-    /* 任务点在地图上：方形徽标，按种类分色。glyph 区分流程档位
-       ◆=L1 有流程线可画 ●=L2 单点 ○=L3 仅列表（玩家看不到 L1/L2 术语，只看到形状不同） */
-    '.tk-dot-wrap { background:none; border:none; }',
-    '.tk-dot {',
-    '  position:relative;',
-    '  display:flex; align-items:center; justify-content:center;',
-    '  filter:drop-shadow(0 2px 4px rgba(0,0,0,.6));',
-    '  transition:transform .12s; user-select:none; }',
-    '.tk-dot img { width:100%; height:100%; object-fit:contain; pointer-events:none; }',
-    '.tk-dot-wrap:hover .tk-dot { transform:scale(1.25); z-index:900; }',
-    '.tk-dot .mk-done-check {',
-    '  position:absolute; right:-4px; top:-5px;',
-    '  font-size:12px; line-height:1; font-weight:700;',
-    '  color:#4ade80; text-shadow:0 0 2px rgba(0,0,0,.95), 0 0 2px rgba(0,0,0,.6);',
-    '  pointer-events:none; }',
-    /* 追踪中（task-flow.js 的「任务目标」按钮点亮后）：脉动光环。
-     * 作用 = 告诉玩家「这条流程线属于这个图标」，也是回卡片的指引。
-     * ★ 动画放在 filter drop-shadow 上而不是 transform —— Leaflet 用 transform
-     *   定位 marker，动画它会让图标位置漂移。 */
-    '.tk-dot.is-tracked {',
-    '  filter:drop-shadow(0 0 6px rgba(234,194,126,.9));',
-    '  animation:tkTrackPulse 1.6s ease-in-out infinite; }',
-    '@keyframes tkTrackPulse {',
-    '  0%,100% { filter:drop-shadow(0 0 4px rgba(234,194,126,.7)); }',
-    '  50%     { filter:drop-shadow(0 0 9px rgba(234,194,126,1)); } }',
-    '.tk-dot.is-tracked.is-done { opacity:.75; }',
-    /* --- V2.1M5.1 完成态 ---
-       语义与探索侧 .mk-done-check 一致：右上角绿勾= 已完成。
-       额外压低不透明度 + 去饱和，让已完成任务在密集图标海里退到背景，
-       未完成的自动跳出来 —— 这比只加个勾更省眼力。 */
-    '.tk-dot.is-done {',
-    '  opacity:.42; filter:saturate(.45); }',
-    '.tk-dot.is-done:hover { opacity:.9; filter:none; }',
-    /* 悬停标签与现有 .mk-label 同风格 */
-    '.tk-tip { white-space:nowrap; }'
-  ].join('\n');
 
 
 })(window);

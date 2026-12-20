@@ -214,8 +214,10 @@
         flowPts: (raw.flowPts || []).map(function (p) {
           var o = { gx: num(p.gx), gy: num(p.gy), gz: num(p.gz) };
           if (p.layer != null) o.layer = p.layer;
-          /* ★ V2.5.0：保留档案 _note 地点名（卡片流程点显示用） */
+          /* ★ V2.5.0：保留档案 _note 地点名（卡片流程点显示用）
+           * ★ 2026-12-20：透传 type 徽章类型（take/other/battle/chest/deliver/shrine） */
           if (p.note) o.note = p.note;
+          if (p.type) o.type = p.type;
           return o;
         }),
         steps: stepsUI,                /* 展示用（已清洗） */
