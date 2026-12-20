@@ -1744,6 +1744,7 @@
     '  border:1px solid #333d47; border-radius:8px; padding:6px 7px; cursor:pointer;',
     '  font-size:12px; position:relative; min-width:0; transition:border-color .15s, background .15s; }',
     '.fp:hover { border-color:#eac27e; background:rgba(234,194,126,.08); }',
+    '.fp:only-child { grid-column:1 / -1; }',
     '/* 纯色序号无底色 + 6 类着色 */',
     '.fp .num { color:#eac27e; font-weight:bold; font-size:13px; flex:0 0 15px; text-align:center; font-variant-numeric:tabular-nums; }',
     '.fp .txt { color:#dcd7cb; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1 1 auto; min-width:0; }',
