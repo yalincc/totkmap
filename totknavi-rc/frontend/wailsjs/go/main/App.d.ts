@@ -64,7 +64,7 @@ export function UpdateStart(arg1:string):Promise<Record<string, any>>;
 
 export function UpdateState():Promise<Record<string, any>>;
 
-export function UploadDiagnostics(arg1:string,arg2:string):Promise<string>;
+export function UploadDiagnostics(arg1:string,arg2:string,arg3:string):Promise<string>;
 
 export function Version():Promise<string>;
 

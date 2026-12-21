@@ -497,9 +497,12 @@
     var posEl = $('npPos');
     if (posEl) {
       var lName = isEn ? window.I18N.t('layer.' + (rl === 20 ? 'sky' : rl === 19 ? 'depths' : 'surface')) : LAYER_NAME[rl];
+      var hudX = Math.round(pos.my);
+      var hudY = Math.round(-pos.mx);
+      var hudZ = Math.round(pos.gz);
       var s = pos.located
-        ? (isEn ? ('Coords (' + Math.round(pos.mx) + ', ' + Math.round(pos.my) + ') · ' + lName + (layerLock != null ? ' 🔒' : '') + ' · Alt ' + Math.round(pos.gz))
-                : ('位置 (' + Math.round(pos.mx) + ', ' + Math.round(pos.my) + ') · ' + lName + (layerLock != null ? ' 🔒' : '') + ' · 高 ' + Math.round(pos.gz)))
+        ? (isEn ? ('X ' + hudX + ' · Y ' + hudY + ' · ' + lName + (layerLock != null ? ' 🔒' : '') + ' · Alt ' + hudZ)
+                : ('X ' + hudX + ' · Y ' + hudY + ' · ' + lName + (layerLock != null ? ' 🔒' : '') + ' · 高度 ' + hudZ))
         : (pos.online ? (isEn ? 'Coords -- (waiting for player)' : '位置 --（等待玩家位置）')
                       : (isEn ? 'Coords -- (service not connected)' : '位置 --（未连接定位服务）'));
       if (posEl.textContent !== s) posEl.textContent = s;

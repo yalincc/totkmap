@@ -126,8 +126,8 @@ export function UpdateState() {
   return window['go']['main']['App']['UpdateState']();
 }
 
-export function UploadDiagnostics(arg1, arg2) {
-  return window['go']['main']['App']['UploadDiagnostics'](arg1, arg2);
+export function UploadDiagnostics(arg1, arg2, arg3) {
+  return window['go']['main']['App']['UploadDiagnostics'](arg1, arg2, arg3);
 }
 
 export function Version() {

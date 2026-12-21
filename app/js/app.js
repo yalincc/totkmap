@@ -106,20 +106,22 @@
   var MAX_ZOOM = 7.5;   // +0.5 步长到 2263%（z6=800%, z6.5=1131%, z7=1600%, z7.5=2263%），z6 瓦片平滑超分
   var MIN_ZOOM = 3;
 
-  /* 统一坐标口径工具函数（2026-10-27，甲方案收口）:
-   * markers.js / Leaflet 格式: m.x = Leaflet lat (游戏世界 Z, 北为负), m.y = Leaflet lng (游戏世界 X, 东为正)
-   * 游戏 UI / Actor 真实三维: X = 东(+), Z = 真实世界坐标 (北为负, UI显示取反), h = 海拔高度
+  /* 统一坐标口径工具函数（游戏内 HUD 顺序为唯一对外标准）:
+   * 底层存储（markers.js / Leaflet）保持不变: m.x = 内部 Z (北为负), m.y = 内部 X (东为正)
+   * 对外 HUD 展示序: X = 东(+), Y = 北(+), Z = 高度(上+)
    */
   window.coordToGame = function (m) {
-    if (!m) return { x: 0, z: 0, uiZ: 0, h: null };
+    if (!m) return { x: 0, y: 0, z: 0, uiZ: 0, h: null };
     var gx = m.y != null ? m.y : 0;
     var gz = m.x != null ? m.x : 0;
     var gh = m.z != null ? m.z : (m.h != null ? m.h : (m.altitude_y != null ? m.altitude_y : null));
+    var hudY = -gz;
     return {
-      x: gx,            // 游戏 X (东为正)
-      z: gz,            // 游戏内部世界 Z (北为负)
-      uiZ: -gz,         // 游戏 UI 显示 Z (北为正)
-      h: gh             // 海拔高度 (可为 null)
+      x: gx,            // 游戏 HUD X (东西，东为正)
+      y: hudY,          // 游戏 HUD Y (南北，北为正)
+      z: gz,            // 兼容旧字段：游戏内部世界 Z (北为负)
+      uiZ: hudY,        // 兼容旧字段：游戏 HUD Y (北为正)
+      h: gh             // 游戏 HUD Z / 高度 (上为正，可为 null)
     };
   };
 
@@ -4717,17 +4719,12 @@
     $('ecRegion').textContent = window.I18N ? window.I18N.regionOf(rawReg) : rawReg;
     var rawTow = nearestTower(ll) || '未知';
     $('ecTower').textContent = window.I18N ? window.I18N.towerOf(rawTow) : rawTow;
-    /* ---------- 坐标：换算成游戏 UI 口径（2026-10-07，台账 P9.5）----------
-     * 地图标点的 m.x / m.y 语义：m.y = X 东西（东为正）、m.x = Z 南北（北为负）。
-     * 游戏 UI 显示的是「北为正」，所以第二位的符号要取反。
-     *   X = m.y（不变）  Z = -m.x（取反）
-     * 高度：markers.js 里**没有高度字段**，所以这里不显示高度，
-     *不去编造。需要高度的任务卡片里有（走 task-plan.js 的 gy - 106）。
+    /* ---------- 坐标：统一为游戏内 HUD 口径（X 东西、Y 南北、高度 Z）----------
+     * 底层存储 m.y = X 东(+)，m.x = 南北（北为负），展示时取反为 Y 北(+)。
      */
-    var gCoord = window.coordToGame ? window.coordToGame(m) : { x: m.y, uiZ: -m.x, h: m.z != null ? m.z : m.altitude_y };
-    var coordStr = 'X ' + Math.round(gCoord.x) + ' · Z ' + Math.round(gCoord.uiZ);
+    var gCoord = window.coordToGame ? window.coordToGame(m) : { x: m.y, y: -m.x, h: m.z != null ? m.z : m.altitude_y };
+    var coordStr = 'X ' + Math.round(gCoord.x) + ' · Y ' + Math.round(gCoord.y);
     if (gCoord.h != null) {
-      /* 「高度」标签走词条（2026-10-28）：英文下漏成中文，与导航面板的 Alt 口径保持一致 */
       coordStr += ' · ' + (window.I18N ? window.I18N.t('card.altitude', '高度') : '高度') + ' ' + Math.round(gCoord.h);
     }
     $('ecCoord').textContent = coordStr;
@@ -4881,6 +4878,7 @@
         noteLabel.textContent = window.I18N ? window.I18N.t('card.note', '注意') : '注意';
       }
     }
+    noteRaw = noteRaw ? stripHtml(noteRaw).trim() : '';
     noteRow.style.display = noteRaw ? '' : 'none';
     if (noteRaw) {
       noteText._fullText = noteRaw;
@@ -5630,7 +5628,7 @@
   function showMatDetail(m, ll, idx, evt) {
     var pts = (matPointsByLayer[state.layer] || {})[m.id] || [];
     var total = pts.length || 0;
-    var gx = Number(ll[1]).toFixed(0), gz = Number(ll[0]).toFixed(0);
+    var gx = Math.round(Number(ll[1])), gy = Math.round(-Number(ll[0]));
     var colBtn = '';
     var MA = window.MAT_AUTO;
     if (MA && MA.isRunning() && MA.isCurrent(m.id, idx)) {
@@ -5640,7 +5638,7 @@
     }
     var pt = pts[idx];
     var gh = pt && pt[2] != null ? Math.round(pt[2]) : null;
-    var matCoordText = 'X ' + gx + ' · Z ' + gz +
+    var matCoordText = 'X ' + gx + ' · Y ' + gy +
       (gh != null ? (' · ' + (window.I18N ? window.I18N.t('card.altitude', '高度') : '高度') + ' ' + gh) : '');
     showDetail({
       name: window.I18N ? (window.I18N.nameOf(m.cn) || m.cn) : m.cn,

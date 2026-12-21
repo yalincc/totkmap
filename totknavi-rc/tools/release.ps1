@@ -75,6 +75,49 @@ $guiExe  = Join-Path $rcDir "build\bin\totknavi.exe"
 if (-not (Test-Path $coreExe)) { throw "找不到 $coreExe" }
 if (-not (Test-Path $guiExe))  { throw "找不到 $guiExe" }
 
+# 统一 PE 资源硬性检测：确保 totknavi.exe 完整包含图标/版本/清单（防 go build 误编丢图标）
+$peCheckScript = @"
+import struct, sys
+
+REQUIRED = {3: "RT_ICON", 14: "RT_GROUP_ICON", 16: "RT_VERSION", 24: "RT_MANIFEST"}
+
+def check_pe(path):
+    data = open(path, "rb").read()
+    if data[:2] != b"MZ":
+        raise SystemExit(f"不是有效 PE 文件: {path}")
+    pe_off = struct.unpack_from("<I", data, 0x3C)[0]
+    if data[pe_off:pe_off+4] != b"PE\0\0":
+        raise SystemExit(f"PE 头无效: {path}")
+    num_sec = struct.unpack_from("<H", data, pe_off+6)[0]
+    opt_size = struct.unpack_from("<H", data, pe_off+20)[0]
+    opt_off = pe_off + 24
+    magic = struct.unpack_from("<H", data, opt_off)[0]
+    rsrc_rva, rsrc_sz = struct.unpack_from("<II", data, opt_off + (112 if magic == 0x20B else 96) + 2*8)
+    if rsrc_rva == 0 or rsrc_sz == 0:
+        raise SystemExit(f"PE CHECK FAIL: {path} missing .rsrc section (icon lost! rebuild with wails build)")
+    sec_off = opt_off + opt_size
+    rsrc_file = None
+    for i in range(num_sec):
+        s = sec_off + i*40
+        vsize, vaddr, rsize, rptr = struct.unpack_from("<IIII", data, s+8)
+        if vaddr <= rsrc_rva < vaddr + max(vsize, rsize):
+            rsrc_file = rptr + (rsrc_rva - vaddr)
+            break
+    if rsrc_file is None:
+        raise SystemExit(f"PE CHECK FAIL: {path} .rsrc RVA invalid")
+    n_named, n_id = struct.unpack_from("<HH", data, rsrc_file + 12)
+    types = {struct.unpack_from("<II", data, rsrc_file + 16 + i*8)[0] for i in range(n_named + n_id)}
+    missing = [name for tid, name in REQUIRED.items() if tid not in types]
+    if missing:
+        raise SystemExit(f"PE CHECK FAIL: {path} missing {', '.join(missing)} (rebuild with wails build)")
+    print(f"PE ICON OK: {path} (size={len(data)}, rsrc={rsrc_sz}B, types={sorted(types)})")
+
+check_pe(sys.argv[1])
+"@
+
+$peCheckScript | & python - $guiExe
+if ($LASTEXITCODE -ne 0) { throw "totknavi.exe 图标/资源检测未通过，已中止发布流程！" }
+
 Write-Host "=== [3/6] 白名单组装干净发布目录（禁止 cp *） ===" -ForegroundColor Cyan
 $stageDir = Join-Path $relDir "TOTKNavi-$Version-stage"
 if (Test-Path $stageDir) { Remove-Item -Recurse -Force $stageDir }
@@ -109,7 +152,7 @@ for gv in ("1.2.1", "1.4.3"):
             f.write("\n")
 print("bundled L1 profiles:", sorted(picked.keys()))
 "@
-    & python -c $extractProfiles $profIdx $profDir
+    $extractProfiles | & python - $profIdx $profDir
     if ($LASTEXITCODE -ne 0) { throw "抽取内置 L1 配置单失败" }
 }
 
@@ -177,7 +220,7 @@ if with_map:
 "@
 
 $withMapFlag = if ($WithMap) { "1" } else { "0" }
-& python -c $packScript $stageDir $navZip $pkgZip (Join-Path $repoDir "app") $withMapFlag
+$packScript | & python - $stageDir $navZip $pkgZip (Join-Path $repoDir "app") $withMapFlag
 if ($LASTEXITCODE -ne 0) { throw "打包 ZIP 失败" }
 
 Write-Host "=== [5/6] 生成更新清单（自动提取 CHANGELOG 摘要 + build 指纹） ===" -ForegroundColor Cyan
@@ -221,25 +264,54 @@ if ($SyncSite) {
     }
 }
 
-Write-Host "=== [6/6] 自动自检（ZIP 完整性 + 禁止运行期垃圾 + 清单/blob/exe 哈希一致） ===" -ForegroundColor Cyan
+Write-Host "=== [6/6] 自动自检（ZIP 完整性 + 禁止运行期垃圾 + PE 图标资源 + 清单/blob/exe 哈希一致） ===" -ForegroundColor Cyan
 $verifyScript = @"
-import hashlib, json, os, sys, zipfile
+import hashlib, json, os, struct, sys, zipfile
 
 upd_dir, stage_dir, nav_zip, pkg_zip, with_map = sys.argv[1:6]
 with_map = (with_map == "1")
 FORBIDDEN = ("status.json", "chain_cache", ".log", ".update/", "app/update/", "manual_marks.json", "profiles/local-")
+REQUIRED_RSRC = {3: "RT_ICON", 14: "RT_GROUP_ICON", 16: "RT_VERSION", 24: "RT_MANIFEST"}
+
+def check_pe_bytes(data, label):
+    if data[:2] != b"MZ":
+        raise SystemExit(f"INVALID PE: {label}")
+    pe_off = struct.unpack_from("<I", data, 0x3C)[0]
+    num_sec = struct.unpack_from("<H", data, pe_off+6)[0]
+    opt_size = struct.unpack_from("<H", data, pe_off+20)[0]
+    opt_off = pe_off + 24
+    magic = struct.unpack_from("<H", data, opt_off)[0]
+    rsrc_rva, rsrc_sz = struct.unpack_from("<II", data, opt_off + (112 if magic == 0x20B else 96) + 2*8)
+    if rsrc_rva == 0 or rsrc_sz == 0:
+        raise SystemExit(f"PE CHECK FAIL: {label} missing .rsrc section")
+    sec_off = opt_off + opt_size
+    rsrc_file = None
+    for i in range(num_sec):
+        s = sec_off + i*40
+        vsize, vaddr, rsize, rptr = struct.unpack_from("<IIII", data, s+8)
+        if vaddr <= rsrc_rva < vaddr + max(vsize, rsize):
+            rsrc_file = rptr + (rsrc_rva - vaddr)
+            break
+    if rsrc_file is None:
+        raise SystemExit(f"PE CHECK FAIL: {label} .rsrc RVA invalid")
+    n_named, n_id = struct.unpack_from("<HH", data, rsrc_file + 12)
+    types = {struct.unpack_from("<II", data, rsrc_file + 16 + i*8)[0] for i in range(n_named + n_id)}
+    missing = [name for tid, name in REQUIRED_RSRC.items() if tid not in types]
+    if missing:
+        raise SystemExit(f"PE CHECK FAIL: {label} missing {', '.join(missing)}")
 
 def check_zip(zp):
     with zipfile.ZipFile(zp, "r") as z:
         bad = z.testzip()
         if bad is not None:
-            raise SystemExit(f"ZIP 损坏: {zp} -> {bad}")
+            raise SystemExit(f"ZIP CORRUPT: {zp} -> {bad}")
         for name in z.namelist():
             low = name.lower()
             for pat in FORBIDDEN:
                 if pat in low:
-                    raise SystemExit(f"ZIP 混入禁止文件: {zp} -> {name}")
-    print(f"ZIP OK: {os.path.basename(zp)}")
+                    raise SystemExit(f"ZIP FORBIDDEN FILE: {zp} -> {name}")
+        check_pe_bytes(z.read("totknavi.exe"), f"{os.path.basename(zp)}:totknavi.exe")
+    print(f"ZIP & ICON OK: {os.path.basename(zp)}")
 
 check_zip(nav_zip)
 if with_map:
@@ -251,15 +323,18 @@ for e in man["nav"]["files"]:
     sp = os.path.join(stage_dir, *e["p"].split("/"))
     for tag, p in (("blob", bp), ("stage", sp)):
         if not os.path.isfile(p):
-            raise SystemExit(f"缺失 {tag}: {p}")
-        h = hashlib.sha256(open(p, "rb").read()).hexdigest()
-        s = os.path.getsize(p)
+            raise SystemExit(f"MISSING {tag}: {p}")
+        data = open(p, "rb").read()
+        h = hashlib.sha256(data).hexdigest()
+        s = len(data)
         if h != e["h"] or s != e["s"]:
-            raise SystemExit(f"哈希/大小不一致 ({tag}): {e['p']} got={h[:8]}/{s} want={e['h'][:8]}/{e['s']}")
-print(f"MANIFEST OK: nav={man['nav']['version']} build={man['nav'].get('build')} files={man['nav']['count']} notes={len(man['nav'].get('notes', []))}")
+            raise SystemExit(f"HASH/SIZE MISMATCH ({tag}): {e['p']} got={h[:8]}/{s} want={e['h'][:8]}/{e['s']}")
+        if e["p"] == "totknavi.exe":
+            check_pe_bytes(data, f"{tag}:totknavi.exe")
+print(f"MANIFEST & ICON OK: nav={man['nav']['version']} build={man['nav'].get('build')} files={man['nav']['count']} notes={len(man['nav'].get('notes', []))}")
 "@
 
-& python -c $verifyScript $updOut $stageDir $navZip $pkgZip $withMapFlag
+$verifyScript | & python - $updOut $stageDir $navZip $pkgZip $withMapFlag
 if ($LASTEXITCODE -ne 0) { throw "发布产物自检未通过！" }
 
 # 同步一份最新 exe 到本地测试目录 release\TOTKNavi-Debug（若未运行占用）
