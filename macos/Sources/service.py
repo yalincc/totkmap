@@ -1,4 +1,4 @@
-"""Local map, private game telemetry and explicitly paired read-only mobile mirrors."""
+"""Local map, private game telemetry and explicitly paired mobile companions."""
 import http.server, ipaddress, json, math, mimetypes, os, secrets, socket, sys, threading, time
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
@@ -10,6 +10,9 @@ endpoint = support / "player.sock"
 secret = secrets.token_hex(24)
 last, goal, sharing, sync = None, None, None, False
 lan = None
+progress = None
+targetLock = threading.Lock()
+targetRev = 0
 
 def player(data):
     x, y, z = map(float, data.split())
@@ -41,7 +44,13 @@ def latest():
 def snapshot(local):
     sample = last
     status = dict(sample[1]) if sample and time.monotonic()-sample[0] < 2 else dict(ok=False)
-    status['target'] = goal
+    with targetLock:
+        status.update(target=goal, targetRev=targetRev)
+    shared = progress
+    if sync and shared and sharing:
+        status['sharedGen'] = shared[0]
+    if local and sharing and sync:
+        status['publishProgress'] = True
     if local:
         f = latest()
         if f: status['progressGen'] = str(f[0])
@@ -74,20 +83,47 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return False
         return ('mapkey='+token) in self.headers.get('Cookie','').split('; ')
     def do_POST(self):
-        global goal
-        size = int(self.headers.get('Content-Length','0'))
-        if not self.auth() or not self.local or urlsplit(self.path).path!='/target' or not 0<size<=8192:
-            self.close_connection=True
-            return self.reply({},403)
+        global goal, targetRev, progress
+        path = urlsplit(self.path).path
         try:
-            d=json.loads(self.rfile.read(size))
-            if d.get('clear'): goal=None
-            else:
-                if not all(math.isfinite(d[k]) for k in ('x','y')): raise ValueError()
-                json.dumps(d,allow_nan=False)
-                goal={k:d.get(k) for k in ['x','y','z','name','layer','id','type']}
+            size = int(self.headers.get('Content-Length', '0'))
+        except ValueError:
+            size = 0
+        if (not self.auth() or path not in ('/target', '/completion')
+                or (path == '/completion' and not self.local)
+                or not 0 < size <= (8192 if path == '/target' else 2**21)):
+            self.close_connection = True
+            return self.reply({}, 403)
+        try:
+            d = json.loads(self.rfile.read(size))
+            if not isinstance(d, dict): raise ValueError()
+            json.dumps(d, allow_nan=False)
+            if path == '/completion':
+                f = latest()
+                if not sharing or not f or str(f[0]) != d.get('gen'):
+                    return self.reply({}, 409)
+                if not (isinstance(d['doneIds'], list) and isinstance(d['counts'], dict)
+                        and isinstance(d['questDone'], dict)): raise ValueError()
+                progress = (d['gen'], {k:d[k] for k in ('counts','doneIds','questDone')})
+                return self.reply({'ok':True})
+            value = None
+            if d.get('clear') is not True:
+                for k in ('x','y','z'):
+                    if k == 'z' and d.get(k) is None: continue
+                    if type(d[k]) not in (float,int) or abs(d[k]) > 100000: raise ValueError()
+                if d.get('layer') not in (None,18,19,20): raise ValueError()
+                for k in ('name','type','id'):
+                    v = d.get(k)
+                    if v is not None and (type(v) not in (str,int) or len(str(v))>256
+                            or any(c in str(v) for c in '<>')): raise ValueError()
+                value = {k:d.get(k) for k in ('x','y','z','name','layer','id','type')}
+            with targetLock:
+                if not self.auth(): return self.reply({},403)
+                goal = value
+                targetRev += 1
             self.reply({'ok':True})
-        except (ValueError, KeyError, TypeError, AttributeError): self.reply({},400)
+        except (ValueError, KeyError, TypeError, OverflowError, RecursionError):
+            self.reply({},400)
     def do_GET(self):
         path=unquote(urlsplit(self.path).path)
         valid=self.auth()
@@ -96,6 +132,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.reply(b'',302,headers={'Location':'/' if self.local else '/?follow=1',
                 'Set-Cookie':'mapkey='+token+'; HttpOnly; SameSite=Lax; Path=/'})
         if not valid: return self.reply({},403)
+        if path=='/completion' and not self.local:
+            shared = progress
+            if not sync or not shared: return self.reply({},404)
+            return self.reply(dict(shared[1],gen=shared[0]))
         if path=='/pos': return self.reply(snapshot(self.local))
         if path=='/save' and self.local:
             f=latest()
@@ -125,7 +165,8 @@ def host(address, port):
     return server
 def notify(**args): print(json.dumps(args),flush=True)
 def closeLAN():
-    global lan,sharing
+    global lan,sharing,progress
+    progress=None
     sharing=None
     if lan: lan.shutdown();lan.server_close();lan=None
 
@@ -142,8 +183,11 @@ if __name__=='__main__':
         for line in sys.stdin:
             cmd=line.strip()
             if cmd=='stop':break
-            if cmd=='sync':sync=True;notify(slot=latest()[1].parent.name if latest() else '')
-            if cmd=='nosync':sync=False
+            if cmd=='sync':
+                sync=True
+                f=latest()
+                notify(slot=f[1].parent.name if f else '')
+            if cmd=='nosync':sync=False;progress=None
             if cmd=='unshare':closeLAN()
             if cmd.startswith('share '):
                 closeLAN()

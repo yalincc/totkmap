@@ -21,6 +21,22 @@ for rel in ['index.html','js/live.js','js/app.js','js/hud-sync.js']:
     s=s.replace("'http://127.0.0.1:8766'","location.origin").replace("'http://127.0.0.1:8766/progress?", "'/progress?")
     if rel=='js/live.js':
         s=s.replace("        lsSet(LS_FOLLOW, '1');","        if (!_sp.has('hud')) lsSet(LS_FOLLOW, '1');",1) if s.count("        lsSet(LS_FOLLOW, '1');")==1 else s.replace("follow = true;\n        lsSet(LS_FOLLOW, '1');","follow = true;\n        if (!_sp.has('hud')) lsSet(LS_FOLLOW, '1');")
+    if rel == 'js/live.js':
+        # Plug into the existing position poll and save decoder, without a second timer.
+        for old,new in [
+            ("if (p && typeof p.progressGen", "window.syncCompletion?.(p);\n    if (p && typeof p.progressGen"),
+            ("_app.applyAutoSave(parsed, window.TOTKSaveParser.collect(parsed), o.slot);",
+             "const counts = window.TOTKSaveParser.collect(parsed);\n"
+             "              _app.applyAutoSave(parsed, counts, o.slot);\n"
+             "              window.cacheCompletion?.(p.progressGen, parsed, counts);"),
+            ("var target = null;", "var target = null, remoteRev = -1;"),
+            ("if (!target || Math.abs(target.x", "if (remoteRev !== p.targetRev || !target || Math.abs(target.x"),
+            ("target = p.target;", "target = p.target; remoteRev = p.targetRev;"),
+            ("body: JSON.stringify(body)\n    }).catch(function () {});",
+             "body: JSON.stringify(body)\n    }).then(r => { if (!r.ok) throw Error(); }).catch(() => toast('目标同步失败，请检查共享连接'));"),
+        ]:
+            if s.count(old)!=1: raise RuntimeError('Unexpected live.js: '+old)
+            s=s.replace(old,new)
     (res/'Map'/rel).write_text(s)
 shutil.copyfile('Sources/desktop.js',res/'Map/desktop.js')
 shutil.copyfile('Sources/service.py',res/'service.py')
