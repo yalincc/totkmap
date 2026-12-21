@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated": "2026-12-21T16:14:14+0800",
+  "generated": "2026-12-21T22:56:36+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
     "version": "v4.1.2",
-    "build": "09a1f9a4",
+    "build": "675af481",
     "notes": [
       "新增 PC 重编译版四条龙实时坐标读取接口，支持网页地图实时同步"
     ],
@@ -26,13 +26,13 @@
       },
       {
         "p": "totknavi-core.exe",
-        "h": "9b097f80f055d5fb336eed316ba2b7e4721c50323894fee48a8880458c87d30b",
-        "s": 11963904
+        "h": "d03f5ce383aeab357c6c7deb616c63184b230a4542bc03da43adc3345ac6371f",
+        "s": 8286720
       },
       {
         "p": "totknavi.exe",
-        "h": "569531ac0102d70edb7f192651e82bf7821ae2980b5cd0032ebf5f472bf8566f",
-        "s": 12967424
+        "h": "268b12af482142f26f20e97e1a092691857a0a982e929bb43354bc569e377aa8",
+        "s": 13048320
       },
       {
         "p": "xnavi-mirror-v0.2.0.apk",
@@ -41,14 +41,16 @@
       }
     ],
     "count": 6,
-    "bytes": 25001952
+    "bytes": 21405664
   },
   "map": {
-    "version": "V3.1.4",
-    "build": "a89292e8",
+    "version": "V3.1.5",
+    "build": "a992d296",
     "notes": [
-      "新增四条龙实时位置追踪，支持地表、地底与天空层状态区分",
-      "新增龙信息卡片，支持拖动、快速切龙、定位跳转、材料与提示查看"
+      "统一全站坐标展示为游戏内顺序：X 东西、Y 南北、高度",
+      "修复材料卡片与实时定位面板的南北方向显示偏差",
+      "清理标点与任务说明中的 HTML 标签残留，补充多条实用提示",
+      "补全 36 项任务的精确卢比奖励数值"
     ],
     "files": [
       {
@@ -1878,8 +1880,8 @@
       },
       {
         "p": "data/armors.js",
-        "h": "929bb1ad376097f64aa8f9c33197c3b97de38107f82b4860160d65067d79d51f",
-        "s": 129625
+        "h": "7718ed0a3ea4ce93b8f0e3c7f8f7d850a84b15f3e4be1a8a0ffee8229ddb66d2",
+        "s": 129612
       },
       {
         "p": "data/blueprints-preset.js",
@@ -1893,8 +1895,8 @@
       },
       {
         "p": "data/changelog.js",
-        "h": "806eff6e5828196367163aba7e54f4557b3a08237dada6decbae2bb6b802417a",
-        "s": 13972
+        "h": "b0557ae29185fb4388f01e7b031887911db01800852a5762589dc7d451b1a2dd",
+        "s": 14376
       },
       {
         "p": "data/chest_trigger.js",
@@ -1963,13 +1965,13 @@
       },
       {
         "p": "data/guides/shrines_guide.js",
-        "h": "fd46d25abe7048d6bb3995e4117f3edd63b3ec2ed2352763dd7004864fab3617",
-        "s": 139967
+        "h": "6d320cc4bc7c53671362be28b1104353e78db0a88dc60d151e34841de148f098",
+        "s": 139958
       },
       {
         "p": "data/guides/shrines_guide.json",
-        "h": "0c1b8873485efab6517bad2493d73b6da2407884417d19c1ba7e45e354ee8d6b",
-        "s": 139892
+        "h": "31403d61b84a4b8101deaf7fe044e29c6f8f019e3a0b0f97ed9ee904882e4637",
+        "s": 139883
       },
       {
         "p": "data/heightmap_downsampled.bin",
@@ -2033,8 +2035,8 @@
       },
       {
         "p": "data/markers.js",
-        "h": "b2eccace01b75cced5460df786857ae96a3893156b3ca3b66d9ea21ed8a68ecc",
-        "s": 757415
+        "h": "2eb86cb28a44fe88696104016807400ed6c991b0ceba91def9d7ac882e89186e",
+        "s": 757386
       },
       {
         "p": "data/mat-names.js",
@@ -2068,8 +2070,8 @@
       },
       {
         "p": "data/task-plan.js",
-        "h": "db744d4ae8323077ed2232e091618eb943fc41dadadb3494291835d1b24702ab",
-        "s": 626573
+        "h": "05c2dd15e03f12ff5d11257a746e0c89a32dc35b937852efa08896af64f4a95f",
+        "s": 627116
       },
       {
         "p": "data/task-save.js",
@@ -2078,8 +2080,8 @@
       },
       {
         "p": "data/tasks.js",
-        "h": "90bb7204d6c851c7efaabbc9d012b532ff269bf53d25f9ca5eba5351c03b15f5",
-        "s": 408351
+        "h": "9dae22d31f17234530fb3a333ba280d4689c7a5788d912c98fb0b339c543d35e",
+        "s": 408750
       },
       {
         "p": "data/totk_save_hashes.js",
@@ -2098,7 +2100,7 @@
       },
       {
         "p": "index.html",
-        "h": "b23c4429897ee597c689aa61f145e113e0c02ef5a1e4ec758ef3b7f319a5b2d3",
+        "h": "6100eeffedd3988e239fd1508ae8b5e98cc6f0954c769bd19c26ef9800bed443",
         "s": 46821
       },
       {
@@ -2108,8 +2110,8 @@
       },
       {
         "p": "js/app.js",
-        "h": "e7466daad09e5c65ec35ba2cc0ac9892fd078364a72f63c9f16fcc398a7ba6fc",
-        "s": 266749
+        "h": "ba7ff8f662e7f8c1225ae718ea2031077120a7f7549228735c433f98d73734c2",
+        "s": 266466
       },
       {
         "p": "js/armor/armor-enhance.js",
@@ -2128,7 +2130,7 @@
       },
       {
         "p": "js/dragon-layer.js",
-        "h": "6264d8c6c11321740bd812e5533be9611d76c99e448b92a8bf210e4360a8b470",
+        "h": "e7fd2f79d442389af44a5c95fd9176000ea64031adb55086cc6888a4f4253443",
         "s": 34904
       },
       {
@@ -2158,8 +2160,8 @@
       },
       {
         "p": "js/live.js",
-        "h": "33a9d66f9cb28609586aed2e42f2db025c677f4e4942e272aee7683cff9ce602",
-        "s": 64215
+        "h": "dea3d22e0e5f5d3adae6956826f6257ddd4225c2d500b3f09efdaef64c821ea1",
+        "s": 64240
       },
       {
         "p": "js/mat-auto.js",
@@ -2248,7 +2250,7 @@
       },
       {
         "p": "sw.js",
-        "h": "ad222915a312fa216c87069d991ba2f58abc3b2ef125623a195de508ffde901d",
+        "h": "dc4a1504f7ac6ba8bf8c21a4ec07d53c23abf73a555dfd42becb565ddb26fdda",
         "s": 4394
       },
       {
@@ -5238,7 +5240,7 @@
       }
     ],
     "count": 1037,
-    "bytes": 38834999,
+    "bytes": 38836027,
     "filesUrl": "https://totk.yalin.site/",
     "urlMode": "path"
   },

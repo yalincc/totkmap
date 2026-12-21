@@ -7,6 +7,21 @@
 > **摘要块 = 发布正文**：每个版本开头那段「摘要」就是 GitHub Release 正文的内容源，发布时直接复制，
 > 不另起炉灶改写。规范见 [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md)（V2.7.0 起生效，旧版本不回填）。
 
+## TOTKMAP V3.1.5 — 坐标 HUD 顺序统一、HTML 残留清理与任务奖励精确化（2026-12-21）
+
+> **摘要（Release 正文用这几条 · TOTKmap V3.1.5）**
+> - 统一全站坐标展示为游戏内顺序：X 东西、Y 南北、高度
+> - 修复材料卡片与实时定位面板的南北方向显示偏差
+> - 清理标点与任务说明中的 HTML 标签残留，补充多条实用提示
+> - 补全 36 项任务的精确卢比奖励数值
+
+- **坐标口径统一（`app/js/app.js` / `live.js` / `dragon-layer.js`）**：保持底层 `markers.js` 数据不变，将探索卡片、材料卡片、龙卡片与实时定位面板统一为游戏内右下角小地图顺序（`X` 东西、`Y` 南北、`高度 / Alt`），并修正材料卡片与实时定位面板的南北符号取反；同步更新 `docs/spec/TOTKmap-3D三维坐标体系与任务多层交互技术规范.md`。
+- **HTML 残留清理与任务校对（`markers.js` / `armors.js` / `shrines_guide.*` / `task-plan.js` / `tasks.js`）**：`showExploreCard` 增加 `stripHtml()` 防御；清理 6 个数据文件中的 `<p>` / `<div>` / `<br>` / `&nbsp;` 残留；补全 #127 / #128 冰火武器降温/御寒提示与 #11 地点，去掉 #103「效果如图」，并批量精确化 36 项任务的卢比奖励数值。
+- **TOTKnavi v4.1.2 同号原位重编与 PE 图标硬门禁（`totknavi-rc/tools/release.ps1`）**：不升版本号，使用标准 `wails build` 重编恢复完整 `.rsrc` 图标资源（`build=8fca4826`）并刷新 `app/update/`；脚本内置 PE `RT_ICON` / `RT_GROUP_ICON` / `RT_VERSION` / `RT_MANIFEST` 硬性校验，彻底杜绝无图标包流出。
+- **缓存与清单**：`SW_VER = v1.9.4-208`；`markers.js?v=302`、`armors.js?v=237`、`task-plan.js?v=286`、`changelog.js?v=26`、`app.js?v=378`、`live.js?v=313`、`dragon-layer.js?v=265`、`sw.js?v=9`。
+
+---
+
 ## TOTKMAP V3.1.4 — 四条龙实时追踪、龙信息卡片与下载反馈优化（2026-12-21）
 
 > **摘要（Release 正文用这几条 · TOTKmap V3.1.4）**
