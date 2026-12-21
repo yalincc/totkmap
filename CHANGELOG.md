@@ -7,6 +7,28 @@
 > **摘要块 = 发布正文**：每个版本开头那段「摘要」就是 GitHub Release 正文的内容源，发布时直接复制，
 > 不另起炉灶改写。规范见 [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md)（V2.7.0 起生效，旧版本不回填）。
 
+## TOTKMAP V3.1.4 — 四条龙实时追踪、龙信息卡片与下载反馈优化（2026-12-21）
+
+> **摘要（Release 正文用这几条 · TOTKmap V3.1.4）**
+> - 新增四条龙实时位置追踪，支持地表、地底与天空层状态区分
+> - 新增龙信息卡片，支持拖动、快速切龙、定位跳转、材料与提示查看
+
+- **四条龙实时追踪（`app/js/dragon-layer.js`）**：连接 `totknavi` 时每秒拉取 `/dragons`，用 1 个实时头像替换静态头像，跨层半透明弱化；离线/老版导航无感退回静态轨迹模式，完全向后兼容。
+- **龙信息卡片（`app/js/dragon-layer.js`）**：零依赖浮动卡片（不依赖 Leaflet `bindPopup`），统一对齐全站 `.detail-card` 视觉与 300px 宽度；支持标题栏拖动、顶部 `‹` `›` 快速切龙、单行坐标与克洛格同款 `.ec-locate` 定位图标、5 种材料与环境/精力提示；无实时定位时坐标显示 `X - · Z - · 高度 -`。
+- **下载与反馈弹窗精简（`app/index.html` / `app/css/style.css` / `app/data/i18n/zh.js`）**：标题精简为「导航下载」与 `疋林@bilibili`，说明精简为「支持PC移植版、模拟器Eden、Ryujinx」，三按钮（百度网盘 / 夸克网盘 / GitHub仓库）等宽等高，移除独立 GitHub 一栏并更新底部反馈提示。
+- **缓存与清单**：`SW_VER = v1.9.4-207`；`dragon-layer.js?v=264`、`style.css?v=262`、`zh.js?v=2`、`changelog.js?v=25`、`sw.js?v=8`。
+
+---
+
+## TOTKnavi v4.1.2 — PC 重编译版四条龙实时坐标接口（2026-12-21）
+
+> **摘要（Release 正文用这几条 · TOTKnavi v4.1.2）**
+> - 新增 PC 重编译版四条龙实时坐标读取接口，支持网页地图实时同步
+
+- **四条龙 GameData 只读直读（`totknavi-rc/core/dragons_pc.go` / `server.go` / `tracker_totkpc.go`）**：新增 `GET /dragons` 接口（仅 `TotK-PC` 平台读取），默认直读 GameData 哈希锚点 `0x184e495d8`（重启唯一指纹 `hits=1` 兜底），500ms 短缓存微秒级读取，不影响玩家 `/pos` 定位与老版地图兼容性。
+
+---
+
 ## TOTKMAP V3.1.3 — 任务卡片与全站 253 项任务深度校对、下载反馈改版及防具套装修复（2026-12-20）
 
 > **摘要（Release 正文用这几条 · TOTKmap V3.1.3）**

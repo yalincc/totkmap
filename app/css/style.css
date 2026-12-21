@@ -2464,13 +2464,16 @@ html[lang="en"] .tk-copy {
 }
 .fb-dl-btns {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 .fb-dl-btns .fb-dl-btn {
-  width: 100%;
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
-  padding: 6px 10px;
+  width: 100%;
+  height: 32px;
+  padding: 0 6px;
   font-size: 12px;
   font-weight: 600;
   color: #f5d79c;

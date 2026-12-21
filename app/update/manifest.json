@@ -1,14 +1,12 @@
 {
   "schema": 1,
-  "generated": "2026-12-20T20:18:43+0800",
+  "generated": "2026-12-21T16:14:14+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
-    "version": "v4.1.1",
-    "build": "41392df9",
+    "version": "v4.1.2",
+    "build": "09a1f9a4",
     "notes": [
-      "优化游戏内小地图浮窗置顶稳定性，防抢焦点且不掉帧",
-      "新增权限不足（错误 5）排查提示，优化进程列表与停止复位",
-      "增强 Eden 自定义存档目录自动识别与手工目录兼容"
+      "新增 PC 重编译版四条龙实时坐标读取接口，支持网页地图实时同步"
     ],
     "files": [
       {
@@ -28,13 +26,13 @@
       },
       {
         "p": "totknavi-core.exe",
-        "h": "cf8053c48b87d2737c5a550eb3c7d43fee4dd88be1e07d20f88d87ab037081d5",
-        "s": 8272896
+        "h": "9b097f80f055d5fb336eed316ba2b7e4721c50323894fee48a8880458c87d30b",
+        "s": 11963904
       },
       {
         "p": "totknavi.exe",
-        "h": "bbd2fecf79f58fd4a0f211120baa0f33e4f07fa82539afdce1b2975d081bbc1c",
-        "s": 13041664
+        "h": "569531ac0102d70edb7f192651e82bf7821ae2980b5cd0032ebf5f472bf8566f",
+        "s": 12967424
       },
       {
         "p": "xnavi-mirror-v0.2.0.apk",
@@ -43,16 +41,14 @@
       }
     ],
     "count": 6,
-    "bytes": 21385184
+    "bytes": 25001952
   },
   "map": {
-    "version": "V3.1.3",
-    "build": "fd169871",
+    "version": "V3.1.4",
+    "build": "a89292e8",
     "notes": [
-      "优化任务卡片，补齐龙之泪、驿站画作及NPC等任务关键流程点",
-      "校对全站 253 项任务文案与三列分工，修正多处错字错标",
-      "新增侧栏「下载与反馈」，修复手机端弹窗被遮挡",
-      "修复防具套装卡片点击失配，同步 82 件宝箱防具坐标"
+      "新增四条龙实时位置追踪，支持地表、地底与天空层状态区分",
+      "新增龙信息卡片，支持拖动、快速切龙、定位跳转、材料与提示查看"
     ],
     "files": [
       {
@@ -1852,8 +1848,8 @@
       },
       {
         "p": "css/style.css",
-        "h": "cb7bb8fd38868de0e597c3a973703215c075e117b9baf9df12790cd3cafab23e",
-        "s": 88055
+        "h": "fd42e984a37f7977819dedbd9c85010a8c7b881da0e12a19506ffc5b2ea4eb69",
+        "s": 88115
       },
       {
         "p": "data/area_cave.js",
@@ -1897,8 +1893,8 @@
       },
       {
         "p": "data/changelog.js",
-        "h": "1666c3da6ae7d087ec1bdc2942e89aa78924d281bc52b0e724d40cfbf9c36870",
-        "s": 13680
+        "h": "806eff6e5828196367163aba7e54f4557b3a08237dada6decbae2bb6b802417a",
+        "s": 13972
       },
       {
         "p": "data/chest_trigger.js",
@@ -2007,8 +2003,8 @@
       },
       {
         "p": "data/i18n/zh.js",
-        "h": "36aea6efa19d8aabded45a77a6a0637fb0af054aa1a79838ff9ae97ca8578175",
-        "s": 28816
+        "h": "8397a20b6e2dd220ae40c535a9b3dac3fd694a80a92e6a166389141ac27a6e67",
+        "s": 28601
       },
       {
         "p": "data/korok_challenge_paths.js",
@@ -2102,8 +2098,8 @@
       },
       {
         "p": "index.html",
-        "h": "7ed29a713413b5e9120cf87d21717365aebfb943aa572dd27ce4275ee50f7d73",
-        "s": 47338
+        "h": "b23c4429897ee597c689aa61f145e113e0c02ef5a1e4ec758ef3b7f319a5b2d3",
+        "s": 46821
       },
       {
         "p": "js/adv-settings.js",
@@ -2132,8 +2128,8 @@
       },
       {
         "p": "js/dragon-layer.js",
-        "h": "8cfa93a7e5f8ff06fcc19003cf8c91905339c72dd5a617f971ea61a1b64d8c7b",
-        "s": 13036
+        "h": "6264d8c6c11321740bd812e5533be9611d76c99e448b92a8bf210e4360a8b470",
+        "s": 34904
       },
       {
         "p": "js/explore-auto.js",
@@ -2252,7 +2248,7 @@
       },
       {
         "p": "sw.js",
-        "h": "5a8efc48599d9281e2ea194673a873d6840ef19846744591894bf059388bcfe4",
+        "h": "ad222915a312fa216c87069d991ba2f58abc3b2ef125623a195de508ffde901d",
         "s": 4394
       },
       {
@@ -5242,7 +5238,7 @@
       }
     ],
     "count": 1037,
-    "bytes": 38813511,
+    "bytes": 38834999,
     "filesUrl": "https://totk.yalin.site/",
     "urlMode": "path"
   },

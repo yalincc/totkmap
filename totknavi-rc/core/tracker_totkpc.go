@@ -82,6 +82,7 @@ func (t *totkpcTracker) Start(parentCtx context.Context) {
 
 	plat := &totkpcPlatform{}
 	defer func() {
+		setActiveDragonPlatform(0, 0)
 		if h := plat.Handle(); h != 0 {
 			closeHandle(h)
 		}
@@ -103,6 +104,7 @@ func (t *totkpcTracker) Start(parentCtx context.Context) {
 		}
 
 		procPID = plat.PID()
+		setActiveDragonPlatform(plat.Handle(), plat.PID())
 		mainBase := plat.MainBase()
 		var anchor *[3]float32
 		if anchors := readAnchors(plat); len(anchors) > 0 {

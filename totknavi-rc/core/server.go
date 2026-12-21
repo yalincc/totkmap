@@ -241,6 +241,8 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		s.handleSaveDirs(w, r)
 	case "/pos":
 		s.handlePos(w, r)
+	case "/dragons":
+		s.handleDragons(w, r)
 	case "/target":
 		if r.Method == http.MethodPost {
 			s.handleTargetPost(w, r)
