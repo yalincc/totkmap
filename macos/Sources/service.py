@@ -1,0 +1,159 @@
+"""Local map, private game telemetry and explicitly paired read-only mobile mirrors."""
+import http.server, ipaddress, json, math, mimetypes, os, secrets, socket, sys, threading, time
+from pathlib import Path
+from urllib.parse import urlsplit, unquote
+
+root = Path(__file__).resolve().parent / "Map"
+support = Path.home() / "Library/Application Support/TOTKMapMac"
+saveRoot = Path.home() / "Library/Application Support/MacNativeGames/TOTK2/profile/save"
+endpoint = support / "player.sock"
+secret = secrets.token_hex(24)
+last, goal, sharing, sync = None, None, None, False
+lan = None
+
+def player(data):
+    x, y, z = map(float, data.split())
+    if not all(math.isfinite(a) and abs(a) < 100000 for a in (x,y,z)):
+        raise ValueError()
+    return dict(ok=True, gx=x, gy=-z, gz=round(y-105, 3), mx=z, my=x,
+                source="MNG NS2", verified=True)
+
+def receive(sock):
+    global last
+    while True:
+        data = sock.recv(256)
+        try:
+            last = time.monotonic(), player(data)
+        except (ValueError, OverflowError):
+            continue
+
+def latest():
+    if not sync: return None
+    files = []
+    for path in saveRoot.glob('*/slot_*/progress.sav'):
+        try:
+            st = path.stat()
+            if 0 < st.st_size < 16*1024**2 and path.resolve().is_relative_to(saveRoot.resolve()) and time.time()-st.st_mtime > 1:
+                files.append((st.st_mtime_ns, path))
+        except OSError: pass
+    return max(files, default=None)
+
+def snapshot(local):
+    sample = last
+    status = dict(sample[1]) if sample and time.monotonic()-sample[0] < 2 else dict(ok=False)
+    status['target'] = goal
+    if local:
+        f = latest()
+        if f: status['progressGen'] = str(f[0])
+    return status
+
+class Handler(http.server.BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+    def log_message(self,*args): pass
+    def setup(self):
+        super().setup()
+        self.connection.settimeout(12)
+    def reply(self, body, code=200, mime="application/json", headers=None, cache=False):
+        if not isinstance(body, bytes): body = json.dumps(body,allow_nan=False).encode()
+        self.send_response(code)
+        self.send_header("Content-Type",mime)
+        self.send_header("Content-Length",str(len(body)))
+        self.send_header("Cache-Control","private, max-age=86400" if cache else "no-store")
+        self.send_header("Referrer-Policy","no-referrer")
+        self.send_header("X-Content-Type-Options","nosniff")
+        self.send_header("Content-Security-Policy", "default-src 'self' blob: data:; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; connect-src 'self' blob: data:; frame-ancestors 'none'; object-src 'none'")
+        for k,v in (headers or {}).items(): self.send_header(k,v)
+        self.end_headers()
+        self.wfile.write(body)
+    def auth(self):
+        self.local = self.server is localServer
+        addr, port = self.server.server_address
+        host = f"{addr}:{port}"
+        token = secret if self.local else sharing
+        if not token or self.headers.get('Host') != host or self.headers.get('Origin', 'http://'+host) != 'http://'+host:
+            return False
+        return ('mapkey='+token) in self.headers.get('Cookie','').split('; ')
+    def do_POST(self):
+        global goal
+        size = int(self.headers.get('Content-Length','0'))
+        if not self.auth() or not self.local or urlsplit(self.path).path!='/target' or not 0<size<=8192:
+            self.close_connection=True
+            return self.reply({},403)
+        try:
+            d=json.loads(self.rfile.read(size))
+            if d.get('clear'): goal=None
+            else:
+                if not all(math.isfinite(d[k]) for k in ('x','y')): raise ValueError()
+                json.dumps(d,allow_nan=False)
+                goal={k:d.get(k) for k in ['x','y','z','name','layer','id','type']}
+            self.reply({'ok':True})
+        except (ValueError, KeyError, TypeError, AttributeError): self.reply({},400)
+    def do_GET(self):
+        path=unquote(urlsplit(self.path).path)
+        valid=self.auth()
+        token=secret if self.local else sharing
+        if token and path == '/pair/'+token:
+            return self.reply(b'',302,headers={'Location':'/' if self.local else '/?follow=1',
+                'Set-Cookie':'mapkey='+token+'; HttpOnly; SameSite=Lax; Path=/'})
+        if not valid: return self.reply({},403)
+        if path=='/pos': return self.reply(snapshot(self.local))
+        if path=='/save' and self.local:
+            f=latest()
+            if f:
+                try: return self.reply(f[1].read_bytes(),mime='application/octet-stream',headers={'X-Save-Slot':f[1].parent.name})
+                except OSError: pass
+            return self.reply({},404)
+        if path in ('/ui-prefs','/manual-marks','/progress','/hud/config'): return self.reply({})
+        if path=='/': path='/index.html'
+        try:
+            file=(root / path.lstrip('/')).resolve()
+            if not file.is_relative_to(root) or not file.is_file() or file.name.startswith('.') or file.name=='sw.js':
+                return self.reply({},404)
+            mime=mimetypes.guess_type(file)[0] or 'application/octet-stream'
+            if file.suffix=='.js': mime='application/javascript'
+            return self.reply(file.read_bytes(), mime=mime,cache=path.startswith(('/tiles_obj/','/assets/')))
+        except (OSError, ValueError): return self.reply({},404)
+
+class Server(http.server.ThreadingHTTPServer):
+    request_queue_size=80
+    def handle_error(self,request,client_address):
+        if not isinstance(sys.exc_info()[1],(BrokenPipeError,ConnectionResetError,TimeoutError)):
+            super().handle_error(request,client_address)
+def host(address, port):
+    server = Server((address,port),Handler)
+    threading.Thread(target=server.serve_forever,daemon=True).start()
+    return server
+def notify(**args): print(json.dumps(args),flush=True)
+def closeLAN():
+    global lan,sharing
+    sharing=None
+    if lan: lan.shutdown();lan.server_close();lan=None
+
+if __name__=='__main__':
+    os.umask(0o077)
+    support.mkdir(parents=True,exist_ok=True,mode=0o700)
+    localServer=host('127.0.0.1',18766)
+    sock=socket.socket(socket.AF_UNIX,socket.SOCK_DGRAM)
+    endpoint.unlink(missing_ok=True)
+    sock.bind(str(endpoint))
+    threading.Thread(target=receive,args=(sock,),daemon=True).start()
+    notify(url='http://127.0.0.1:18766/pair/'+secret)
+    try:
+        for line in sys.stdin:
+            cmd=line.strip()
+            if cmd=='stop':break
+            if cmd=='sync':sync=True;notify(slot=latest()[1].parent.name if latest() else '')
+            if cmd=='nosync':sync=False
+            if cmd=='unshare':closeLAN()
+            if cmd.startswith('share '):
+                closeLAN()
+                try:
+                    ip=ipaddress.IPv4Address(cmd.split()[1])
+                    if not ip.is_private or ip.is_loopback: raise ValueError()
+                    lan=host(str(ip),0)
+                    sharing=secrets.token_hex(16)
+                    notify(link=f'http://{ip}:{lan.server_port}/pair/{sharing}')
+                except (OSError,ValueError):notify(error='LAN')
+    finally:
+        closeLAN()
+        endpoint.unlink(missing_ok=True)
