@@ -18,12 +18,40 @@ def player(data):
     return dict(ok=True, gx=x, gy=-z, gz=round(y-105, 3), mx=z, my=x,
                 source="MNG NS2", verified=True)
 
+dragon_sample = None
+dragon_ids = (('farosh','费罗龙'),('dinraal','奥尔龙'),('naydra','聂尔龙'),('light','白龙'))
+
+def parse_dragons(data):
+    values = list(map(float, data.split()))
+    if len(values) != 12: raise ValueError()
+    result = []
+    for i,(key,name) in enumerate(dragon_ids):
+        x,h,z = values[3*i:3*i+3]
+        if not (abs(x)<=6000 and abs(z)<=6000 and -1000<=h<=3000 and any((x,h,z))):
+            raise ValueError()
+        zone = 'sky' if key=='light' else ('depths' if h < -80 else 'surface')
+        result.append(dict(id=key,name=name,x=x,y=z,z=h,zone=zone))
+    return result
+
+def dragons():
+    now = time.monotonic()
+    pos, sample = last, dragon_sample
+    if pos and now-pos[0]<2:
+        try: endpoint.with_suffix('.sock.dragons').touch()
+        except OSError: pass
+        if sample and now-sample[0]<3:
+            return dict(ok=True,dragons=sample[1])
+    return dict(ok=False,dragons=[])
+
 def receive(sock):
-    global last
+    global last, dragon_sample
     while True:
         data = sock.recv(256)
         try:
-            last = time.monotonic(), player(data)
+            if data.startswith(b'D '):
+                dragon_sample = time.monotonic(), parse_dragons(data[2:])
+            else:
+                last = time.monotonic(), player(data)
         except (ValueError, OverflowError):
             continue
 
@@ -97,6 +125,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 'Set-Cookie':'mapkey='+token+'; HttpOnly; SameSite=Lax; Path=/'})
         if not valid: return self.reply({},403)
         if path=='/pos': return self.reply(snapshot(self.local))
+        if path=='/dragons': return self.reply(dragons())
         if path=='/save' and self.local:
             f=latest()
             if f:

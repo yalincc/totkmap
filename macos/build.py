@@ -14,8 +14,15 @@ run=subprocess.check_call
 run(['swiftc','-swift-version','5','-O','-module-cache-path',str(out/'modules'),'Sources/main.swift','-o',mac/'KingdomMap'])
 if not (res/'Map').exists():
     shutil.copytree('../app',res/'Map',ignore=shutil.ignore_patterns('.DS_Store','update','sw.js'))
-for rel in ['index.html','js/live.js','js/app.js','js/hud-sync.js']:
+for rel in ['index.html','js/live.js','js/app.js','js/hud-sync.js','js/dragon-layer.js']:
     s=Path('../app',rel).read_text()
+    if rel=='js/dragon-layer.js':
+        # Drop expired markers even when freshness elapsed between two polls.
+        old='if (wasLive && !isLiveFresh()) render();'
+        assert s.count(old)==2
+        s=s.replace(old,"if (liveData && !isLiveFresh()) { liveData=null; if (activeCard?.mode==='live') closeCard(); render(); }")
+        s=s.replace('LIVE_STALE_MS = 8000','LIVE_STALE_MS = 3000')
+        s=s.replace("龙的轨迹 · ' + esc", "' + (isLive ? '实时定位' : '静态轨迹') + ' · ' + esc")
     if rel=='index.html':
         s=s.replace("if ('serviceWorker' in navigator)",'if (false)').replace('</body>','<script src="desktop.js"></script></body>')
     s=s.replace("'http://127.0.0.1:8766'","location.origin").replace("'http://127.0.0.1:8766/progress?", "'/progress?")
