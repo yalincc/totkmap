@@ -7,10 +7,10 @@
  *   2. 罗盘 8 方位绝对方向：与游戏右下角小地图圆盘北向严格一致（正北/东北/正东/东南/正南/西南/正西/西北）。
  *   3. 三维空间感知：支持 3D 距离阶梯（500m / 300m / 100m / 自定义到达距离）、垂直高低差、跨层提醒与同层补报、偏航提醒。
  *   4. 中英文离线角色语音包 + 仅感应音：
- *      - zelda : 塞尔达公主风（温柔空灵少女音，离线 .webm；英文界面自动切 en/ 英式离线女声包）
- *      - yujie : 御姐领航员（成熟干练御姐音，离线 .webm；英文界面自动切 en/ 英式离线女声包）
+ *      - zelda : 塞尔达公主风（温柔空灵少女音，离线 .mp3；英文界面自动切 en/ 英式离线女声包）
+ *      - yujie : 御姐领航员（成熟干练御姐音，离线 .mp3；英文界面自动切 en/ 英式离线女声包）
  *      - chime : 仅普尔亚平板雷达感应音（纯 Web Audio 合成，0 音频文件请求）
- *      （本地 .webm → 线上站 .webm 两级回退，失败跳过并轻提示一次，绝不回退机械系统 TTS）
+ *      （本地 .mp3 → 线上站 .mp3 两级回退，失败跳过并轻提示一次，绝不回退机械系统 TTS）
  * ============================================================================ */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
@@ -39,7 +39,12 @@
     freqMode: 'standard'   // 自定义：中途播报密度 'compact'(仅100m) | 'standard'(300m+100m) | 'dense'(500m+300m+100m)
   };
 
+  var customPacks = [];
+  function isCustomPack(p) {
+    return typeof window !== 'undefined' && window.VoiceCustom && window.VoiceCustom.isCustomPackId(p);
+  }
   function normalizePack(p) {
+    if (typeof p === 'string' && p.indexOf('custom_') === 0) return p;
     return (p === 'yujie' || p === 'chime') ? p : 'zelda';
   }
 
@@ -277,7 +282,7 @@
     var base = useOnline
       ? ((typeof window !== 'undefined' && window.TOTK_VOICE_ONLINE_BASE) || ONLINE_BASE)
       : BASE_PATH;
-    return base + pack + '/' + clipId + '.webm';
+    return base + pack + '/' + clipId + '.mp3';
   }
 
   function isOnOnlineHost() {
@@ -321,9 +326,9 @@
       playChime(opts.chime);
     }
 
-    // 离线 .webm 模式：英文界面自动切内置 en/ 英式离线女声包，中文界面按 zelda / yujie 播放
+    // 离线 .mp3 模式：自定义包直接按用户包播放；内置包在英文界面自动切 en/，中文按 zelda / yujie
     state.lastPlaybackMode = 'mp3';
-    var pack = isEn() ? 'en' : ((cfg.pack === 'yujie') ? 'yujie' : 'zelda');
+    var pack = isCustomPack(cfg.pack) ? cfg.pack : (isEn() ? 'en' : ((cfg.pack === 'yujie') ? 'yujie' : 'zelda'));
     state.lastPlaybackPack = pack;
     for (var i = 0; i < clips.length; i++) {
       playQueue.push({ pack: pack, clipId: clips[i] });
@@ -374,34 +379,60 @@
         queueTimer = setTimeout(pumpQueue, 25);
       }
 
-      audio.onended = next;
-      audio.onerror = onErr;
-      try {
-        audio.src = getClipUrl(item.pack, item.clipId, useOnline);
-        audio.currentTime = 0;
-        var pr = audio.play();
-        if (pr && typeof pr.catch === 'function') {
-          pr.catch(function (err) {
-            if (myGen !== playGen) return;
-            // 抢占切播引发的 AbortError 绝不能误进 onErr() 触发重音
-            if (err && err.name === 'AbortError') return;
-            if (err && err.name === 'NotAllowedError') {
-              advanced = true;
-              audio.onended = null;
-              audio.onerror = null;
-              if (currentAudio === audio) currentAudio = null;
-              playQueue = [];
-              if (!autoplayWarned && typeof window !== 'undefined' && window.TOTK_APP && typeof window.TOTK_APP.toast === 'function') {
-                autoplayWarned = true;
-                window.TOTK_APP.toast(tr('voice.autoplayHint', '浏览器限制自动语音，请点击地图任意处解锁', 'Browser blocked auto audio — click anywhere on the map to unlock'));
+      function startWithSrc(srcUrl, isCustomSrc) {
+        if (myGen !== playGen) return;
+        audio.onended = next;
+        audio.onerror = function () {
+          if (isCustomSrc) {
+            // 自定义包缺少某个词条时回退内置包，不中断播报
+            if (advanced || myGen !== playGen) return;
+            advanced = true;
+            audio.onended = null;
+            audio.onerror = null;
+            if (currentAudio === audio) currentAudio = null;
+            var fbPack = isEn() ? 'en' : 'zelda';
+            playQueue.unshift({ pack: fbPack, clipId: item.clipId });
+            queueTimer = setTimeout(pumpQueue, 15);
+            return;
+          }
+          onErr();
+        };
+        try {
+          audio.src = srcUrl;
+          audio.currentTime = 0;
+          var pr = audio.play();
+          if (pr && typeof pr.catch === 'function') {
+            pr.catch(function (err) {
+              if (myGen !== playGen) return;
+              // 抢占切播引发的 AbortError 绝不能误进 onErr() 触发重音
+              if (err && err.name === 'AbortError') return;
+              if (err && err.name === 'NotAllowedError') {
+                advanced = true;
+                audio.onended = null;
+                audio.onerror = null;
+                if (currentAudio === audio) currentAudio = null;
+                playQueue = [];
+                if (!autoplayWarned && typeof window !== 'undefined' && window.TOTK_APP && typeof window.TOTK_APP.toast === 'function') {
+                  autoplayWarned = true;
+                  window.TOTK_APP.toast(tr('voice.autoplayHint', '浏览器限制自动语音，请点击地图任意处解锁', 'Browser blocked auto audio — click anywhere on the map to unlock'));
+                }
+                return;
               }
-              return;
-            }
-            onErr();
-          });
+              onErr();
+            });
+          }
+        } catch (e) {
+          onErr();
         }
-      } catch (e) {
-        onErr();
+      }
+
+      if (!useOnline && isCustomPack(item.pack)) {
+        window.VoiceCustom.getClipUrl(item.pack, item.clipId).then(function (objUrl) {
+          if (objUrl) startWithSrc(objUrl, true);
+          else startWithSrc(getClipUrl(isEn() ? 'en' : 'zelda', item.clipId, false), false);
+        });
+      } else {
+        startWithSrc(getClipUrl(item.pack, item.clipId, useOnline), false);
       }
     }
     playOne(false);
@@ -732,9 +763,60 @@
           '<button type="button" class="set-pill on" id="vnPillOff" data-k="offCourse">偏航提醒</button>' +
           '<button type="button" class="set-pill on" id="vnPillChime" data-k="chime">普尔亚雷达音</button>' +
         '</div>' +
+        '<div id="vnCustomRow" style="display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap">' +
+          '<input type="file" id="vnCustomFile" accept=".zip" style="display:none">' +
+          '<button type="button" id="vnCustomImport" class="vn-np-test" style="flex:0 0 auto;font-size:11px;padding:3px 8px" title="导入自定义语音包（.zip，本地离线保存）">＋ 导入语音包</button>' +
+          '<button type="button" id="vnCustomDel" class="vn-np-test" style="display:none;flex:0 0 auto;font-size:11px;padding:3px 8px;color:#d9534f" title="删除当前自定义语音包">删除当前包</button>' +
+        '</div>' +
       '</div>';
 
     host.appendChild(sec);
+
+    var impBtn = document.getElementById('vnCustomImport');
+    var impFile = document.getElementById('vnCustomFile');
+    var delBtn = document.getElementById('vnCustomDel');
+    if (impBtn && impFile) {
+      impBtn.addEventListener('click', function () {
+        if (!window.VoiceCustom || !window.VoiceCustom.isSupported()) {
+          if (window.TOTK_APP && window.TOTK_APP.toast) window.TOTK_APP.toast(tr('voice.customUnsupported', '当前浏览器不支持导入 ZIP 语音包', 'Browser does not support ZIP voice pack import'));
+          return;
+        }
+        impFile.value = '';
+        impFile.click();
+      });
+      impFile.addEventListener('change', function () {
+        var f = this.files && this.files[0];
+        if (!f || !window.VoiceCustom) return;
+        window.VoiceCustom.importZip(f).then(function (meta) {
+          cfg.enabled = true;
+          cfg.pack = meta.id;
+          return refreshCustomPacks().then(function () {
+            saveCfg();
+            if (window.TOTK_APP && window.TOTK_APP.toast) {
+              window.TOTK_APP.toast((isEn() ? 'Imported: ' : '已导入语音包：') + meta.name + ' (' + meta.count + ')');
+            }
+            testPlay();
+          });
+        }).catch(function (err) {
+          if (window.TOTK_APP && window.TOTK_APP.toast) window.TOTK_APP.toast(err.message || String(err));
+        });
+      });
+    }
+    if (delBtn) {
+      delBtn.addEventListener('click', function () {
+        if (!isCustomPack(cfg.pack) || !window.VoiceCustom) return;
+        var delId = cfg.pack;
+        window.VoiceCustom.deletePack(delId).then(function () {
+          cfg.pack = 'zelda';
+          return refreshCustomPacks().then(function () {
+            saveCfg();
+            if (window.TOTK_APP && window.TOTK_APP.toast) {
+              window.TOTK_APP.toast(tr('voice.customDeleted', '已删除自定义语音包', 'Custom voice pack deleted'));
+            }
+          });
+        });
+      });
+    }
 
     var pills = sec.querySelectorAll('#vnSetPills .set-pill');
     for (var j = 0; j < pills.length; j++) {
@@ -787,7 +869,22 @@
     if (npChk) npChk.checked = !!cfg.enabled;
     if (npSel) {
       npSel.setAttribute('title', tr('voice.packTip', '选择导航语音角色音色', 'Select voice navigation character pack'));
-      npSel.value = cfg.pack || 'zelda';
+      // 同步自定义语音包 option（仅在有自定义包时追加，保持默认 3 项干净）
+      var existingCustom = npSel.querySelectorAll('option[data-custom="1"]');
+      for (var ec = 0; ec < existingCustom.length; ec++) existingCustom[ec].remove();
+      for (var cp = 0; cp < customPacks.length; cp++) {
+        var opt = document.createElement('option');
+        opt.value = customPacks[cp].id;
+        opt.text = '★ ' + customPacks[cp].name;
+        opt.setAttribute('data-custom', '1');
+        npSel.appendChild(opt);
+      }
+      var hasVal = false;
+      for (var oi = 0; oi < npSel.options.length; oi++) {
+        if (npSel.options[oi].value === cfg.pack) { hasVal = true; break; }
+      }
+      if (!hasVal && !isCustomPack(cfg.pack)) cfg.pack = 'zelda';
+      npSel.value = hasVal ? cfg.pack : 'zelda';
       npSel.disabled = !cfg.enabled;
       npSel.style.opacity = cfg.enabled ? '1' : '0.45';
       var opts = npSel.options;
@@ -796,6 +893,13 @@
         opts[1].text = tr('voice.pack.yujie', '御姐领航员', 'Navigator (Mature)');
         opts[2].text = tr('voice.pack.chime', '仅感应音', 'Sensor Chime');
       }
+    }
+    var impBtnS = document.getElementById('vnCustomImport');
+    var delBtnS = document.getElementById('vnCustomDel');
+    if (impBtnS) impBtnS.textContent = tr('voice.customImport', '＋ 导入语音包', '＋ Import Pack');
+    if (delBtnS) {
+      delBtnS.textContent = tr('voice.customDel', '删除当前包', 'Delete Pack');
+      delBtnS.style.display = isCustomPack(cfg.pack) ? '' : 'none';
     }
     if (npLbl) npLbl.textContent = tr('voice.navLabel', '语音', 'Voice');
     if (npTest) {
@@ -925,6 +1029,17 @@
     return getConfig();
   }
 
+  function refreshCustomPacks() {
+    if (typeof window === 'undefined' || !window.VoiceCustom || !window.VoiceCustom.isSupported()) {
+      return Promise.resolve([]);
+    }
+    return window.VoiceCustom.listPacks().then(function (list) {
+      customPacks = list || [];
+      syncUI();
+      return customPacks;
+    }).catch(function () { return []; });
+  }
+
   function init(opts) {
     opts = opts || {};
     if (opts.basePath) BASE_PATH = opts.basePath;
@@ -938,6 +1053,7 @@
       mountNavVoiceUI();
       syncUI();
       bindAutoplayUnlock();
+      refreshCustomPacks();
 
       // 监听语言切换与设置重置按钮，保持零侵入自动同步
       if (typeof window !== 'undefined' && window.I18N && typeof window.I18N.onChange === 'function') {

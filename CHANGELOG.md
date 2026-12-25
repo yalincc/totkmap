@@ -7,6 +7,18 @@
 > **摘要块 = 发布正文**：每个版本开头那段「摘要」就是 GitHub Release 正文的内容源，发布时直接复制，
 > 不另起炉灶改写。规范见 [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md)（V2.7.0 起生效，旧版本不回填）。
 
+## TOTKMAP V3.1.6 — 导入自定义语音包与 MP3 格式统一（2026-12-25）
+
+> **摘要（Release 正文用这几条 · TOTKmap V3.1.6）**
+> - 新增导入自定义语音包（.zip），支持本地离线保存与删除
+> - 支持自由切换任意角色语音包，缺失词条自动回退内置语音
+
+- **自定义语音包导入（`app/voice/voice-custom.js` / `voice-nav.js`）**：纯前端零依赖，使用浏览器原生 `DecompressionStream('deflate-raw')` 解析 `.zip` 并持久化至 `IndexedDB`，支持根目录或子目录音频切片、随时删除及缺失词条自动回退内置语音。
+- **内置语音格式统一为 48k MP3（`app/voice/{zelda,yujie,en}/` / `tools/build_voice_packs.py`）**：将 105 个旧 `.webm`（16k libopus VOIP）统一替换为 48kbps 24kHz 单声道 `.mp3`（共 1,159.2 KB），提升高频音质与全平台兼容性。
+- **缓存与清单**：`SW_VER = v1.9.4-209`；`voice-custom.js?v=1`、`voice-nav.js?v=14`、`changelog.js?v=27`、`sw.js?v=10`。
+
+---
+
 ## TOTKMAP V3.1.5 — 坐标 HUD 顺序统一、HTML 残留清理与任务奖励精确化（2026-12-21）
 
 > **摘要（Release 正文用这几条 · TOTKmap V3.1.5）**
