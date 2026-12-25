@@ -257,7 +257,7 @@ final class Controller: NSObject, NSWindowDelegate, NSApplicationDelegate, WKNav
       let a = NSAlert()
       a.messageText = "同步 NS2 版最新进度？"
       a.informativeText =
-        "仅读取 MNG 当前 profile 的最新 progress.sav，自动更新地图上的收集进度和勾选状态。不会写入游戏存档，也不会将存档提供给手机。"
+        "仅读取 MNG 当前 profile 的最新 progress.sav，自动更新地图上的收集进度和勾选状态。手机镜像开启时，已配对设备会收到完成进度。不会写入或发送原始存档。"
       a.addButton(withTitle: "开启同步")
       a.addButton(withTitle: "取消")
       if a.runModal() != .alertFirstButtonReturn { return }
@@ -396,8 +396,8 @@ final class Controller: NSObject, NSWindowDelegate, NSApplicationDelegate, WKNav
       return
     }
     let a = NSAlert()
-    a.messageText = "允许手机查看地图和实时位置？"
-    a.informativeText = "仅在信任的网络开启。局域网使用 HTTP，拥有配对网址的设备可查看位置和导航目标。"
+    a.messageText = "允许手机同步地图并控制导航？"
+    a.informativeText = "仅在信任的网络开启。局域网使用 HTTP，拥有配对链接的设备可查看位置、设置或取消 Mac 导航。开启存档同步后，还会共享完成进度。"
     let popup = NSPopUpButton(frame: NSRect(x: 0, y: 0, width: 260, height: 28))
     popup.addItems(withTitles: ips)
     a.accessoryView = popup
@@ -408,7 +408,7 @@ final class Controller: NSObject, NSWindowDelegate, NSApplicationDelegate, WKNav
   func showQR() {
     let a = NSAlert()
     a.messageText = "同一网络下扫码打开地图"
-    a.informativeText = "在 Mac 上设置导航目标。手机只读跟随，不会收到游戏存档。"
+    a.informativeText = "手机与 Mac 可互设或取消导航。打开「存档同步」可同步完成进度，不会发送原始存档。"
     let qr = CIFilter(name: "CIQRCodeGenerator")!
     qr.setValue(Data(link.utf8), forKey: "inputMessage")
     let img = qr.outputImage!.transformed(by: CGAffineTransform(scaleX: 6, y: 6))
