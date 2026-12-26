@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generated": "2026-12-25T17:39:45+0800",
+  "generated": "2026-12-26T20:24:09+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
-    "version": "v4.1.2",
-    "build": "675af481",
+    "version": "v4.1.3",
+    "build": "7ea1271c",
     "notes": [
-      "新增 PC 重编译版四条龙实时坐标读取接口，支持网页地图实时同步"
+      "更新页新增地图瓦片残缺标红提示，支持一键重下修复"
     ],
     "files": [
       {
@@ -26,13 +26,13 @@
       },
       {
         "p": "totknavi-core.exe",
-        "h": "d03f5ce383aeab357c6c7deb616c63184b230a4542bc03da43adc3345ac6371f",
+        "h": "755d4e461ddc8b1361ce732fd7f9bb39d29d97336041e55749b22e1e1340ff4a",
         "s": 8286720
       },
       {
         "p": "totknavi.exe",
-        "h": "268b12af482142f26f20e97e1a092691857a0a982e929bb43354bc569e377aa8",
-        "s": 13048320
+        "h": "6a84f3cc8f51ad7b35b4105d5cbec06c80db2526a9aeaa3436f589c64f4f2a22",
+        "s": 13049344
       },
       {
         "p": "xnavi-mirror-v0.2.0.apk",
@@ -41,14 +41,14 @@
       }
     ],
     "count": 6,
-    "bytes": 21405664
+    "bytes": 21406688
   },
   "map": {
-    "version": "V3.1.6",
-    "build": "6d08c546",
+    "version": "V3.1.7",
+    "build": "85ab6735",
     "notes": [
-      "新增导入自定义语音包（.zip），支持本地离线保存与删除",
-      "支持自由切换任意角色语音包，缺失词条自动回退内置语音"
+      "新增三层 24 大区探索度显示，支持地图高亮未发现地名",
+      "补全全站标点英文说明，优化 iPad 适配与小窗同步"
     ],
     "files": [
       {
@@ -1848,8 +1848,8 @@
       },
       {
         "p": "css/style.css",
-        "h": "fd42e984a37f7977819dedbd9c85010a8c7b881da0e12a19506ffc5b2ea4eb69",
-        "s": 88115
+        "h": "d94c30f84e5bb424fe1b2bd745b5d196293b0047e486cc6c56097bbf6ec75be3",
+        "s": 91212
       },
       {
         "p": "data/area_cave.js",
@@ -1868,8 +1868,8 @@
       },
       {
         "p": "data/areas.js",
-        "h": "20920c83374a8f42c540e3298c90862de16a44a4b99c1cb1f399d00b3241bc68",
-        "s": 100365
+        "h": "c8b04f5d5296574b114774cbcf2a03838d643fe0d554dcc263515e239293a80c",
+        "s": 109321
       },
       {
         "p": "data/armor-upgrade.js",
@@ -1893,8 +1893,8 @@
       },
       {
         "p": "data/changelog.js",
-        "h": "7cfe099da0d7d6177f1205383ca3438333e4094765a25febe535007d0d60f78e",
-        "s": 14651
+        "h": "f71176ffc0d7cb067a94730c674cf270ad015e6bdb4cf388c51f629e74fcf9c2",
+        "s": 14911
       },
       {
         "p": "data/chest_trigger.js",
@@ -1928,8 +1928,8 @@
       },
       {
         "p": "data/explore_save_map.js",
-        "h": "14eb0ea3b2b9d36bb0765a3f63a0b758d015c9853acf2852f2357ff46b7ebb9b",
-        "s": 101884
+        "h": "1219ea533f09147960e8a49496f083e9c7113a7ff55c4933a25ef5f4e1dc4796",
+        "s": 101904
       },
       {
         "p": "data/fuse-names.js",
@@ -1983,8 +1983,8 @@
       },
       {
         "p": "data/i18n/en.js",
-        "h": "6a0d0bf221cbee80b0265de3a065a92fad17eed813cdc4c8b9f814ffa9df07ba",
-        "s": 27968
+        "h": "efd9f87914fae056eb26c4ccd32b20dd98ca1b530c6a5589647f7c610901deba",
+        "s": 28013
       },
       {
         "p": "data/i18n/markers_en.js",
@@ -1993,8 +1993,8 @@
       },
       {
         "p": "data/i18n/names_en.js",
-        "h": "aabd8b66883a2ba6c97bf2d499125e8bd3d7450a1f81c1511c2277a8e4a87a8a",
-        "s": 138275
+        "h": "2ad5fad7bbffa711873fddbc7712168e6ab118d7f3e9ffa1610ba14b09bf8d39",
+        "s": 138540
       },
       {
         "p": "data/i18n/shrines_guide_en.js",
@@ -2003,8 +2003,8 @@
       },
       {
         "p": "data/i18n/zh.js",
-        "h": "8397a20b6e2dd220ae40c535a9b3dac3fd694a80a92e6a166389141ac27a6e67",
-        "s": 28601
+        "h": "16c05d216c523cde0a04876f0cd7bb1e3965af8138d3150b578d92e5427f4224",
+        "s": 28646
       },
       {
         "p": "data/korok_challenge_paths.js",
@@ -2027,14 +2027,19 @@
         "s": 362
       },
       {
+        "p": "data/locations_index.js",
+        "h": "ff8fc97944e3944532d3397447e07697784d61d2e69cff86e93fac7ae4a15837",
+        "s": 63150
+      },
+      {
         "p": "data/map_data.js",
         "h": "586a59533539bb1498a6a31a1c3c0c71f4be3679bfc08a83e4bcb5ee434671b8",
         "s": 171823
       },
       {
         "p": "data/markers.js",
-        "h": "2eb86cb28a44fe88696104016807400ed6c991b0ceba91def9d7ac882e89186e",
-        "s": 757386
+        "h": "c3850dbfeb8bc6af4ea621c330b9d24d7642f1c0429bb14c748cd1e149b0cfa6",
+        "s": 974683
       },
       {
         "p": "data/mat-names.js",
@@ -2055,6 +2060,11 @@
         "p": "data/pois.js",
         "h": "911ffbf3046e49fc9f09a315a160a2b334675b94c76a4aeb0946b70eb17ad403",
         "s": 158960
+      },
+      {
+        "p": "data/region_explore_index.js",
+        "h": "bc4ae126970024133546821fd500994ef57708e27afed90c63113ee39f1f33d9",
+        "s": 12667
       },
       {
         "p": "data/shadow-weapons.js",
@@ -2098,8 +2108,8 @@
       },
       {
         "p": "index.html",
-        "h": "a739825d64b225b915771d7e4fc6c02dfa0721e5a9013dfb47f100764238a8cc",
-        "s": 46872
+        "h": "61f7a762557be3919e9e52857b35aa2727448df46efca6dd729f818fb724d059",
+        "s": 47115
       },
       {
         "p": "js/adv-settings.js",
@@ -2108,8 +2118,8 @@
       },
       {
         "p": "js/app.js",
-        "h": "ba7ff8f662e7f8c1225ae718ea2031077120a7f7549228735c433f98d73734c2",
-        "s": 266466
+        "h": "b1308bbfd48fcf2aefffeb3ffaa88e8cba13ccd52ecfef8cc9229c45b5b52ab9",
+        "s": 279524
       },
       {
         "p": "js/armor/armor-enhance.js",
@@ -2158,8 +2168,8 @@
       },
       {
         "p": "js/live.js",
-        "h": "dea3d22e0e5f5d3adae6956826f6257ddd4225c2d500b3f09efdaef64c821ea1",
-        "s": 64240
+        "h": "589e223c8f7502aacbc56e58bd04c7f3d7114e24569d77703655642fee0e255c",
+        "s": 64910
       },
       {
         "p": "js/mat-auto.js",
@@ -2168,8 +2178,8 @@
       },
       {
         "p": "js/save-parser.js",
-        "h": "4a68d2b2e8f709145ac5fb6afa10b5d55698cfa33c05bf5935446c3af9f9b94a",
-        "s": 26031
+        "h": "382d71c67c1e99ccac3567e74c7d4510ff2701cf8114e8492ea67c9588fa3b98",
+        "s": 27112
       },
       {
         "p": "js/save-writer.js",
@@ -2213,8 +2223,8 @@
       },
       {
         "p": "js/totk-map-engine.js",
-        "h": "81f0f30ed79874e632ea94efe8d2a9d0b88c3e8b8d1e0cee9837e3ca166aa071",
-        "s": 70148
+        "h": "ee92baf516ad49917360e66ab15f718d32d02f79b2c293fa9da4a35ae39bbc3b",
+        "s": 71774
       },
       {
         "p": "js/vendor/qrcode.min.js",
@@ -2248,7 +2258,7 @@
       },
       {
         "p": "sw.js",
-        "h": "6d1a8fcd4530d7d55d8d64c53f1389447b4ea0461725ae9ea7b9747d972ab86e",
+        "h": "feeea2007404a3251eee6588845fbd0480e5245c2f37542743c3546e597f4f01",
         "s": 4394
       },
       {
@@ -4683,8 +4693,8 @@
       },
       {
         "p": "voice-memories/vm-data.js",
-        "h": "a2f8599304b3493d0adc4a035481e823b110cf8b2e9e7406a3fc2dbc685154fc",
-        "s": 207952
+        "h": "efa862e91620899d911e79efb16aab2eb0f2d3a46a9df2b646cf9d71548ab199",
+        "s": 207976
       },
       {
         "p": "voice-memories/vm-player.js",
@@ -5242,8 +5252,8 @@
         "s": 10368
       }
     ],
-    "count": 1038,
-    "bytes": 39578228,
+    "count": 1040,
+    "bytes": 39900732,
     "filesUrl": "https://totk.yalin.site/",
     "urlMode": "path"
   },
