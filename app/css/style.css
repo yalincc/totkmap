@@ -17,6 +17,8 @@ html, body {
 #map {
   position: absolute;
   inset: 0;
+  height: 100vh;
+  height: 100dvh;
   background: #1c2118;
   z-index: 0;
 }
@@ -37,7 +39,7 @@ html, body {
 /* ---------- 右下角缩放控件（百分比 / ＋－ / 全图 / 定位） ---------- */
 #zoomControls {
   position: absolute;
-  right: 14px; bottom: 62px;   /* 位于底部工具条(48px)上方 */
+  right: 14px; bottom: calc(62px + env(safe-area-inset-bottom, 0px));   /* 位于底部工具条(48px)上方 */
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -70,7 +72,7 @@ html, body {
 #zoomControls button:hover { background: rgba(48,52,58,.95); color: #fff; border-color: #eac27e; }
 #zoomControls button:active { transform: scale(.94); }
 @media (max-width: 720px) {
-  #zoomControls { top: auto; right: 10px; bottom: 56px; gap: 5px; z-index: 900; }
+  #zoomControls { top: auto; right: 10px; bottom: calc(56px + env(safe-area-inset-bottom, 0px)); gap: 5px; z-index: 900; }
   #zoomControls button { width: 34px; height: 34px; }
   body[data-mob-zoom="top-right"] #zoomControls { top: 10px; bottom: auto; }
   body[data-mob-hide-mirror="1"] #btnMirror { display: none !important; }
@@ -994,12 +996,12 @@ html[lang="en"] .progress-section.collapsed .progress-more::after { content: 'Ex
 .bottom-bar {
   position: absolute;
   left: 362px; right: 0; bottom: 0;
-  height: 48px;
+  height: calc(48px + env(safe-area-inset-bottom, 0px));
   z-index: 400;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 0 16px;
+  padding: 0 16px env(safe-area-inset-bottom, 0px);
   background: linear-gradient(180deg, transparent, rgba(0,0,0,.55));
   transition: left .25s ease;
   pointer-events: none;
@@ -1103,7 +1105,7 @@ html[lang="en"] .progress-section.collapsed .progress-more::after { content: 'Ex
   .panel { width: min(88vw, 352px); z-index: 950; }
   .panel-toggle { left: min(88vw, 352px); z-index: 951; }
   .panel.collapsed + .panel-toggle { left: 0; }
-  .bottom-bar { left: 0; padding: 0 8px; gap: 6px; }
+  .bottom-bar { left: 0; padding: 0 8px env(safe-area-inset-bottom, 0px); gap: 6px; }
   .bar-btn { min-width: 0; padding: 4px 10px; font-size: 12px; }
   .cat-item .cat-name { max-width: 104px; }
   .progress-list { max-height: 36vh; overflow-y: auto; }
@@ -2988,3 +2990,22 @@ path.area-cave-poly {
 .loc-layer.ly-20 { background: rgba(120,200,255,.18); color: #9dd8ff; }
 .loc-layer.ly-19 { background: rgba(190,140,255,.18); color: #d5b4ff; }
 .loc-empty { padding: 20px; text-align: center; color: rgba(255,255,255,.5); font-size: 13px; }
+
+/* ---------- 浮窗模式（?mini=1）：侧栏精简 + 详情卡片空间释放 ---------- */
+body.totk-mini-mode .panel-head-row,
+body.totk-mini-mode .panel-title,
+body.totk-mini-mode #progressSection,
+body.totk-mini-mode .save-upload,
+body.totk-mini-mode .side-foot {
+  display: none !important;
+}
+body.totk-mini-mode .panel-top {
+  padding-top: 6px;
+}
+body.totk-mini-mode #detail .detail-card {
+  max-height: calc(100dvh - 20px);
+}
+body.totk-mini-mode #detail .meta-row:has(#detailRegion),
+body.totk-mini-mode #detail .meta-row:has(#detailCoord) {
+  display: none !important;
+}

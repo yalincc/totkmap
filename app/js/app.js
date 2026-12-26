@@ -673,31 +673,45 @@
   }
   window._totkNotifyUiPrefs = notifyUiPrefsChanged;
 
+  var _activeCatSetCache = null;
+  function getActiveCatSet() {
+    if (_activeCatSetCache) return _activeCatSetCache;
+    var set = {};
+    var all = window.TOTK_CATALOGS || CATALOGS || [];
+    for (var i = 0; i < all.length; i++) {
+      var c = all[i];
+      if (c && c.id != null) set[String(c.id)] = true;
+    }
+    /* 明确排除历史废弃分类 */
+    ['75', '98', '120', '228', '175'].forEach(function (id) { delete set[id]; });
+    _activeCatSetCache = set;
+    return set;
+  }
+  function pruneSelectedMap(sel) {
+    if (!sel || typeof sel !== 'object') return sel;
+    var active = getActiveCatSet();
+    Object.keys(sel).forEach(function (id) {
+      if (!active[String(id)]) delete sel[id];
+    });
+    return sel;
+  }
+
   function saveSelected() {
     saveJson(LS_SELECTED, state.selectedByLayer);
     notifyUiPrefsChanged();
   }
   function loadSelected() {
     state.selectedByLayer = loadJson(LS_SELECTED, {}) || {};
-    // 物理剔除旧版 252 处宝箱分类缓存 (75, 98, 120)，杜绝历史缓存导致空框或残影
+    /* 按 ACTIVE_CATS 白名单统一清洗所有层的历史旧缓存，杜绝废弃分类复活 */
     Object.keys(state.selectedByLayer).forEach(function (k) {
-      if (state.selectedByLayer[k]) {
-        delete state.selectedByLayer[k][75];
-        delete state.selectedByLayer[k][98];
-        delete state.selectedByLayer[k][120];
-      }
+      pruneSelectedMap(state.selectedByLayer[k]);
     });
   }
   /* 保证 state.selected 指向当前层的对象（首次时建空对象） */
   function bindSelected() {
     var l = state.layer;
     if (!state.selectedByLayer[l]) state.selectedByLayer[l] = {};
-    state.selected = state.selectedByLayer[l];
-    delete state.selected[75];
-    delete state.selected[98];
-    delete state.selected[120];
-    delete state.selected[228];
-    delete state.selected[175];
+    state.selected = pruneSelectedMap(state.selectedByLayer[l]);
     delete state.selected[202];
     delete state.selected[216];
     delete state.selected[188];
@@ -934,9 +948,11 @@
     var cats = {};
     catsOfLayer(state.layer).forEach(function (c) { cats[c.id] = c; });
 
+    var activeCatSet = getActiveCatSet();
     var activeMarkers = [];
     MARKERS.forEach(function (m) {
       if (m.layer !== state.layer) return;
+      if (!activeCatSet[String(m.cat)]) return;
       if (!state.selected[m.cat]) return;
       /* V2.6.0：朋友的营地（运送终点）由 korok-layer 绘制连线，这里跳过 */
       if (m.korokStartId) return;
@@ -5392,6 +5408,9 @@
       try {
         if (d.selectedByLayer && typeof d.selectedByLayer === 'object') {
           state.selectedByLayer = JSON.parse(JSON.stringify(d.selectedByLayer));
+          Object.keys(state.selectedByLayer).forEach(function (k) {
+            pruneSelectedMap(state.selectedByLayer[k]);
+          });
           bindSelected();
           saveJson(LS_SELECTED, state.selectedByLayer);
         }

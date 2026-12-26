@@ -72,10 +72,9 @@
   var follow = false, followDrifted = false, driftPos = null, autoLayer = true, arriveM = ARRIVE_DEF, holdSec = HOLD_DEF, paused = false;
   var lastProgGen = null, lastProgFetch = 0;   // 存档进度代次（服务端 /pos.progressGen）
   var lastManualGen = -1, lastManualFetch = 0, manualSyncInit = false; // 手动标记代次（/pos.manualMarksGen）
-  var lastUiPrefsGen = -1, lastUiPrefsFetch = 0, uiPrefsInit = false, uiPrefsPushTimer = null;
+  var lastUiPrefsGen = -1, lastUiPrefsFetch = 0, uiPrefsInit = false, uiPrefsPushTimer = null, applyingUiPrefs = false;
   var isMiniWindow = /[?&]mini=1(?:&|$)/.test(location.search);
-  var isMobileClient = !isMiniWindow && (window.innerWidth <= 720 || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent || ''));
-  var isUiPrefsReceiver = isMiniWindow || isMobileClient;
+  var isUiPrefsReceiver = isMiniWindow;
   var uiPrefsSyncEnabled = (function () {
     if (/[?&]sync=0(?:&|$)/.test(location.search)) return false;
     if (/[?&]sync=1(?:&|$)/.test(location.search)) return true;
@@ -759,26 +758,38 @@
       }
       manualSyncInit = true;
     }
-    /* 显示分类/设置同步（主浏览器 → 浮窗/手机，受开关控制） */
-    if (p && typeof p.uiPrefsGen === 'number') {
+    /* 显示分类/设置对等双向同步（受开关控制，启动先拉后推） */
+    if (uiPrefsSyncEnabled && p && typeof p.uiPrefsGen === 'number') {
       var _appUP = window.TOTK_APP || {};
       var srvUPGen = p.uiPrefsGen;
       var nowUP = Date.now();
-      if (isUiPrefsReceiver) {
-        if (uiPrefsSyncEnabled && srvUPGen > 0 && srvUPGen !== lastUiPrefsGen && nowUP - lastUiPrefsFetch > 600) {
+      if (!uiPrefsInit) {
+        uiPrefsInit = true;
+        if (srvUPGen > 0) {
           lastUiPrefsGen = srvUPGen;
           lastUiPrefsFetch = nowUP;
           fetch(LIVE_API + '/ui-prefs?t=' + nowUP, { cache: 'no-store' })
             .then(function (r) { return r.ok ? r.json() : null; })
             .then(function (res) {
               if (res && res.ok && res.data && typeof _appUP.applyRemoteUiPrefs === 'function') {
-                _appUP.applyRemoteUiPrefs(res.data);
+                applyingUiPrefs = true;
+                try { _appUP.applyRemoteUiPrefs(res.data); } finally { applyingUiPrefs = false; }
               }
             }).catch(function () {});
+        } else if (typeof _appUP.getUiPrefs === 'function') {
+          pushUiPrefs(_appUP.getUiPrefs());
         }
-      } else if (!uiPrefsInit && typeof _appUP.getUiPrefs === 'function') {
-        uiPrefsInit = true;
-        pushUiPrefs(_appUP.getUiPrefs());
+      } else if (srvUPGen > 0 && srvUPGen !== lastUiPrefsGen && nowUP - lastUiPrefsFetch > 600) {
+        lastUiPrefsGen = srvUPGen;
+        lastUiPrefsFetch = nowUP;
+        fetch(LIVE_API + '/ui-prefs?t=' + nowUP, { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (res) {
+            if (res && res.ok && res.data && typeof _appUP.applyRemoteUiPrefs === 'function') {
+              applyingUiPrefs = true;
+              try { _appUP.applyRemoteUiPrefs(res.data); } finally { applyingUiPrefs = false; }
+            }
+          }).catch(function () {});
       }
     }
     if (typeof window.TOTK_CLEAN_COORD === 'function') {
@@ -1356,6 +1367,9 @@
 
   /* ---------------- 初始化 ---------------- */
   function init() {
+    if (isMiniWindow && document.body) {
+      document.body.classList.add('totk-mini-mode');
+    }
     map = window.TOTK.map;
     T = window.TOTK;
     try { follow = lsGet(LS_FOLLOW, '0') !== '0'; } catch (e) {}
@@ -1449,19 +1463,20 @@
           }
         }).catch(function () {});
     }
-    if (!isUiPrefsReceiver) {
-      window.addEventListener('totk-ui-prefs-changed', function () {
-        if (uiPrefsPushTimer) clearTimeout(uiPrefsPushTimer);
-        uiPrefsPushTimer = setTimeout(function () {
-          var _appUP = window.TOTK_APP || {};
-          if (typeof _appUP.getUiPrefs === 'function') pushUiPrefs(_appUP.getUiPrefs());
-        }, 250);
-      });
-    }
+    window.addEventListener('totk-ui-prefs-changed', function () {
+      if (!uiPrefsSyncEnabled || applyingUiPrefs) return;
+      if (uiPrefsPushTimer) clearTimeout(uiPrefsPushTimer);
+      uiPrefsPushTimer = setTimeout(function () {
+        if (!uiPrefsSyncEnabled || applyingUiPrefs) return;
+        var _appUP = window.TOTK_APP || {};
+        if (typeof _appUP.getUiPrefs === 'function') pushUiPrefs(_appUP.getUiPrefs());
+      }, 250);
+    });
     window.TOTK_SET_DISPLAY_SYNC = function (on) {
       uiPrefsSyncEnabled = !!on;
       try { localStorage.setItem('totkmap.syncDisplay.v1', uiPrefsSyncEnabled ? '1' : '0'); } catch (e) {}
-      if (isUiPrefsReceiver && uiPrefsSyncEnabled) {
+      if (uiPrefsSyncEnabled) {
+        uiPrefsInit = false;
         lastUiPrefsGen = -1;
         lastUiPrefsFetch = 0;
       }
