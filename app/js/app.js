@@ -1104,39 +1104,12 @@
   function saveCustom() { saveJson(LS_CUSTOM, state.custom); }
 
   var LS_LOC_HL = 'totkmap.locHighlight.v1';
-  var _locAreaMatchCache = null;
 
   function isLocHighlightOn() {
     try { return localStorage.getItem(LS_LOC_HL) !== '0'; } catch (e) { return true; }
   }
   function setLocHighlightOn(on) {
     try { localStorage.setItem(LS_LOC_HL, on ? '1' : '0'); } catch (e) {}
-  }
-
-  /* 预计算 locations_index(336) -> areas.js 的索引映射（仅同层精确名匹配，同名多点取距坐标最近且 <=300m） */
-  function getLocAreaMatches() {
-    if (_locAreaMatchCache) return _locAreaMatchCache;
-    var locs = window.TOTK_LOCATIONS_INDEX || [];
-    var m = {};
-    var bestDistByArea = {};
-    if (!locs.length || !AREAS || !AREAS.length) return m;
-    for (var i = 0; i < locs.length; i++) {
-      var l = locs[i];
-      var found = -1, bestD = 300;
-      for (var j = 0; j < AREAS.length; j++) {
-        var a = AREAS[j];
-        if (a.layer !== l.layer || a.name !== l.zh) continue;
-        var dx = a.x - l.lat, dy = a.y - l.lng;
-        var d = Math.sqrt(dx * dx + dy * dy);
-        if (d < bestD) { bestD = d; found = j; }
-      }
-      if (found >= 0 && (bestDistByArea[found] === undefined || bestD < bestDistByArea[found])) {
-        bestDistByArea[found] = bestD;
-        m[found] = l.h;
-      }
-    }
-    _locAreaMatchCache = m;
-    return m;
   }
 
   /* ---------------- 区域探索度统计（口径 A：不含宝箱，双倍克洛格按对计 1） ---------------- */
@@ -1172,9 +1145,9 @@
     state.areaMarks = [];
     if (map.setAreaLabels) {
       var list = [];
-      var hlActive = isLocHighlightOn() && Array.isArray(state.visitedLocations) && state.visitedLocations.length > 0 && state.visitedLocations.length < ((window.TOTK_LOCATIONS_INDEX && window.TOTK_LOCATIONS_INDEX.length) || 336);
+      var locTotal = (window.TOTK_LOCATIONS_INDEX && window.TOTK_LOCATIONS_INDEX.length) || 334;
+      var hlActive = isLocHighlightOn() && Array.isArray(state.visitedLocations) && state.visitedLocations.length > 0 && state.visitedLocations.length < locTotal;
       var visitedSet = hlActive ? new Set(state.visitedLocations) : null;
-      var areaMatch = hlActive ? getLocAreaMatches() : null;
       var regIdx = window.TOTK_REGION_EXPLORE_INDEX;
       var showRegPct = SETTINGS.showRegionPct !== false;
       var regStats = (showRegPct && regIdx) ? computeRegionExploreStats() : null;
@@ -1184,8 +1157,7 @@
         if (a.layer !== state.layer || !a.name) continue;
         var vis = a.visible ? String(a.visible).split(',').map(Number) : null;
         var aName = window.I18N ? (window.I18N.nameOf(a.name) || a.name) : a.name;
-        var locHash = areaMatch ? areaMatch[i] : null;
-        var isUnvisited = !!(locHash && visitedSet && !visitedSet.has(locHash));
+        var isUnvisited = !!(hlActive && a.locHash && visitedSet && !visitedSet.has(a.locHash));
         var item = { x: a.x, y: a.y, name: aName, vis: vis, size: a.size || 14, prio: a.prio || 5, unvisited: isUnvisited };
         if (regStats && regIdx && regIdx.areaToRegion) {
           var rk = regIdx.areaToRegion[String(a.id)];
@@ -3760,7 +3732,7 @@
 
   var PROGRESS_TOTALS = {
     '神庙': 152, '破魔之根': 120, '鸟望台': 15, '龙之泪': 12, '深穴': 36, '洞窟': 197, '井': 58,
-    '地名发现': 336,
+    '地名发现': 334,
     '图鉴': 509,
     '克洛格': 1000, '宝箱': 1299, '魔犹伊遗失物': 147, '贤者的遗志': 20, '松达告示牌': 81,
     '残旧的地图': 31, '设计图石板': 46, '左纳乌制造机': 30,
@@ -3775,7 +3747,7 @@
     var done = saveObj ? saveObj.done : 0;
 
     if (k === '地名发现') {
-      var locTotal = (window.TOTK_LOCATIONS_INDEX && window.TOTK_LOCATIONS_INDEX.length) || 336;
+      var locTotal = (window.TOTK_LOCATIONS_INDEX && window.TOTK_LOCATIONS_INDEX.length) || 334;
       var locDone = (saveObj && typeof saveObj.done === 'number')
         ? saveObj.done
         : (Array.isArray(state.visitedLocations) ? state.visitedLocations.length : 0);

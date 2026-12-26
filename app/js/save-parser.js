@@ -647,7 +647,7 @@ var TOTKSaveParser = (function () {
     var list = (typeof window !== 'undefined' && window.TOTK_LOCATIONS_INDEX) ||
                (typeof global !== 'undefined' && global.TOTK_LOCATIONS_INDEX) || null;
     if (!parsed || !parsed.ok || !Array.isArray(list) || !list.length) {
-      return { done: 0, total: Array.isArray(list) ? list.length : 336, visitedHashes: [] };
+      return { done: 0, total: Array.isArray(list) ? list.length : 334, visitedHashes: [] };
     }
     var dv = parsed.dv, vb = parsed.valueByHash || {};
     var visited = [];

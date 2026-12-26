@@ -1,5 +1,5 @@
-/* 地图要素点亮：336 处纯地名发现索引（由 tools/build_locations_index.js 生成，勿手改）
- * 对应 progress.sav 中 IsVisitLocation.* 哈希（已剔除 30 台 RecycleBoxData 左纳乌制造机）
+/* 地图要素点亮：334 处唯一地名/设施发现索引（由 tools/build_locations_index.js 生成，勿手改）
+ * 对应 progress.sav 中唯一 Bool 哈希（已剔除 30 台 RecycleBoxData 及 2 条共享同一 Flag 的重复记录）
  * 坐标为 TOTKmap Leaflet CRS：lat = -romfs.z, lng = romfs.x; layer: 18=地上, 19=地底, 20=天空
  */
 window.TOTK_LOCATIONS_INDEX = [
@@ -202,39 +202,39 @@ window.TOTK_LOCATIONS_INDEX = [
     "layer": 18
   },
   {
-    "h": "0xce69eee8",
-    "id": "Fairy_MapOpen_DressFairy_00 (Great Fairy Fountain)",
-    "zh": "大妖精之泉（蒂拉）",
-    "en": "Great Fairy Fountain (Tera)",
-    "lat": -1386.06,
-    "lng": 915.78,
-    "layer": 18
-  },
-  {
-    "h": "0x603bb97b",
-    "id": "Fairy_MapOpen_DressFairy_02 (Great Fairy Fountain)",
-    "zh": "大妖精之泉（可秋拉）",
-    "en": "Great Fairy Fountain (Cotera)",
-    "lat": 2179.62,
-    "lng": 1767.72,
-    "layer": 18
-  },
-  {
     "h": "0x95dfbc64",
     "id": "Fairy_MapOpen (Great Fairy Fountain)",
-    "zh": "大妖精之泉（弥佳）",
-    "en": "Great Fairy Fountain (Mija)",
-    "lat": -2989.19,
-    "lng": -1457.69,
+    "zh": "大妖精之泉（蒂拉）",
+    "en": "Great Fairy Fountain (Tera)",
+    "lat": -1386.48,
+    "lng": 915.69,
+    "layer": 18
+  },
+  {
+    "h": "0xce69eee8",
+    "id": "Fairy_MapOpen_DressFairy_00 (Great Fairy Fountain)",
+    "zh": "大妖精之泉（可秋拉）",
+    "en": "Great Fairy Fountain (Cotera)",
+    "lat": 2179.93,
+    "lng": 1767.62,
     "layer": 18
   },
   {
     "h": "0xe8c15c64",
     "id": "Fairy_MapOpen_DressFairy_01 (Great Fairy Fountain)",
+    "zh": "大妖精之泉（弥佳）",
+    "en": "Great Fairy Fountain (Mija)",
+    "lat": -2994.87,
+    "lng": -1460.47,
+    "layer": 18
+  },
+  {
+    "h": "0x603bb97b",
+    "id": "Fairy_MapOpen_DressFairy_02 (Great Fairy Fountain)",
     "zh": "大妖精之泉（西莎）",
-    "en": "Great Fairy Fountain (Caesa)",
-    "lat": 1230.45,
-    "lng": -1555.22,
+    "en": "Great Fairy Fountain (Kaysa)",
+    "lat": 1231.13,
+    "lng": -1556.87,
     "layer": 18
   },
   {
@@ -1102,8 +1102,8 @@ window.TOTK_LOCATIONS_INDEX = [
     "layer": 18
   },
   {
-    "h": "0xeb4316da",
-    "id": "HaveKnownDemonStatue_00 (Bargainer Statue)",
+    "h": "0xc14ae332",
+    "id": "TwnObj_DemonStatue_B_01_GetUp (Bargainer Statue)",
     "zh": "魔人像（监视堡垒）",
     "en": "Bargainer Statue (Lookout Landing)",
     "lat": -155.25,
@@ -1372,15 +1372,6 @@ window.TOTK_LOCATIONS_INDEX = [
     "layer": 18
   },
   {
-    "h": "0xeab58fa4",
-    "id": "UMiiVillage_JobField",
-    "zh": "松达建筑店 作业场所",
-    "en": "Hudson Construction Site",
-    "lat": -1611.94,
-    "lng": 3723.73,
-    "layer": 18
-  },
-  {
     "h": "0x3b8da62a",
     "id": "TabantaVillage",
     "zh": "塔邦挞村遗迹",
@@ -1540,15 +1531,6 @@ window.TOTK_LOCATIONS_INDEX = [
     "en": "Aquame Bridge",
     "lat": 1017.05,
     "lng": -1128.81,
-    "layer": 18
-  },
-  {
-    "h": "0xa587ce03",
-    "id": "UMiiVillage",
-    "zh": "一始村",
-    "en": "Tarrey Town",
-    "lat": -1611.18,
-    "lng": 3965.64,
     "layer": 18
   },
   {
@@ -2623,8 +2605,8 @@ window.TOTK_LOCATIONS_INDEX = [
     "layer": 19
   },
   {
-    "h": "0xb5972943",
-    "id": "HaveKnownDemonStatue_02 (Bargainer Statue)",
+    "h": "0x3bfe4eaa",
+    "id": "HaveKnownDemonStatue_03 (Bargainer Statue)",
     "zh": "魔人像（峡谷）",
     "en": "Bargainer Statue (Canyon)",
     "lat": 1350.44,
@@ -2632,8 +2614,8 @@ window.TOTK_LOCATIONS_INDEX = [
     "layer": 19
   },
   {
-    "h": "0x3bfe4eaa",
-    "id": "HaveKnownDemonStatue_03 (Bargainer Statue)",
+    "h": "0xb5972943",
+    "id": "HaveKnownDemonStatue_02 (Bargainer Statue)",
     "zh": "魔人像（悬崖）",
     "en": "Bargainer Statue (Cliff)",
     "lat": -2677.87,
@@ -2650,8 +2632,8 @@ window.TOTK_LOCATIONS_INDEX = [
     "layer": 19
   },
   {
-    "h": "0xc14ae332",
-    "id": "TwnObj_DemonStatue_B_01_GetUp (Bargainer Statue)",
+    "h": "0xeb4316da",
+    "id": "HaveKnownDemonStatue_00 (Bargainer Statue)",
     "zh": "魔人像（中央大废矿）",
     "en": "Bargainer Statue (Great Abandoned Central Mine)",
     "lat": 1888.15,
