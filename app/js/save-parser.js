@@ -237,6 +237,8 @@ var TOTKSaveParser = (function () {
     c('深穴', C.LOCATION_CHASMS_VISITED);
     c('洞窟', C.LOCATION_CAVES_VISITED);
     c('井', C.LOCATION_WELLS_VISITED);
+    var locRes = collectLocationsVisited(parsed);
+    out['地名发现'] = { done: locRes.done, total: locRes.total };
 
     // 收集要素
     c('克洛格', C.KOROKS_HIDDEN);
@@ -640,9 +642,31 @@ var TOTKSaveParser = (function () {
     return { xp: totalXp, lynelTier: tier, nextThreshold: nextTh };
   }
 
+  /* 统计 336 处纯地名发现（IsVisitLocation.*，已剔除 30 台左纳乌制造机） */
+  function collectLocationsVisited(parsed) {
+    var list = (typeof window !== 'undefined' && window.TOTK_LOCATIONS_INDEX) ||
+               (typeof global !== 'undefined' && global.TOTK_LOCATIONS_INDEX) || null;
+    if (!parsed || !parsed.ok || !Array.isArray(list) || !list.length) {
+      return { done: 0, total: Array.isArray(list) ? list.length : 336, visitedHashes: [] };
+    }
+    var dv = parsed.dv, vb = parsed.valueByHash || {};
+    var visited = [];
+    for (var i = 0; i < list.length; i++) {
+      var item = list[i];
+      var h = parseInt(item.h, 16) >>> 0;
+      var off = vb[h];
+      if (off === undefined) continue;
+      if (dv.getUint32(off, true) === 1) {
+        visited.push(item.h);
+      }
+    }
+    return { done: visited.length, total: list.length, visitedHashes: visited };
+  }
+
   var exp = {
     parse: parse,
     collect: collect,
+    collectLocationsVisited: collectLocationsVisited,
     calcWorldXP: calcWorldXP,
     pointDone: pointDone,
     matchExploreDone: matchExploreDone,

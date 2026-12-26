@@ -1083,20 +1083,65 @@
   }
   function saveCustom() { saveJson(LS_CUSTOM, state.custom); }
 
+  var LS_LOC_HL = 'totkmap.locHighlight.v1';
+  var _locAreaMatchCache = null;
+
+  function isLocHighlightOn() {
+    try { return localStorage.getItem(LS_LOC_HL) !== '0'; } catch (e) { return true; }
+  }
+  function setLocHighlightOn(on) {
+    try { localStorage.setItem(LS_LOC_HL, on ? '1' : '0'); } catch (e) {}
+  }
+
+  /* 预计算 locations_index(336) -> areas.js(875) 的索引映射（同层精确名优先，其次 250m 近邻） */
+  function getLocAreaMatches() {
+    if (_locAreaMatchCache) return _locAreaMatchCache;
+    var locs = window.TOTK_LOCATIONS_INDEX || [];
+    var m = {};
+    if (!locs.length || !AREAS || !AREAS.length) return m;
+    for (var i = 0; i < locs.length; i++) {
+      var l = locs[i];
+      var found = -1;
+      for (var j = 0; j < AREAS.length; j++) {
+        var a = AREAS[j];
+        if (a.layer === l.layer && a.name === l.zh) { found = j; break; }
+      }
+      if (found < 0) {
+        var bestD = 250;
+        for (var k = 0; k < AREAS.length; k++) {
+          var b = AREAS[k];
+          if (b.layer !== l.layer) continue;
+          var dx = b.x - l.lat, dy = b.y - l.lng;
+          var d = Math.sqrt(dx * dx + dy * dy);
+          if (d < bestD) { bestD = d; found = k; }
+        }
+      }
+      if (found >= 0) m[found] = l.h;
+    }
+    _locAreaMatchCache = m;
+    return m;
+  }
+
   /* ---------------- 区域名 ---------------- */
   function renderAreas() {
     state.areaMarks.forEach(function (a) { map.removeLayer(a.mk); });
     state.areaMarks = [];
     if (map.setAreaLabels) {
       var list = [];
+      var hlActive = isLocHighlightOn() && Array.isArray(state.visitedLocations) && state.visitedLocations.length > 0 && state.visitedLocations.length < ((window.TOTK_LOCATIONS_INDEX && window.TOTK_LOCATIONS_INDEX.length) || 336);
+      var visitedSet = hlActive ? new Set(state.visitedLocations) : null;
+      var areaMatch = hlActive ? getLocAreaMatches() : null;
       for (var i = 0; i < AREAS.length; i++) {
         var a = AREAS[i];
         if (a.layer !== state.layer || !a.name) continue;
         var vis = a.visible ? String(a.visible).split(',').map(Number) : null;
         var aName = window.I18N ? (window.I18N.nameOf(a.name) || a.name) : a.name;
-        list.push({ x: a.x, y: a.y, name: aName, vis: vis, size: a.size || 14, prio: a.prio || 5 });
+        var locHash = areaMatch ? areaMatch[i] : null;
+        var isUnvisited = !!(locHash && visitedSet && !visitedSet.has(locHash));
+        list.push({ x: a.x, y: a.y, name: aName, vis: vis, size: a.size || 14, prio: a.prio || 5, unvisited: isUnvisited });
       }
       map.setAreaLabels(list);
+      if (map._rebuildStaticCache) { map._rebuildStaticCache(); map._scheduleRender && map._scheduleRender(); }
       return;
     }
     for (var i = 0; i < AREAS.length; i++) {
@@ -3624,6 +3669,7 @@
       state.save = p;
       state.saveVersion = saved.version || null;
       state.worldXP = saved.worldXP || null;
+      state.visitedLocations = Array.isArray(saved.visitedLocations) ? saved.visitedLocations : [];
     }
   }
   /* ---------------- 探索度（V2.6.0 改版） ----------------
@@ -3638,13 +3684,14 @@
   var PROGRESS_GROUPS = [
     { key: 'quest', cn: '任务挑战', items: null },
     /* 2026-10-27：图鉴按老大要求当小类挂在「探索」组末尾（一行总数，不拆武器/材料/怪物/动物） */
-    { key: 'explore', cn: '基础探索', items: ['神庙', '破魔之根', '鸟望台', '龙之泪', '深穴', '洞窟', '井', '图鉴'] },
+    { key: 'explore', cn: '基础探索', items: ['神庙', '破魔之根', '鸟望台', '龙之泪', '深穴', '洞窟', '井', '地名发现', '图鉴'] },
     { key: 'collect', cn: '收集要素', items: ['克洛格', '宝箱', '魔犹伊遗失物', '贤者的遗志', '松达告示牌', '残旧的地图', '设计图石板', '左纳乌制造机'] },
     { key: 'hunt', cn: '战斗讨伐', items: ['西诺克斯', '岩石巨人', '巨霸迦马', '方块魔像', '古栗欧克', '莫尔德拉吉克'] }
   ];
 
   var PROGRESS_TOTALS = {
     '神庙': 152, '破魔之根': 120, '鸟望台': 15, '龙之泪': 12, '深穴': 36, '洞窟': 197, '井': 58,
+    '地名发现': 336,
     '图鉴': 509,
     '克洛格': 1000, '宝箱': 1299, '魔犹伊遗失物': 147, '贤者的遗志': 20, '松达告示牌': 81,
     '残旧的地图': 31, '设计图石板': 46, '左纳乌制造机': 30,
@@ -3657,6 +3704,14 @@
     var saveObj = state.save ? state.save[k] : null;
     var total = (saveObj && saveObj.total) || PROGRESS_TOTALS[k] || 0;
     var done = saveObj ? saveObj.done : 0;
+
+    if (k === '地名发现') {
+      var locTotal = (window.TOTK_LOCATIONS_INDEX && window.TOTK_LOCATIONS_INDEX.length) || 336;
+      var locDone = (saveObj && typeof saveObj.done === 'number')
+        ? saveObj.done
+        : (Array.isArray(state.visitedLocations) ? state.visitedLocations.length : 0);
+      return [locDone, locTotal];
+    }
 
     if (k === '克洛格') {
       var sH = state.save ? (state.save['克洛格'] || { done: 0, total: 800 }) : { done: 0, total: 800 };
@@ -3755,9 +3810,11 @@
     pairs.forEach(function (r, i) {
       var done = r[1] || 0;
       var total = r[2] || 0;
-      /* 2026-10-27：右侧只留「完成/总数」，百分比交给视觉判断，不再挤一行数字 */
-      rows += '<div class="prog-row' + (i % 2 === 1 ? ' col2' : '') + '">' +
-        '<span class="pr-name">' + esc(r[0]) + '</span>' +
+      var isLocRow = !!r[3];
+      /* 统一使用完全相同的 .prog-row 结构，不为单个分类另起标签/改字体 */
+      rows += '<div class="prog-row' + (i % 2 === 1 ? ' col2' : '') + (isLocRow ? ' prog-row-clickable' : '') + '"' +
+        (isLocRow ? ' id="locOpenBtn" role="button" tabindex="0" title="点击查看已发现/未发现地名并定位"' : '') + '>' +
+        '<span class="pr-name">' + esc(r[0]) + (isLocRow ? ' »' : '') + '</span>' +
         '<span class="pr-val">' + done + '/' + total + '</span></div>';
     });
     return '<div class="prog-grid">' + rows + '</div>';
@@ -3806,7 +3863,8 @@
           var prog = getItemProgress(k);
           if (!prog || !prog[1]) return;
           var dispName = window.I18N ? window.I18N.catOf(k) : k;
-          pairs.push([dispName, prog[0], prog[1]]);
+          if (k === '地名发现' && window.I18N && window.I18N.getLang() === 'en') dispName = 'Locations';
+          pairs.push([dispName, prog[0], prog[1], k === '地名发现']);
         });
       } else {
         pairs = questProgressPairs();
@@ -3830,6 +3888,144 @@
     list.innerHTML = any ? html : ('<div class="progress-empty" data-i18n="progress.noData">' + (window.I18N ? window.I18N.t('progress.noData') : '存档中无可同步类别') + '</div>');
     var wxpBtn = $('wxpOpenBtn');
     if (wxpBtn) wxpBtn.addEventListener('click', openWorldXpModal);
+    var locBtn = $('locOpenBtn');
+    if (locBtn) locBtn.addEventListener('click', openLocationsModal);
+  }
+
+  /* 地名发现详情弹窗（336 处 IsVisitLocation.*，支持未发现/已发现 + 层级筛选 + 搜索 + 一键切层定位） */
+  function openLocationsModal() {
+    var list = window.TOTK_LOCATIONS_INDEX || [];
+    if (!list.length) { toast('地名索引尚未加载'); return; }
+    var isEn = window.I18N && window.I18N.getLang() === 'en';
+    var visitedSet = new Set(Array.isArray(state.visitedLocations) ? state.visitedLocations : []);
+    var doneCnt = 0;
+    for (var i = 0; i < list.length; i++) if (visitedSet.has(list[i].h)) doneCnt++;
+    var totalCnt = list.length;
+    var pct = totalCnt > 0 ? ((doneCnt / totalCnt) * 100).toFixed(1) : '0.0';
+
+    var el = $('locModal');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'locModal';
+      el.className = 'adv-overlay hidden';
+      document.body.appendChild(el);
+      el.addEventListener('click', function (e) { if (e.target === el) el.classList.add('hidden'); });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && el && !el.classList.contains('hidden')) el.classList.add('hidden');
+      });
+    }
+
+    var filterStatus = (doneCnt > 0 && doneCnt < totalCnt) ? 'missing' : 'all';
+    var filterLayer = 'all';
+    var query = '';
+
+    function layerLabel(ly) {
+      if (isEn) return ly === 20 ? 'Sky' : (ly === 19 ? 'Depths' : 'Surface');
+      return ly === 20 ? '天空' : (ly === 19 ? '地底' : '地上');
+    }
+
+    function renderList() {
+      var box = $('locModalList');
+      var countEl = $('locModalCount');
+      if (!box) return;
+      var q = query.trim().toLowerCase();
+      var rows = [];
+      for (var j = 0; j < list.length; j++) {
+        var it = list[j];
+        var isDone = visitedSet.has(it.h);
+        if (filterStatus === 'missing' && isDone) continue;
+        if (filterStatus === 'done' && !isDone) continue;
+        if (filterLayer !== 'all' && String(it.layer) !== filterLayer) continue;
+        if (q && (it.zh || '').toLowerCase().indexOf(q) === -1 && (it.en || '').toLowerCase().indexOf(q) === -1) continue;
+        rows.push({ it: it, done: isDone });
+      }
+      if (countEl) {
+        countEl.textContent = isEn ? ('Showing ' + rows.length) : ('共 ' + rows.length + ' 处');
+      }
+      if (!rows.length) {
+        box.innerHTML = '<div class="loc-empty">' + (isEn ? 'No matching locations' : '没有符合条件的地名') + '</div>';
+        return;
+      }
+      box.innerHTML = rows.map(function (r, idx) {
+        var nm = (isEn && r.it.en) ? r.it.en : (r.it.zh || r.it.en);
+        var cls = 'loc-item' + (r.done ? ' done' : '');
+        return '<button type="button" class="' + cls + '" data-loc-idx="' + idx + '">' +
+          '<span class="loc-status">' + (r.done ? '✓' : '○') + '</span>' +
+          '<span class="loc-name">' + esc(nm) + '</span>' +
+          '<span class="loc-layer ly-' + r.it.layer + '">' + layerLabel(r.it.layer) + '</span>' +
+        '</button>';
+      }).join('');
+      Array.prototype.forEach.call(box.querySelectorAll('[data-loc-idx]'), function (btn) {
+        btn.addEventListener('click', function () {
+          var idx = parseInt(btn.getAttribute('data-loc-idx'), 10);
+          var picked = rows[idx];
+          if (!picked) return;
+          var loc = picked.it;
+          var nm = (isEn && loc.en) ? loc.en : (loc.zh || loc.en);
+          el.classList.add('hidden');
+          gotoMarker({ x: loc.lat, y: loc.lng, layer: loc.layer, cat: null, name: nm });
+        });
+      });
+    }
+
+    el.innerHTML =
+      '<div class="wxp-dialog loc-dialog" role="dialog" aria-modal="true">' +
+        '<div class="wxp-mhead">' +
+          '<span class="wxp-mtitle">' + (isEn ? 'Visited Locations' : '地名发现（地图探索度）') + '</span>' +
+          '<button type="button" class="detail-close" id="locModalClose" title="' + (isEn ? 'Close' : '关闭') + '">×</button>' +
+        '</div>' +
+        '<div class="wxp-mbody">' +
+          '<div class="wxp-summary">' +
+            '<div class="wxp-sum-top">' +
+              '<span class="wxp-sum-num">' + doneCnt + ' / ' + totalCnt + ' <small>(' + pct + '%)</small></span>' +
+              '<span class="loc-count-badge" id="locModalCount"></span>' +
+            '</div>' +
+            '<div class="wxp-sum-sub">' + (isEn ? 'Each location counts 0.04% toward map completion (~2,500 items total).' : '每发现 1 处地名计入官方地图探索度 0.04%（总计约 2,500 项，点击可定位）') + '</div>' +
+            '<label class="loc-toggle"><input type="checkbox" id="locHlToggle"' + (isLocHighlightOn() ? ' checked' : '') + '><span>' + (isEn ? 'Highlight undiscovered names on map (amber + dashed underline)' : '在地图上高亮未发现地名（亮金文字 + 虚线下划线）') + '</span></label>' +
+          '</div>' +
+          '<div class="loc-controls">' +
+            '<div class="loc-pills" id="locStatusPills">' +
+              '<button type="button" data-st="missing"' + (filterStatus === 'missing' ? ' class="active"' : '') + '>' + (isEn ? 'Missing' : '未发现') + '</button>' +
+              '<button type="button" data-st="done"' + (filterStatus === 'done' ? ' class="active"' : '') + '>' + (isEn ? 'Found' : '已发现') + '</button>' +
+              '<button type="button" data-st="all"' + (filterStatus === 'all' ? ' class="active"' : '') + '>' + (isEn ? 'All' : '全部') + '</button>' +
+            '</div>' +
+            '<div class="loc-pills" id="locLayerPills">' +
+              '<button type="button" data-ly="all" class="active">' + (isEn ? 'All' : '全层') + '</button>' +
+              '<button type="button" data-ly="18">' + (isEn ? 'Surface' : '地上') + '</button>' +
+              '<button type="button" data-ly="20">' + (isEn ? 'Sky' : '天空') + '</button>' +
+              '<button type="button" data-ly="19">' + (isEn ? 'Depths' : '地底') + '</button>' +
+            '</div>' +
+          '</div>' +
+          '<input type="search" class="loc-search" id="locSearchInput" placeholder="' + (isEn ? 'Search location name...' : '搜索地名（中/英文）...') + '" autocomplete="off">' +
+          '<div class="loc-list" id="locModalList"></div>' +
+        '</div>' +
+      '</div>';
+
+    el.classList.remove('hidden');
+    var clsBtn = $('locModalClose');
+    if (clsBtn) clsBtn.addEventListener('click', function () { el.classList.add('hidden'); });
+    var hlChk = $('locHlToggle');
+    if (hlChk) hlChk.addEventListener('change', function () {
+      setLocHighlightOn(hlChk.checked);
+      renderAreas();
+    });
+    var sInput = $('locSearchInput');
+    if (sInput) sInput.addEventListener('input', function () { query = sInput.value || ''; renderList(); });
+    Array.prototype.forEach.call(el.querySelectorAll('#locStatusPills button'), function (b) {
+      b.addEventListener('click', function () {
+        filterStatus = b.getAttribute('data-st');
+        Array.prototype.forEach.call(el.querySelectorAll('#locStatusPills button'), function (x) { x.classList.toggle('active', x === b); });
+        renderList();
+      });
+    });
+    Array.prototype.forEach.call(el.querySelectorAll('#locLayerPills button'), function (b) {
+      b.addEventListener('click', function () {
+        filterLayer = b.getAttribute('data-ly');
+        Array.prototype.forEach.call(el.querySelectorAll('#locLayerPills button'), function (x) { x.classList.toggle('active', x === b); });
+        renderList();
+      });
+    });
+    renderList();
   }
 
   function openWorldXpModal() {
@@ -3945,11 +4141,14 @@
     state.save = progress;
     state.saveVersion = (parsed.version || '') + ' · 服务端自动同步';
     state.worldXP = (window.TOTKSaveParser && TOTKSaveParser.calcWorldXP) ? TOTKSaveParser.calcWorldXP(parsed) : null;
+    var locRes = (window.TOTKSaveParser && TOTKSaveParser.collectLocationsVisited) ? TOTKSaveParser.collectLocationsVisited(parsed) : null;
+    state.visitedLocations = locRes ? locRes.visitedHashes : [];
     var m = String(slot || '').match(/slot_(\d+)/);
     serverSaveSlot = m ? m[1] : '';
-    try { saveJson(LS_SAVE, { version: parsed.version, progress: progress, worldXP: state.worldXP }); } catch (e) {}
+    try { saveJson(LS_SAVE, { version: parsed.version, progress: progress, worldXP: state.worldXP, visitedLocations: state.visitedLocations }); } catch (e) {}
     applySavePointDone(parsed);   /* 复刻手动路径：全量标点打勾 + 任务完成态 */
     renderProgress();
+    renderAreas();
     buildCatalogPanel();
     updateCount();
     updateSaveBtnLabel();         /* 不 toast：自动同步按 5%/次 静默刷 */
@@ -4077,7 +4276,9 @@
         state.save = progress;
         state.saveVersion = parsed.version;
         state.worldXP = (TOTKSaveParser.calcWorldXP) ? TOTKSaveParser.calcWorldXP(parsed) : null;
-        saveJson(LS_SAVE, { version: parsed.version, progress: progress, worldXP: state.worldXP });
+        var locResM = (TOTKSaveParser.collectLocationsVisited) ? TOTKSaveParser.collectLocationsVisited(parsed) : null;
+        state.visitedLocations = locResM ? locResM.visitedHashes : [];
+        saveJson(LS_SAVE, { version: parsed.version, progress: progress, worldXP: state.worldXP, visitedLocations: state.visitedLocations });
         /* V1.8.0 M3: 可逐点映射类别（鸟望台/龙之泪/魔犹伊）以存档为准写入 state.done */
         applySavePointDone(parsed);
         applySaveSync();

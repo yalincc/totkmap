@@ -688,10 +688,8 @@ html[lang="en"] .progress-section.collapsed .progress-more::after { content: 'Ex
   display: flex;
   flex-direction: column;
   gap: 2px;
-  max-height: 40vh;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255,255,255,.14) transparent;
+  max-height: none;
+  overflow-y: visible;
 }
 .progress-list::-webkit-scrollbar { width: 3px; }
 .progress-list::-webkit-scrollbar-track { background: transparent; }
@@ -1108,7 +1106,7 @@ html[lang="en"] .progress-section.collapsed .progress-more::after { content: 'Ex
   .bottom-bar { left: 0; padding: 0 8px; gap: 6px; }
   .bar-btn { min-width: 0; padding: 4px 10px; font-size: 12px; }
   .cat-item .cat-name { max-width: 104px; }
-  .progress-list { max-height: 36vh; }
+  .progress-list { max-height: 36vh; overflow-y: auto; }
 }
 
 @media (max-width: 420px) {
@@ -2801,15 +2799,15 @@ path.area-cave-poly {
 
 .wxp-bar {
   width: 100%;
-  margin: 0 0 8px;
-  padding: 6px 10px 5px;
+  margin: 0 0 4px;
+  padding: 4px 9px;
   border-radius: 7px;
   background: linear-gradient(90deg, rgba(240, 208, 128, .12), rgba(76, 212, 242, .08));
   border: 1px solid rgba(240, 208, 128, .32);
   font-size: 12px;
   color: #e9efe9;
   cursor: pointer;
-  display: flex; flex-direction: column; gap: 5px;
+  display: flex; flex-direction: column; gap: 3px;
   text-align: left;
   transition: background .15s, border-color .15s;
 }
@@ -2944,3 +2942,49 @@ path.area-cave-poly {
   border-color: rgba(234, 194, 126, .45);
   color: #f3d79e;
 }
+
+/* ---- 地名发现统计与定位弹窗（#5 方案 A） ---- */
+.prog-row-clickable { cursor: pointer; }
+.prog-row-clickable:hover .pr-name { color: #eac27e; }
+.loc-toggle {
+  display: flex; align-items: center; gap: 6px; margin-top: 8px;
+  font-size: 12px; color: rgba(255,255,255,.82); cursor: pointer; user-select: none;
+}
+.loc-toggle input { accent-color: #eac27e; cursor: pointer; }
+.loc-dialog { max-width: 520px; width: min(94vw, 520px); }
+.loc-count-badge { font-size: 12px; color: rgba(255,255,255,.65); }
+.loc-controls { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 8px; }
+.loc-pills { display: flex; gap: 4px; flex-wrap: wrap; }
+.loc-pills button {
+  padding: 3px 9px; font-size: 12px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.06);
+  color: rgba(255,255,255,.8);
+}
+.loc-pills button.active {
+  background: rgba(234,194,126,.22); border-color: #eac27e; color: #ffe0a3;
+}
+.loc-search {
+  width: 100%; box-sizing: border-box; margin-bottom: 8px;
+  padding: 7px 10px; font-size: 13px; border-radius: 6px;
+  border: 1px solid rgba(255,255,255,.18); background: rgba(0,0,0,.3); color: #fff;
+}
+.loc-search:focus { outline: none; border-color: #eac27e; }
+.loc-list {
+  max-height: min(52vh, 420px); overflow-y: auto;
+  display: flex; flex-direction: column; gap: 3px;
+}
+.loc-item {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  padding: 7px 10px; border-radius: 6px; cursor: pointer; text-align: left;
+  border: 1px solid rgba(255,255,255,.07); background: rgba(255,255,255,.04);
+  color: #f3f3f3; font-size: 13px;
+}
+.loc-item:hover { background: rgba(234,194,126,.14); border-color: rgba(234,194,126,.35); }
+.loc-item.done { opacity: .68; }
+.loc-status { width: 14px; text-align: center; color: #eac27e; font-size: 12px; }
+.loc-item.done .loc-status { color: #7dffa0; }
+.loc-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.loc-layer { font-size: 11px; padding: 1px 6px; border-radius: 4px; background: rgba(255,255,255,.1); color: rgba(255,255,255,.8); }
+.loc-layer.ly-20 { background: rgba(120,200,255,.18); color: #9dd8ff; }
+.loc-layer.ly-19 { background: rgba(190,140,255,.18); color: #d5b4ff; }
+.loc-empty { padding: 20px; text-align: center; color: rgba(255,255,255,.5); font-size: 13px; }

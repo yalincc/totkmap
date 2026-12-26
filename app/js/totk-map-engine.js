@@ -948,8 +948,27 @@
       boxes.push([chosen[2], chosen[3], chosen[4], chosen[5]]);
       ctx.globalAlpha = (hitIconFallback ? 0.58 : 1.0) * areaAlphaBase;
       ctx.lineWidth = 3;
-      ctx.strokeText(a.name, chosen[0], chosen[1]);
-      ctx.fillText(a.name, chosen[0], chosen[1]);
+      if (a.unvisited) {
+        ctx.fillStyle = '#ffda85';
+        ctx.strokeStyle = '#3d2806';
+        ctx.strokeText(a.name, chosen[0], chosen[1]);
+        ctx.fillText(a.name, chosen[0], chosen[1]);
+        ctx.save();
+        ctx.beginPath();
+        ctx.setLineDash([3, 2]);
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = 'rgba(255, 218, 133, 0.78)';
+        var ulY = Math.round(chosen[1] + fs * 0.58) + 0.5;
+        ctx.moveTo(chosen[0] - tw / 2, ulY);
+        ctx.lineTo(chosen[0] + tw / 2, ulY);
+        ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = disp.areaColor || '#bfae68';
+        ctx.strokeStyle = '#3f3010';
+      } else {
+        ctx.strokeText(a.name, chosen[0], chosen[1]);
+        ctx.fillText(a.name, chosen[0], chosen[1]);
+      }
     }
     ctx.restore();
   };
