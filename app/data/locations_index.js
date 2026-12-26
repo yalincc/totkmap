@@ -105,8 +105,8 @@ window.TOTK_LOCATIONS_INDEX = [
   {
     "h": "0x5ad5be95",
     "id": "Revive_TreasureShop (Lucky Treasure Shop) - breaks Lurelin Village recovery quest",
-    "zh": "宝箱店",
-    "en": "Lucky Treasure Shop",
+    "zh": "宝箱店（沃托里村）",
+    "en": "Lucky Treasure Shop (Lurelin Village)",
     "lat": 3377.71,
     "lng": 2969.92,
     "layer": 18
@@ -204,37 +204,37 @@ window.TOTK_LOCATIONS_INDEX = [
   {
     "h": "0xce69eee8",
     "id": "Fairy_MapOpen_DressFairy_00 (Great Fairy Fountain)",
-    "zh": "大妖精之泉",
-    "en": "Great Fairy Fountain",
-    "lat": 1231.13,
-    "lng": -1556.87,
-    "layer": 18
-  },
-  {
-    "h": "0xe8c15c64",
-    "id": "Fairy_MapOpen_DressFairy_01 (Great Fairy Fountain)",
-    "zh": "大妖精之泉",
-    "en": "Great Fairy Fountain",
-    "lat": 1231.13,
-    "lng": -1556.87,
+    "zh": "大妖精之泉（蒂拉）",
+    "en": "Great Fairy Fountain (Tera)",
+    "lat": -1386.06,
+    "lng": 915.78,
     "layer": 18
   },
   {
     "h": "0x603bb97b",
     "id": "Fairy_MapOpen_DressFairy_02 (Great Fairy Fountain)",
-    "zh": "大妖精之泉",
-    "en": "Great Fairy Fountain",
-    "lat": 1231.13,
-    "lng": -1556.87,
+    "zh": "大妖精之泉（可秋拉）",
+    "en": "Great Fairy Fountain (Cotera)",
+    "lat": 2179.62,
+    "lng": 1767.72,
     "layer": 18
   },
   {
     "h": "0x95dfbc64",
     "id": "Fairy_MapOpen (Great Fairy Fountain)",
-    "zh": "大妖精之泉",
-    "en": "Great Fairy Fountain",
-    "lat": 1231.13,
-    "lng": -1556.87,
+    "zh": "大妖精之泉（弥佳）",
+    "en": "Great Fairy Fountain (Mija)",
+    "lat": -2989.19,
+    "lng": -1457.69,
+    "layer": 18
+  },
+  {
+    "h": "0xe8c15c64",
+    "id": "Fairy_MapOpen_DressFairy_01 (Great Fairy Fountain)",
+    "zh": "大妖精之泉（西莎）",
+    "en": "Great Fairy Fountain (Caesa)",
+    "lat": 1230.45,
+    "lng": -1555.22,
     "layer": 18
   },
   {
@@ -265,21 +265,12 @@ window.TOTK_LOCATIONS_INDEX = [
     "layer": 18
   },
   {
-    "h": "0xae38be8e",
-    "id": "IsAccessed_BatteryExchangeObj_FirstSkyIsland (Crystal Refinery)",
-    "zh": "电池制造机",
-    "en": "Crystal Refinery",
-    "lat": -191.85,
-    "lng": -219.2,
-    "layer": 18
-  },
-  {
     "h": "0x7669aaf8",
     "id": "IsAccessed_BatteryExchangeObj_BaseCamp (Crystal Refinery)",
-    "zh": "电池制造机",
-    "en": "Crystal Refinery",
-    "lat": -191.85,
-    "lng": -219.2,
+    "zh": "电池制造机（监视堡垒）",
+    "en": "Crystal Refinery (Lookout Landing)",
+    "lat": -193.64,
+    "lng": -216.61,
     "layer": 18
   },
   {
@@ -879,8 +870,8 @@ window.TOTK_LOCATIONS_INDEX = [
   {
     "h": "0x1a95a2c3",
     "id": "Revive_Restaurant (Restaurant) - breaks Lurelin Village recovery quest",
-    "zh": "料理店",
-    "en": "Restaurant",
+    "zh": "料理店（沃托里村）",
+    "en": "Restaurant (Lurelin Village)",
     "lat": 3409.98,
     "lng": 2895.14,
     "layer": 18
@@ -895,12 +886,120 @@ window.TOTK_LOCATIONS_INDEX = [
     "layer": 18
   },
   {
+    "h": "0x5a630ce5",
+    "id": "DragonTears05",
+    "zh": "龙之泪·记忆05：虚伪的臣服",
+    "en": "Dragon's Tear: 记忆05，虚伪的臣服",
+    "lat": 1699.69,
+    "lng": -3178.37,
+    "layer": 18
+  },
+  {
+    "h": "0x95eaf7f7",
+    "id": "DragonTears01",
+    "zh": "龙之泪·记忆1：此为何处",
+    "en": "Dragon's Tear: 记忆1：此为何处",
+    "lat": -966.09,
+    "lng": -1412.53,
+    "layer": 18
+  },
+  {
+    "h": "0x587df5b0",
+    "id": "DragonTears10",
+    "zh": "龙之泪·记忆10：国王的义务",
+    "en": "Dragon's Tear: 记忆10：国王的义务",
+    "lat": 2682.97,
+    "lng": -649.33,
+    "layer": 18
+  },
+  {
+    "h": "0x5279d33f",
+    "id": "DragonTears11",
+    "zh": "龙之泪·记忆11：穿越时间的大师之剑",
+    "en": "Dragon's Tear: 记忆11：穿越时间的大师之剑",
+    "lat": -2951.69,
+    "lng": 892.03,
+    "layer": 18
+  },
+  {
+    "h": "0xc595c991",
+    "id": "DragonTears12",
+    "zh": "龙之泪·记忆12：龙之泪",
+    "en": "Dragon's Tear: 记忆12：龙之泪",
+    "lat": -2144.09,
+    "lng": 4534.68,
+    "layer": 18
+  },
+  {
+    "h": "0xd8f6148f",
+    "id": "DragonTears02",
+    "zh": "龙之泪·记忆2：未知的世界",
+    "en": "Dragon's Tear: 记忆2：未知的世界",
+    "lat": -1888.54,
+    "lng": -2551.32,
+    "layer": 18
+  },
+  {
+    "h": "0xea112a5c",
+    "id": "DragonTears03",
+    "zh": "龙之泪·记忆3：米涅鲁的建议",
+    "en": "Dragon's Tear: 记忆3：米涅鲁的建议",
+    "lat": -737.59,
+    "lng": 1828.33,
+    "layer": 18
+  },
+  {
+    "h": "0x0ba4de99",
+    "id": "DragonTears04",
+    "zh": "龙之泪·记忆4：格鲁德族的猛攻",
+    "en": "Dragon's Tear: 记忆4：格鲁德族的猛攻",
+    "lat": 1309.22,
+    "lng": 694.63,
+    "layer": 18
+  },
+  {
+    "h": "0x2146bc12",
+    "id": "DragonTears06",
+    "zh": "龙之泪·记忆6：塞尔达与索尼娅",
+    "en": "Dragon's Tear: 记忆6：塞尔达与索尼娅",
+    "lat": 77.06,
+    "lng": -3096.33,
+    "layer": 18
+  },
+  {
+    "h": "0x9061714b",
+    "id": "DragonTears07",
+    "zh": "龙之泪·记忆7：索尼娅的悲剧",
+    "en": "Dragon's Tear: 记忆7：索尼娅的悲剧",
+    "lat": 3566.45,
+    "lng": 3325.73,
+    "layer": 18
+  },
+  {
+    "h": "0x7cc0375a",
+    "id": "DragonTears08",
+    "zh": "龙之泪·记忆8：魔王诞生",
+    "en": "Dragon's Tear: 记忆8：魔王诞生",
+    "lat": -3621.79,
+    "lng": -1863.69,
+    "layer": 18
+  },
+  {
+    "h": "0xa14c6ed1",
+    "id": "DragonTears09",
+    "zh": "龙之泪·记忆9：贤者的誓言",
+    "en": "Dragon's Tear: 记忆9：贤者的誓言",
+    "lat": 304.99,
+    "lng": 4467.7,
+    "layer": 18
+  },
+  {
     "h": "0xc1d11035",
     "id": "Revive_Inn (Inn) - breaks Lurelin Village recovery quest",
-    "zh": "旅馆",
-    "en": "Inn",
-    "lat": -508.53,
-    "lng": 3296.23,
+    "zh": "旅馆（沃托里村）",
+    "en": "Inn (Lurelin Village)",
+    "lat": 3432.95,
+    "lng": 2946.39,
     "layer": 18
   },
   {
@@ -1003,64 +1102,10 @@ window.TOTK_LOCATIONS_INDEX = [
     "layer": 18
   },
   {
-    "h": "0xc14ae332",
-    "id": "TwnObj_DemonStatue_B_01_GetUp (Bargainer Statue)",
-    "zh": "魔人像",
-    "en": "Bargainer Statue",
-    "lat": -155.25,
-    "lng": -251.26,
-    "layer": 18
-  },
-  {
     "h": "0xeb4316da",
     "id": "HaveKnownDemonStatue_00 (Bargainer Statue)",
-    "zh": "魔人像",
-    "en": "Bargainer Statue",
-    "lat": -155.25,
-    "lng": -251.26,
-    "layer": 18
-  },
-  {
-    "h": "0x11796a9c",
-    "id": "HaveKnownDemonStatue_01 (Bargainer Statue)",
-    "zh": "魔人像",
-    "en": "Bargainer Statue",
-    "lat": -155.25,
-    "lng": -251.26,
-    "layer": 18
-  },
-  {
-    "h": "0xb5972943",
-    "id": "HaveKnownDemonStatue_02 (Bargainer Statue)",
-    "zh": "魔人像",
-    "en": "Bargainer Statue",
-    "lat": -155.25,
-    "lng": -251.26,
-    "layer": 18
-  },
-  {
-    "h": "0x3bfe4eaa",
-    "id": "HaveKnownDemonStatue_03 (Bargainer Statue)",
-    "zh": "魔人像",
-    "en": "Bargainer Statue",
-    "lat": -155.25,
-    "lng": -251.26,
-    "layer": 18
-  },
-  {
-    "h": "0xc28f5e5b",
-    "id": "HaveKnownDemonStatue_04 (Bargainer Statue)",
-    "zh": "魔人像",
-    "en": "Bargainer Statue",
-    "lat": -155.25,
-    "lng": -251.26,
-    "layer": 18
-  },
-  {
-    "h": "0x6567c950",
-    "id": "HaveKnownDemonStatue_05 (Bargainer Statue)",
-    "zh": "魔人像",
-    "en": "Bargainer Statue",
+    "zh": "魔人像（监视堡垒）",
+    "en": "Bargainer Statue (Lookout Landing)",
     "lat": -155.25,
     "lng": -251.26,
     "layer": 18
@@ -1545,10 +1590,10 @@ window.TOTK_LOCATIONS_INDEX = [
   {
     "h": "0x646fdc72",
     "id": "BuildingMaterialsTutorial_Give (Mini Stable) - breaks Incomplete Stable quest",
-    "zh": "驿站分站",
-    "en": "Mini Stable",
-    "lat": 1663.96,
-    "lng": -1693.16,
+    "zh": "驿站分站（监视堡垒）",
+    "en": "Mini Stable (Lookout Landing)",
+    "lat": -48.43,
+    "lng": -247.3,
     "layer": 18
   },
   {
@@ -1630,114 +1675,6 @@ window.TOTK_LOCATIONS_INDEX = [
     "en": "Zonai Ruins",
     "lat": 2937.35,
     "lng": 889.86,
-    "layer": 18
-  },
-  {
-    "h": "0x95eaf7f7",
-    "id": "DragonTears01",
-    "zh": "DragonTears01",
-    "en": "DragonTears01",
-    "lat": -966.09,
-    "lng": -1412.53,
-    "layer": 18
-  },
-  {
-    "h": "0xd8f6148f",
-    "id": "DragonTears02",
-    "zh": "DragonTears02",
-    "en": "DragonTears02",
-    "lat": -1888.54,
-    "lng": -2551.32,
-    "layer": 18
-  },
-  {
-    "h": "0xea112a5c",
-    "id": "DragonTears03",
-    "zh": "DragonTears03",
-    "en": "DragonTears03",
-    "lat": -737.59,
-    "lng": 1828.33,
-    "layer": 18
-  },
-  {
-    "h": "0x0ba4de99",
-    "id": "DragonTears04",
-    "zh": "DragonTears04",
-    "en": "DragonTears04",
-    "lat": 1309.22,
-    "lng": 694.63,
-    "layer": 18
-  },
-  {
-    "h": "0x5a630ce5",
-    "id": "DragonTears05",
-    "zh": "DragonTears05",
-    "en": "DragonTears05",
-    "lat": 1699.69,
-    "lng": -3178.37,
-    "layer": 18
-  },
-  {
-    "h": "0x2146bc12",
-    "id": "DragonTears06",
-    "zh": "DragonTears06",
-    "en": "DragonTears06",
-    "lat": 77.06,
-    "lng": -3096.33,
-    "layer": 18
-  },
-  {
-    "h": "0x9061714b",
-    "id": "DragonTears07",
-    "zh": "DragonTears07",
-    "en": "DragonTears07",
-    "lat": 3566.45,
-    "lng": 3325.73,
-    "layer": 18
-  },
-  {
-    "h": "0x7cc0375a",
-    "id": "DragonTears08",
-    "zh": "DragonTears08",
-    "en": "DragonTears08",
-    "lat": -3621.79,
-    "lng": -1863.69,
-    "layer": 18
-  },
-  {
-    "h": "0xa14c6ed1",
-    "id": "DragonTears09",
-    "zh": "DragonTears09",
-    "en": "DragonTears09",
-    "lat": 304.99,
-    "lng": 4467.7,
-    "layer": 18
-  },
-  {
-    "h": "0x587df5b0",
-    "id": "DragonTears10",
-    "zh": "DragonTears10",
-    "en": "DragonTears10",
-    "lat": 2682.97,
-    "lng": -649.33,
-    "layer": 18
-  },
-  {
-    "h": "0x5279d33f",
-    "id": "DragonTears11",
-    "zh": "DragonTears11",
-    "en": "DragonTears11",
-    "lat": -2951.69,
-    "lng": 892.03,
-    "layer": 18
-  },
-  {
-    "h": "0xc595c991",
-    "id": "DragonTears12",
-    "zh": "DragonTears12",
-    "en": "DragonTears12",
-    "lat": -2144.09,
-    "lng": 4534.68,
     "layer": 18
   },
   {
@@ -1846,6 +1783,15 @@ window.TOTK_LOCATIONS_INDEX = [
     "en": "Great Sky Island",
     "lat": 1259.85,
     "lng": 394.48,
+    "layer": 20
+  },
+  {
+    "h": "0xae38be8e",
+    "id": "IsAccessed_BatteryExchangeObj_FirstSkyIsland (Crystal Refinery)",
+    "zh": "电池制造机（初始空岛）",
+    "en": "Crystal Refinery (Great Sky Island)",
+    "lat": 1651.39,
+    "lng": 359.9,
     "layer": 20
   },
   {
@@ -2071,6 +2017,15 @@ window.TOTK_LOCATIONS_INDEX = [
     "en": "Floating Scales Island",
     "lat": -535.53,
     "lng": 4077.06,
+    "layer": 20
+  },
+  {
+    "h": "0x271d7767",
+    "id": "HaveTalked.Npc_Zonau_Golem_Servant_FirstIsland_21 (Forge Construct)",
+    "zh": "制炼魔像（初始空岛）",
+    "en": "Forge Construct (Great Sky Island)",
+    "lat": 1687.07,
+    "lng": 470.89,
     "layer": 20
   },
   {
@@ -2650,6 +2605,60 @@ window.TOTK_LOCATIONS_INDEX = [
     "layer": 19
   },
   {
+    "h": "0x11796a9c",
+    "id": "HaveKnownDemonStatue_01 (Bargainer Statue)",
+    "zh": "魔人像（平原）",
+    "en": "Bargainer Statue (Plains)",
+    "lat": 844.97,
+    "lng": 446.47,
+    "layer": 19
+  },
+  {
+    "h": "0xc28f5e5b",
+    "id": "HaveKnownDemonStatue_04 (Bargainer Statue)",
+    "zh": "魔人像（深渊）",
+    "en": "Bargainer Statue (Deep)",
+    "lat": 2382.94,
+    "lng": 879.6,
+    "layer": 19
+  },
+  {
+    "h": "0xb5972943",
+    "id": "HaveKnownDemonStatue_02 (Bargainer Statue)",
+    "zh": "魔人像（峡谷）",
+    "en": "Bargainer Statue (Canyon)",
+    "lat": 1350.44,
+    "lng": 3850.24,
+    "layer": 19
+  },
+  {
+    "h": "0x3bfe4eaa",
+    "id": "HaveKnownDemonStatue_03 (Bargainer Statue)",
+    "zh": "魔人像（悬崖）",
+    "en": "Bargainer Statue (Cliff)",
+    "lat": -2677.87,
+    "lng": -1046.01,
+    "layer": 19
+  },
+  {
+    "h": "0x6567c950",
+    "id": "HaveKnownDemonStatue_05 (Bargainer Statue)",
+    "zh": "魔人像（源泉）",
+    "en": "Bargainer Statue (Wellspring)",
+    "lat": -2580.81,
+    "lng": 3731.69,
+    "layer": 19
+  },
+  {
+    "h": "0xc14ae332",
+    "id": "TwnObj_DemonStatue_B_01_GetUp (Bargainer Statue)",
+    "zh": "魔人像（中央大废矿）",
+    "en": "Bargainer Statue (Great Abandoned Central Mine)",
+    "lat": 1888.15,
+    "lng": -763.59,
+    "layer": 19
+  },
+  {
     "h": "0x90debd15",
     "id": "ZonauCentralShrine",
     "zh": "魔像制造房",
@@ -2884,102 +2893,93 @@ window.TOTK_LOCATIONS_INDEX = [
     "layer": 19
   },
   {
-    "h": "0x271d7767",
-    "id": "HaveTalked.Npc_Zonau_Golem_Servant_FirstIsland_21 (Forge Construct)",
-    "zh": "制炼魔像",
-    "en": "Forge Construct",
-    "lat": 1935.36,
-    "lng": -856.23,
+    "h": "0x8c7f44ad",
+    "id": "IsActivated_Minus0016_NPCZonauGolem (Forge Construct)",
+    "zh": "制炼魔像（奥尔汀废矿）",
+    "en": "Forge Construct (Abandoned Eldin Mine)",
+    "lat": -2382.35,
+    "lng": 1698.34,
     "layer": 19
   },
   {
     "h": "0x0d2be416",
     "id": "IsActivated_Minus0012_NPCZonauGolem (Forge Construct)",
-    "zh": "制炼魔像",
-    "en": "Forge Construct",
-    "lat": 1935.36,
-    "lng": -856.23,
-    "layer": 19
-  },
-  {
-    "h": "0xb3131cb8",
-    "id": "IsActivated_Minus0013_NPCZonauGolem (Forge Construct)",
-    "zh": "制炼魔像",
-    "en": "Forge Construct",
-    "lat": 1935.36,
-    "lng": -856.23,
-    "layer": 19
-  },
-  {
-    "h": "0x8640e042",
-    "id": "IsActivated_Minus0014_NPCZonauGolem (Forge Construct)",
-    "zh": "制炼魔像",
-    "en": "Forge Construct",
-    "lat": 1935.36,
-    "lng": -856.23,
-    "layer": 19
-  },
-  {
-    "h": "0xe9f8d8a5",
-    "id": "IsActivated_Minus0015_NPCZonauGolem (Forge Construct)",
-    "zh": "制炼魔像",
-    "en": "Forge Construct",
-    "lat": 1935.36,
-    "lng": -856.23,
-    "layer": 19
-  },
-  {
-    "h": "0x8c7f44ad",
-    "id": "IsActivated_Minus0016_NPCZonauGolem (Forge Construct)",
-    "zh": "制炼魔像",
-    "en": "Forge Construct",
-    "lat": 1935.36,
-    "lng": -856.23,
-    "layer": 19
-  },
-  {
-    "h": "0xfb6c9086",
-    "id": "IsActivated_Minus0017_NPCZonauGolem (Forge Construct)",
-    "zh": "制炼魔像",
-    "en": "Forge Construct",
-    "lat": 1935.36,
-    "lng": -856.23,
-    "layer": 19
-  },
-  {
-    "h": "0xf465d65b",
-    "id": "IsActivated_Minus0018_NPCZonauGolem (Forge Construct)",
-    "zh": "制炼魔像",
-    "en": "Forge Construct",
-    "lat": 1935.36,
-    "lng": -856.23,
+    "zh": "制炼魔像（格鲁德废矿）",
+    "en": "Forge Construct (Abandoned Gerudo Mine)",
+    "lat": 2961.42,
+    "lng": -3809.86,
     "layer": 19
   },
   {
     "h": "0x9dc92f29",
     "id": "IsActivated_Minus0019_NPCZonauGolem (Forge Construct)",
-    "zh": "制炼魔像",
-    "en": "Forge Construct",
-    "lat": 1935.36,
-    "lng": -856.23,
+    "zh": "制炼魔像（哈特诺废矿）",
+    "en": "Forge Construct (Abandoned Hateno Mine)",
+    "lat": 2184.79,
+    "lng": 3526.4,
+    "layer": 19
+  },
+  {
+    "h": "0xe9f8d8a5",
+    "id": "IsActivated_Minus0015_NPCZonauGolem (Forge Construct)",
+    "zh": "制炼魔像（海布拉废矿）",
+    "en": "Forge Construct (Abandoned Hebra Mine)",
+    "lat": -1917.68,
+    "lng": -3463.55,
+    "layer": 19
+  },
+  {
+    "h": "0xf465d65b",
+    "id": "IsActivated_Minus0018_NPCZonauGolem (Forge Construct)",
+    "zh": "制炼魔像（卡卡利科废矿）",
+    "en": "Forge Construct (Abandoned Kakariko Mine)",
+    "lat": 1178.51,
+    "lng": 1766.76,
+    "layer": 19
+  },
+  {
+    "h": "0xb3131cb8",
+    "id": "IsActivated_Minus0013_NPCZonauGolem (Forge Construct)",
+    "zh": "制炼魔像（卡拉卡拉废矿）",
+    "en": "Forge Construct (Abandoned Kara Kara Mine)",
+    "lat": 2515.45,
+    "lng": -3189.82,
+    "layer": 19
+  },
+  {
+    "h": "0x8640e042",
+    "id": "IsActivated_Minus0014_NPCZonauGolem (Forge Construct)",
+    "zh": "制炼魔像（拉聂尔废矿）",
+    "en": "Forge Construct (Abandoned Lanayru Mine)",
+    "lat": -556.43,
+    "lng": 3243.35,
     "layer": 19
   },
   {
     "h": "0x179d880d",
     "id": "IsActivated_Minus0020_NPCZonauGolem (Forge Construct)",
-    "zh": "制炼魔像",
-    "en": "Forge Construct",
-    "lat": 1935.36,
-    "lng": -856.23,
+    "zh": "制炼魔像（沃托里废矿）",
+    "en": "Forge Construct (Abandoned Lurelin Mine)",
+    "lat": 3379.16,
+    "lng": 2953.3,
+    "layer": 19
+  },
+  {
+    "h": "0xfb6c9086",
+    "id": "IsActivated_Minus0017_NPCZonauGolem (Forge Construct)",
+    "zh": "制炼魔像（一始废矿）",
+    "en": "Forge Construct (Abandoned Tarrey Mine)",
+    "lat": -1556.59,
+    "lng": 3957.4,
     "layer": 19
   },
   {
     "h": "0xe5c46072",
     "id": "IsActivated_Minus0026_NPCZonauGolem (Forge Construct)",
-    "zh": "制炼魔像",
-    "en": "Forge Construct",
-    "lat": 1935.36,
-    "lng": -856.23,
+    "zh": "制炼魔像（中央大废矿）",
+    "en": "Forge Construct (Great Abandoned Central Mine)",
+    "lat": 1934.92,
+    "lng": -856.63,
     "layer": 19
   },
   {

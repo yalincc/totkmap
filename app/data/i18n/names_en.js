@@ -3106,5 +3106,12 @@ window.TOTK_NAMES_EN = {
   "料理魔像": "Culinary Construct",
   "猎人魔像": "Ranger Construct",
   "米涅鲁": "Mineru",
-  "破魔之根": "Lightroot"
+  "破魔之根": "Lightroot",
+  "哈特尔地底": "Necluda Depths",
+  "奥尔汀地底": "Eldin Depths",
+  "拉聂尔地底": "Lanayru Depths",
+  "格鲁德地底": "Gerudo Depths",
+  "海布拉地底": "Hebra Depths",
+  "费罗尼地底": "Faron Depths",
+  "阿卡莱地底": "Akkala Depths"
 };

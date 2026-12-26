@@ -1113,30 +1113,27 @@
     try { localStorage.setItem(LS_LOC_HL, on ? '1' : '0'); } catch (e) {}
   }
 
-  /* 预计算 locations_index(336) -> areas.js(875) 的索引映射（同层精确名优先，其次 250m 近邻） */
+  /* 预计算 locations_index(336) -> areas.js 的索引映射（仅同层精确名匹配，同名多点取距坐标最近且 <=300m） */
   function getLocAreaMatches() {
     if (_locAreaMatchCache) return _locAreaMatchCache;
     var locs = window.TOTK_LOCATIONS_INDEX || [];
     var m = {};
+    var bestDistByArea = {};
     if (!locs.length || !AREAS || !AREAS.length) return m;
     for (var i = 0; i < locs.length; i++) {
       var l = locs[i];
-      var found = -1;
+      var found = -1, bestD = 300;
       for (var j = 0; j < AREAS.length; j++) {
         var a = AREAS[j];
-        if (a.layer === l.layer && a.name === l.zh) { found = j; break; }
+        if (a.layer !== l.layer || a.name !== l.zh) continue;
+        var dx = a.x - l.lat, dy = a.y - l.lng;
+        var d = Math.sqrt(dx * dx + dy * dy);
+        if (d < bestD) { bestD = d; found = j; }
       }
-      if (found < 0) {
-        var bestD = 250;
-        for (var k = 0; k < AREAS.length; k++) {
-          var b = AREAS[k];
-          if (b.layer !== l.layer) continue;
-          var dx = b.x - l.lat, dy = b.y - l.lng;
-          var d = Math.sqrt(dx * dx + dy * dy);
-          if (d < bestD) { bestD = d; found = k; }
-        }
+      if (found >= 0 && (bestDistByArea[found] === undefined || bestD < bestDistByArea[found])) {
+        bestDistByArea[found] = bestD;
+        m[found] = l.h;
       }
-      if (found >= 0) m[found] = l.h;
     }
     _locAreaMatchCache = m;
     return m;
