@@ -24,12 +24,14 @@
     var DEF = {
       iconSize: 26, dotSize: 24, dotColor: '#ff3b3b', dotAlpha: 0.7,
       doneMode: 'default', hideDoneTypes: Object.assign({}, DEF_HIDE_TYPES),
-      trailShow: true          /* V2.6.0：玩家移动轨迹（显示 / 隐藏 / 清除，对齐 BOTWmap v1.7.2） */
+      trailShow: true,         /* V2.6.0：玩家移动轨迹（显示 / 隐藏 / 清除，对齐 BOTWmap v1.7.2） */
+      showRegionPct: true      /* 原神风区域地图探索度标签（地上 8 大地区 + 天空 8 大空域） */
     };
     var RESET = {
       iconSize: 26, dotSize: 28, dotColor: '#ff3b3b', dotAlpha: 1,
       doneMode: 'default', hideDoneTypes: Object.assign({}, DEF_HIDE_TYPES),
-      trailShow: true
+      trailShow: true,
+      showRegionPct: true
     };
     var s = Object.assign({}, DEF);
     try {
@@ -52,7 +54,8 @@
       s._rev = (s._rev || 0) + 1; // live.js 据此感知设置变化强制重建红点图标（修 F5 才生效问题）
       try { localStorage.setItem('totkmap.settings.v1', JSON.stringify({
         iconSize: s.iconSize, dotSize: s.dotSize, dotColor: s.dotColor, dotAlpha: s.dotAlpha,
-        doneMode: s.doneMode, hideDoneTypes: s.hideDoneTypes, trailShow: s.trailShow !== false
+        doneMode: s.doneMode, hideDoneTypes: s.hideDoneTypes, trailShow: s.trailShow !== false,
+        showRegionPct: s.showRegionPct !== false
       })); } catch (e) {}
       if (typeof window._totkNotifyUiPrefs === 'function') window._totkNotifyUiPrefs();
     };
@@ -444,6 +447,7 @@
     rebuildMergedDone();
     saveDone(pushRemote !== false);
     renderMarkers();
+    renderAreas();
     if (window.KorokLayer && window.KorokLayer.render) window.KorokLayer.render();
     buildCatalogPanel();
     updateCount();
@@ -1138,6 +1142,33 @@
     return m;
   }
 
+  /* ---------------- 区域探索度统计（口径 A：不含宝箱，双倍克洛格按对计 1） ---------------- */
+  function computeRegionExploreStats() {
+    var idx = window.TOTK_REGION_EXPLORE_INDEX;
+    if (!idx || !idx.areaToRegion || !idx.regions) return null;
+    var hasProgress = !!(state.save || (Array.isArray(state.visitedLocations) && state.visitedLocations.length > 0) || Object.keys(state.done || {}).length > 0);
+    if (!hasProgress) return null;
+    var visitedSet = new Set(Array.isArray(state.visitedLocations) ? state.visitedLocations : []);
+    var stats = {};
+    var prefix = state.layer + ':';
+    for (var rk in idx.regions) {
+      if (rk.indexOf(prefix) !== 0) continue;
+      var bucket = idx.regions[rk];
+      var mArr = bucket.m || [];
+      var lArr = bucket.l || [];
+      var done = 0, total = mArr.length + lArr.length;
+      for (var mi = 0; mi < mArr.length; mi++) {
+        if (state.done && state.done[mArr[mi]]) done++;
+      }
+      for (var li = 0; li < lArr.length; li++) {
+        if (visitedSet.has(lArr[li])) done++;
+      }
+      var pct = total > 0 ? Math.round((done / total) * 1000) / 10 : 0;
+      stats[rk] = { done: done, total: total, pct: pct };
+    }
+    return stats;
+  }
+
   /* ---------------- 区域名 ---------------- */
   function renderAreas() {
     state.areaMarks.forEach(function (a) { map.removeLayer(a.mk); });
@@ -1147,6 +1178,10 @@
       var hlActive = isLocHighlightOn() && Array.isArray(state.visitedLocations) && state.visitedLocations.length > 0 && state.visitedLocations.length < ((window.TOTK_LOCATIONS_INDEX && window.TOTK_LOCATIONS_INDEX.length) || 336);
       var visitedSet = hlActive ? new Set(state.visitedLocations) : null;
       var areaMatch = hlActive ? getLocAreaMatches() : null;
+      var regIdx = window.TOTK_REGION_EXPLORE_INDEX;
+      var showRegPct = SETTINGS.showRegionPct !== false;
+      var regStats = (showRegPct && regIdx) ? computeRegionExploreStats() : null;
+      var isEn = window.I18N && window.I18N.getLang() === 'en';
       for (var i = 0; i < AREAS.length; i++) {
         var a = AREAS[i];
         if (a.layer !== state.layer || !a.name) continue;
@@ -1154,7 +1189,17 @@
         var aName = window.I18N ? (window.I18N.nameOf(a.name) || a.name) : a.name;
         var locHash = areaMatch ? areaMatch[i] : null;
         var isUnvisited = !!(locHash && visitedSet && !visitedSet.has(locHash));
-        list.push({ x: a.x, y: a.y, name: aName, vis: vis, size: a.size || 14, prio: a.prio || 5, unvisited: isUnvisited });
+        var item = { x: a.x, y: a.y, name: aName, vis: vis, size: a.size || 14, prio: a.prio || 5, unvisited: isUnvisited };
+        if (regStats && regIdx && regIdx.areaToRegion) {
+          var rk = regIdx.areaToRegion[String(a.id)];
+          var st = rk ? regStats[rk] : null;
+          if (st && st.total > 0) {
+            var pctStr = (st.pct === Math.floor(st.pct)) ? String(st.pct) : st.pct.toFixed(1);
+            item.subText = isEn ? (pctStr + '%') : ('探索度 ' + pctStr + '%');
+            item.subFull = st.done >= st.total;
+          }
+        }
+        list.push(item);
       }
       map.setAreaLabels(list);
       if (map._rebuildStaticCache) { map._rebuildStaticCache(); map._scheduleRender && map._scheduleRender(); }
@@ -2644,6 +2689,7 @@
     if ($('toggleNames')) $('toggleNames').classList.toggle('cur', state.showNames);
     if ($('setPillNames')) $('setPillNames').classList.toggle('on', !!state.showNames);
     if ($('setPillTaskNames')) $('setPillTaskNames').classList.toggle('on', !!state.showTaskNames);
+    if ($('setPillRegionPct')) $('setPillRegionPct').classList.toggle('on', SETTINGS.showRegionPct !== false);
   }
   if ($('toggleNames')) {
     $('toggleNames').addEventListener('click', function (e) {
@@ -2672,6 +2718,14 @@
       saveJson(LS_TASK_NAMES, state.showTaskNames);
       refreshLabels();
       notifyUiPrefsChanged();
+    });
+  }
+  if ($('setPillRegionPct')) {
+    $('setPillRegionPct').addEventListener('click', function () {
+      SETTINGS.showRegionPct = SETTINGS.showRegionPct === false;
+      SETTINGS.save();
+      syncNameSwitchUI();
+      renderAreas();
     });
   }
 
@@ -3175,6 +3229,8 @@
       state.showTaskNames = false;
       saveJson(LS_NAMES, true);
       saveJson(LS_TASK_NAMES, false);
+      syncNameSwitchUI();
+      renderAreas();
       syncNameSwitchUI();
       refreshLabels();
       iconCache = {};
@@ -4178,6 +4234,7 @@
     buildCatalogPanel();
     updateCount();
     renderProgress();
+    renderAreas();
     if (!silent) {
       toast(state.save
         ? '<b>存档已同步：</b>' + (state.saveVersion || '') + '，共 ' + Object.keys(state.save).length + ' 类完成数'
@@ -4475,6 +4532,7 @@
     rebuildMergedDone();
     saveDone(false);
     renderMarkers();
+    renderAreas();
     if (window.KorokLayer && window.KorokLayer.render) window.KorokLayer.render();
     buildCatalogPanel();
     updateCount();

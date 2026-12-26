@@ -9,6 +9,7 @@ window.TOTK_I18N.en = {
   "app.showTaskNames": "Task Names",
   "settings.mapDisplay": "Map Display",
   "app.areaOutline": "Outlines",
+  "app.regionExplorePct": "Region Progress",
   "layer.sky": "Sky",
   "layer.surface": "Surface",
   "layer.depths": "Depths",

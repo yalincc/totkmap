@@ -311,3 +311,73 @@ func TestCompareSemVer(t *testing.T) {
 		}
 	}
 }
+
+func TestTilesIncompleteTriggersRedownload(t *testing.T) {
+	dir := t.TempDir()
+	appDir := filepath.Join(dir, "app")
+	writeFile(t, filepath.Join(appDir, "index.html"), "<html></html>")
+	writeFile(t, filepath.Join(appDir, "tiles_obj", "ground", "5", "0_0.webp"), "g")
+	writeFile(t, filepath.Join(appDir, "tiles_obj", "sky", "5", "0_0.webp"), "s")
+	writeFile(t, filepath.Join(appDir, "tiles_obj", "depths", "5", "0_0.webp"), "d")
+
+	hits := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/tiles.zip" {
+			hits++
+			http.Error(w, "stop after trigger", http.StatusInternalServerError)
+			return
+		}
+		http.NotFound(w, r)
+	}))
+	defer srv.Close()
+
+	a := testApp(t, dir)
+	upd.mu.Lock()
+	upd.busy = false
+	upd.man = &updManifest{
+		Schema: 1,
+		Map:    &updSection{Version: "V3.1.6"},
+		Tiles: &updTiles{
+			Version:           "v1",
+			URL:               srv.URL + "/tiles.zip",
+			SHA256:            strings.Repeat("a", 64),
+			Size:              100,
+			Count:             10,
+			UncompressedBytes: 1000,
+		},
+	}
+	upd.tilesIncomplete = true
+	upd.localTilesCount = 3
+	upd.tilesExpectedCount = 10
+	upd.mu.Unlock()
+	defer func() {
+		upd.mu.Lock()
+		upd.man = nil
+		upd.busy = false
+		upd.tilesIncomplete = false
+		upd.localTilesCount = 0
+		upd.tilesExpectedCount = 0
+		upd.phase = "idle"
+		upd.errMsg = ""
+		upd.mu.Unlock()
+	}()
+
+	st := a.UpdateState()
+	if st["tilesIncomplete"] != true {
+		t.Fatalf("expected tilesIncomplete=true, got %v", st["tilesIncomplete"])
+	}
+	res := a.UpdateStart("map")
+	if res["ok"] != true {
+		t.Fatalf("expected UpdateStart(map) ok=true, got %v", res)
+	}
+	deadline := time.Now().Add(5 * time.Second)
+	for time.Now().Before(deadline) {
+		if s2 := a.UpdateState(); s2["busy"] == false {
+			break
+		}
+		time.Sleep(30 * time.Millisecond)
+	}
+	if hits != 1 {
+		t.Fatalf("expected tiles.zip download to be triggered once, hits=%d", hits)
+	}
+}

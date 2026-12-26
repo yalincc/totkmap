@@ -91,7 +91,7 @@ const props = defineProps({ modelTab: { type: String, default: 'logs' } })
 const tab = ref(props.modelTab)
 watch(() => props.modelTab, v => { tab.value = v })
 watch(tab, v => {
-  if (v === 'update' && !core.upd.checkedAt && !core.upd.busy) {
+  if (v === 'updates' && !core.upd.checkedAt && !core.upd.busy) {
     core.checkUpdates().catch(() => {})
   }
 })
@@ -327,7 +327,7 @@ const netDetail = computed(() => {
 })
 let stopUpdWatch = null
 
-const hasUpdate = computed(() => !!(core.upd.navReady || core.upd.mapReady))
+const hasUpdate = computed(() => !!(core.upd.navReady || core.upd.mapReady || core.upd.tilesIncomplete))
 const updBusy = computed(() => core.upd.busy)
 const updPct = computed(() => {
   const t = core.upd.bytesTotal || 0
@@ -351,6 +351,7 @@ const updText = computed(() => {
 })
 const navPendingRestart = computed(() => !!(core.upd.pendingRestart && core.upd.kind !== 'map'))
 const mapPendingRestart = computed(() => !!(core.upd.pendingRestart && core.upd.kind === 'map'))
+const mapTilesBad = computed(() => !!(core.upd.tilesIncomplete && !mapPendingRestart.value))
 const navPill = computed(() => {
   const u = core.upd
   const cur = u.navLocal || core.version.value || ''
@@ -361,6 +362,9 @@ const navPill = computed(() => {
 const mapPill = computed(() => {
   const u = core.upd
   if (mapPendingRestart.value) return `${u.mapVersion || '已下载'}（重启生效）`
+  if (mapTilesBad.value) {
+    return u.tilesExpectedCount ? `不完整 (${u.localTilesCount}/${u.tilesExpectedCount})` : '不完整'
+  }
   if (!u.tilesInstalled) return '未安装'
   if (u.mapReady && u.mapVersion) {
     return `${u.mapLocal || '已安装'} → ${u.mapVersion}`
@@ -370,6 +374,10 @@ const mapPill = computed(() => {
 const mapDesc = computed(() => {
   const u = core.upd
   if (u.kind === 'map') return updText.value
+  if (mapTilesBad.value) {
+    const detail = u.tilesExpectedCount ? `（仅 ${u.localTilesCount}/${u.tilesExpectedCount} 张瓦片）` : ''
+    return `离线地图不完整${detail}，建议点「重新下载」修复，或删除 app/tiles_obj 后重装`
+  }
   if (!u.tilesInstalled) {
     if (u.mapCanInstall) {
       const sz = u.mapInstallBytes ? `约 ${fmtMB(u.mapInstallBytes)}，` : ''
@@ -719,19 +727,20 @@ function copyText(t) {
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l-6 3V6l6-3 6 3 6-3v15l-6 3-6-3z" /><path d="M9 3v15M15 6v15" /></svg>
               </span>
               <div class="card-headtext">
-                <div class="card-title">离线地图包 <span class="ver-pill mono" :class="{ new: core.upd.mapReady || mapPendingRestart }">{{ mapPill }}</span><button v-if="!core.upd.tilesInstalled && core.upd.mapCanInstall && !mapPendingRestart" class="ver-pill new pill-act" :disabled="updBusy" @click="doUpdate('map')">下载安装</button></div>
+                <div class="card-title">离线地图包 <span class="ver-pill mono" :class="{ bad: mapTilesBad, new: !mapTilesBad && (core.upd.mapReady || mapPendingRestart) }">{{ mapPill }}</span><button v-if="!core.upd.tilesInstalled && core.upd.mapCanInstall && !mapPendingRestart" class="ver-pill new pill-act" :disabled="updBusy" @click="doUpdate('map')">下载安装</button></div>
               </div>
               <span class="act-leader"></span>
               <div class="card-actions">
                 <button v-if="mapNotes.length" class="text-link" @click="openNotes('map')">更新内容</button>
                 <button v-if="mapPendingRestart && !updBusy" class="sm-btn primary act-btn" @click="restartNow">立即重启</button>
+                <button v-else-if="mapTilesBad" class="sm-btn primary act-btn" :disabled="updBusy" @click="doUpdate('map')">重新下载</button>
                 <button v-else-if="!core.upd.tilesInstalled" class="sm-btn act-btn" disabled>检查更新</button>
                 <button v-else-if="core.upd.mapReady" class="sm-btn primary act-btn" :disabled="updBusy" @click="doUpdate('map')">立即更新</button>
                 <button v-else-if="mapChecked" class="sm-btn act-btn" disabled>已是最新</button>
                 <button v-else class="sm-btn act-btn" :disabled="updBusy" @click="checkUpd">检查更新</button>
               </div>
             </div>
-            <div class="upd-desc">{{ mapDesc }}</div>
+            <div class="upd-desc" :class="{ bad: mapTilesBad && core.upd.kind !== 'map' }">{{ mapDesc }}</div>
             <div class="pad">
               <div class="prog-track" :class="{ on: updBusy && core.upd.kind === 'map' }">
                 <div class="prog-fill" :style="{ width: (updBusy && core.upd.kind === 'map' ? updPct : 0) + '%' }"></div>

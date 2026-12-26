@@ -9,6 +9,7 @@ window.TOTK_I18N.zh = {
   "app.showTaskNames": "显示任务名",
   "settings.mapDisplay": "地图显示",
   "app.areaOutline": "地区轮廓",
+  "app.regionExplorePct": "区域探索度",
   "layer.sky": "天空",
   "layer.surface": "地上",
   "layer.depths": "地下",

@@ -408,6 +408,7 @@
     .ver-pill.pill-act:hover:not(:disabled) { filter: brightness(0.94); }
     .ver-pill.pill-act:disabled { opacity: .55; cursor: not-allowed; }
     .ver-pill.ok { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+    .ver-pill.bad { background: var(--danger-soft); color: var(--danger); border-color: var(--danger-border); }
 
     .field {
       width: 100%; height: 28px; padding: 0 8px; border: 1px solid var(--border-strong); border-radius: 7px;
@@ -527,6 +528,7 @@
     /* 更新卡片说明文字单独第二行，不截断 */
     /* 说明文字对齐标题文字（缩进到图标右侧 45px，与按钮行一致），行距收紧 */
     .upd-desc { padding: 2px 12px 6px 45px; font-size: var(--fs-xs); color: var(--text-muted); line-height: 1.35; white-space: normal; }
+    .upd-desc.bad { color: var(--danger); }
     /* 更新 tab：压紧卡片头部与说明行，目标最小窗口一屏放下不出现滚动条 */
     .upd-pane .card { margin-bottom: 5px; }
     .upd-pane .card-head { min-height: 24px; padding: 3px 12px; }

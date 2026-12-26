@@ -605,7 +605,7 @@ func (a *App) UpdateStart(kind string) map[string]any {
 	var tilesToDownload *updTiles
 	if kind == "map" {
 		sec, root = upd.man.Map, a.mapRoot()
-		if !hasLocalTiles(root) {
+		if !hasLocalTiles(root) || upd.tilesIncomplete {
 			t := upd.man.Tiles
 			if t == nil || t.URL == "" {
 				upd.mu.Unlock()

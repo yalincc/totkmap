@@ -928,11 +928,22 @@
       var fs = Math.round(Math.max(10, a.size * (0.5 + z * 0.13) * areaScale));
       ctx.font = '600 ' + fs + 'px "PingFang SC","Microsoft YaHei","SimSun",sans-serif';
       var tw = ctx.measureText(a.name).width;
-      var hw = tw / 2 + 4, hh = fs / 2 + 2;
+      var hasSub = !!a.subText;
+      var subFs = hasSub ? Math.max(10, Math.round(fs * 0.6)) : 0;
+      var subGap = hasSub ? Math.round(fs * 0.92) : 0;
+      var subTw = 0;
+      if (hasSub) {
+        ctx.font = '600 ' + subFs + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+        subTw = ctx.measureText(a.subText).width;
+        ctx.font = '600 ' + fs + 'px "PingFang SC","Microsoft YaHei","SimSun",sans-serif';
+      }
+      var hw = Math.max(tw, subTw) / 2 + 4;
+      var hhTop = fs / 2 + 2;
+      var hhBot = hasSub ? (subGap + subFs / 2 + 2) : (fs / 2 + 2);
       var chosen = null, hitIconFallback = false;
       for (var oi = 0; oi < offsets.length; oi++) {
         var ox = c.x + offsets[oi][0], oy = c.y + offsets[oi][1];
-        var bx1 = ox - hw, by1 = oy - hh, bx2 = ox + hw, by2 = oy + hh;
+        var bx1 = ox - hw, by1 = oy - hhTop, bx2 = ox + hw, by2 = oy + hhBot;
         if (overlapsAny(bx1, by1, bx2, by2, boxes)) continue;
         if (!overlapsAny(bx1, by1, bx2, by2, icons)) {
           chosen = [ox, oy, bx1, by1, bx2, by2];
@@ -940,7 +951,7 @@
         }
       }
       if (!chosen) {
-        var fx1 = c.x - hw, fy1 = c.y - hh, fx2 = c.x + hw, fy2 = c.y + hh;
+        var fx1 = c.x - hw, fy1 = c.y - hhTop, fx2 = c.x + hw, fy2 = c.y + hhBot;
         if (overlapsAny(fx1, fy1, fx2, fy2, boxes)) continue;
         chosen = [c.x, c.y, fx1, fy1, fx2, fy2];
         hitIconFallback = true;
@@ -968,6 +979,16 @@
       } else {
         ctx.strokeText(a.name, chosen[0], chosen[1]);
         ctx.fillText(a.name, chosen[0], chosen[1]);
+      }
+      if (hasSub) {
+        ctx.save();
+        ctx.font = '600 ' + subFs + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+        ctx.lineWidth = 2.8;
+        ctx.strokeStyle = '#261b08';
+        ctx.fillStyle = a.subFull ? '#7dffa0' : '#f0d98c';
+        ctx.strokeText(a.subText, chosen[0], chosen[1] + subGap);
+        ctx.fillText(a.subText, chosen[0], chosen[1] + subGap);
+        ctx.restore();
       }
     }
     ctx.restore();
