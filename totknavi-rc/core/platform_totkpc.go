@@ -22,6 +22,7 @@ package main
 
 import (
 	"bytes"
+	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -152,6 +153,19 @@ func (p *totkpcPlatform) MainBase() uintptr {
 							}
 						}
 					}
+				}
+			}
+		}
+	}
+
+	// 3. 兜底：TOTK Unbound / 1.4.3 等构建在 0x7000000000 开头不含 MOD0，且 totk.log 可能为空。
+	//    与 keys_totkpc.go Probe() 口径对齐：默认基址可读且非全零即认定为主模块基址。
+	if foundBase == 0 {
+		if buf := readMem(p.h, totkPCMainBase, 64); len(buf) >= 12 {
+			for _, b := range buf {
+				if b != 0 {
+					foundBase = totkPCMainBase
+					break
 				}
 			}
 		}
@@ -426,6 +440,10 @@ func (p *totkpcPlatform) SaveRoots() []string {
 		for _, sub := range []string{
 			filepath.Join(drive, "TOTKPC", "profile", "save"),
 			filepath.Join(drive, "TotKPC", "profile", "save"),
+			filepath.Join(drive, "TOTKUnbound", "game", "profile", "save-tx", "work"),
+			filepath.Join(drive, "TOTKUnbound", "game", "profile", "save"),
+			filepath.Join(drive, "TOTK-Unbound", "game", "profile", "save-tx", "work"),
+			filepath.Join(drive, "TOTK-Unbound", "game", "profile", "save"),
 			filepath.Join(drive, "TOTK", "profile", "save"),
 			filepath.Join(drive, "totk", "profile", "save"),
 		} {
@@ -444,9 +462,54 @@ func (p *totkpcPlatform) describe() string {
 	return fmt.Sprintf("pid=%d main=0x%X exe=0x%X(+0x%X)", p.pid, mb, eb, es)
 }
 
-// detectGameVersions 尝试从游戏窗口标题或 logs/totk.log 提取 PC 编译版本（如 TotK Recomp 0.4.0 +7a37fc3c）与游戏版本（如 1.2.1）。
+// parseTotkInstallJSON 解析 totk-install.json 中的 release 与 version 字段。
+func parseTotkInstallJSON(data []byte, isUnbound bool) (recompVer, gameVer string) {
+	var meta struct {
+		Release string `json:"release"`
+		Version string `json:"version"`
+	}
+	if err := json.Unmarshal(data, &meta); err != nil {
+		return "", ""
+	}
+	gameVer = strings.TrimSpace(meta.Version)
+	rel := strings.TrimSpace(meta.Release)
+	if isUnbound {
+		if rel != "" {
+			recompVer = "TOTK Unbound " + rel
+		} else {
+			recompVer = "TOTK Unbound"
+		}
+	} else if rel != "" {
+		recompVer = "TotK-Recomp " + rel
+	}
+	return recompVer, gameVer
+}
+
+// readTotkInstallMeta 从游戏目录读取 totk-install.json（并检测上层 recomplauncher.json 以识别 TOTK Unbound）。
+func readTotkInstallMeta(exeDir string) (recompVer, gameVer string) {
+	installPath := filepath.Join(exeDir, "totk-install.json")
+	data, err := os.ReadFile(installPath)
+	if err != nil {
+		return "", ""
+	}
+	isUnbound := strings.Contains(strings.ToLower(exeDir), "unbound")
+	if !isUnbound {
+		launcherPath := filepath.Join(filepath.Dir(exeDir), "recomplauncher.json")
+		if lb, err := os.ReadFile(launcherPath); err == nil {
+			var lm struct {
+				Name string `json:"name"`
+			}
+			if json.Unmarshal(lb, &lm) == nil && strings.Contains(strings.ToLower(lm.Name), "unbound") {
+				isUnbound = true
+			}
+		}
+	}
+	return parseTotkInstallJSON(data, isUnbound)
+}
+
+// detectGameVersions 尝试从游戏窗口标题、totk-install.json 或 logs/totk.log 提取 PC 编译版本（如 TotK Recomp / TOTK Unbound）与游戏版本（如 1.2.1 / 1.4.3）。
 func detectGameVersions(pid uint32, h uintptr) (recompVer, gameVer string) {
-	reRecomp := regexp.MustCompile(`(?i)(totk[\s\-_]*recomp(?:\s+v?\d+\.\d+(?:\.\d+)?(?:\s*\+[0-9a-fA-F]+)?)?)`)
+	reRecomp := regexp.MustCompile(`(?i)(totk[\s\-_]*(?:recomp|unbound)(?:\s+v?\d+\.\d+(?:\.\d+)?(?:[\-+][0-9a-zA-Z.\-]+)?)?)`)
 	reGameVer := regexp.MustCompile(`(?i)\b(1\.\d\.\d)\b`)
 
 	if title := getProcessWindowTitle(pid); title != "" {
@@ -460,8 +523,21 @@ func detectGameVersions(pid uint32, h uintptr) (recompVer, gameVer string) {
 
 	if (recompVer == "" || gameVer == "") && h != 0 {
 		if exePath := totkPCProcessPath(h); exePath != "" {
+			exeDir := filepath.Dir(exePath)
+			// 优先读取结构化的 totk-install.json（TOTK Unbound / 新版 Recomp 均生成）
+			if rv, gv := readTotkInstallMeta(exeDir); rv != "" || gv != "" {
+				if recompVer == "" {
+					recompVer = rv
+				}
+				if gameVer == "" {
+					gameVer = gv
+				}
+			}
+			if recompVer != "" && gameVer != "" {
+				return recompVer, gameVer
+			}
 			for _, logName := range []string{"totk.log", "totk.1.log"} {
-				logPath := filepath.Join(filepath.Dir(exePath), "logs", logName)
+				logPath := filepath.Join(exeDir, "logs", logName)
 				data, err := os.ReadFile(logPath)
 				if err != nil {
 					continue
