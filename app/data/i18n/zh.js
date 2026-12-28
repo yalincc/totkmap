@@ -4,7 +4,8 @@
 window.TOTK_I18N = window.TOTK_I18N || {};
 window.TOTK_I18N.zh = {
   // 顶栏与开关
-  "app.title": "王国之泪·全能地图",
+  "app.title": "王国之泪·全能互动地图",
+  "app.subtitle": "分类显示，同步进度，实时导航",
   "app.showNames": "显示名称",
   "app.showTaskNames": "显示任务名",
   "settings.mapDisplay": "地图显示",
