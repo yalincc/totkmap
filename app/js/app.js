@@ -6271,14 +6271,32 @@
   /* ---------------- URL 深链（联动超级全能互动地图图鉴站） ----------------
      ?actor=Item_PlantGet_O  材料深链：自动切材料 Tab、勾选该材料、切到有点的层、定位第一个刷点并开详情卡
      ?q=海拉鲁城堡           探索深链：自动填充探索搜索框并搜索定位
+     ?x=123&z=-456&layer=surface&label=名称  精确坐标深链
      来源：totk-site 图鉴「在地图上查看」按钮 / 站外分享链接 */
   (function () {
     var sp;
     try { sp = new URLSearchParams(location.search); } catch (e) { return; }
     var actor = sp.get('actor');
     var q = sp.get('q');
-    if (!actor && !q) return;
+    var dx = sp.get('x');
+    var dz = sp.get('z');
+    var dlayer = sp.get('layer');
+    var dlabel = sp.get('label');
+    if (!actor && !q && (dx === null || dz === null)) return;
     try { history.replaceState(null, '', location.pathname); } catch (e) {}  // 清参数，防刷新重复定位
+
+    if (dx !== null && dz !== null) {
+      var lx = parseFloat(dx), lz = parseFloat(dz);
+      if (isFinite(lx) && isFinite(lz)) {
+        var lmap = { surface: 18, depths: 19, sky: 20 };
+        var tgt = lmap[dlayer] || 18;
+        if (tgt !== state.layer) switchLayer(tgt, true);
+        var llExact = [lz, lx];
+        map.flyTo(llExact, 7, { animate: true, duration: 1.0 });
+        toast('已定位' + (dlabel ? '「' + dlabel + '」' : '坐标') + '（' + LAYER_NAME[tgt] + '）');
+        if (!actor && !q) return;
+      }
+    }
 
     if (q) {
       var inp = $('searchInput');
