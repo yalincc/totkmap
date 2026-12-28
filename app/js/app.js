@@ -1371,16 +1371,20 @@
     } else {
       btn.style.display = 'none';
     }
-    /* 查看图鉴（联动 totk-site 图鉴站）：opts.compendium 为跳转 URL，无则隐藏 */
+    /* 查看图鉴（联动 totk-site 图鉴站）：统一放在卡片标题栏右侧轻链接「图鉴 ↗」，避免底部按钮拥挤 */
+    var compLink = $('detailCompLink');
+    if (compLink) {
+      if (opts.compendium) {
+        compLink.href = opts.compendium;
+        compLink.style.display = '';
+      } else {
+        compLink.style.display = 'none';
+      }
+    }
     var comp = $('detailComp');
     if (comp) {
-      if (opts.compendium) {
-        comp.style.display = '';
-        comp.onclick = function () { window.open(opts.compendium, '_blank'); };
-      } else {
-        comp.style.display = 'none';
-        comp.onclick = null;
-      }
+      comp.style.display = 'none';
+      comp.onclick = null;
     }
     var card = $('detail');
     var wasHidden = card.classList.contains('hidden');
@@ -5887,9 +5891,11 @@
     var gh = pt && pt[2] != null ? Math.round(pt[2]) : null;
     var matCoordText = 'X ' + gx + ' · Y ' + gy +
       (gh != null ? (' · ' + (window.I18N ? window.I18N.t('card.altitude', '高度') : '高度') + ' ' + gh) : '');
+    var _layerKey = { 18: 'layer.surface', 19: 'layer.depths', 20: 'layer.sky' }[state.layer];
+    var _layerText = (window.I18N && _layerKey) ? window.I18N.t(_layerKey) : LAYER_NAME[state.layer];
     showDetail({
       name: window.I18N ? (window.I18N.nameOf(m.cn) || m.cn) : m.cn,
-      cat: window.I18N ? (window.I18N.catOf(m.cat) + ' · ' + window.I18N.t('layer.' + state.layer)) : (m.cat + ' · ' + LAYER_NAME[state.layer]),
+      cat: window.I18N ? (window.I18N.catOf(m.cat) + ' · ' + _layerText) : (m.cat + ' · ' + LAYER_NAME[state.layer]),
       desc: '',
       img: 'assets/materials/' + m.entry + '.png',
       region: nearestRegion(ll),
