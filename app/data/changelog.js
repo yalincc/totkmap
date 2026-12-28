@@ -5,6 +5,14 @@
  */
 window.TOTK_CHANGELOG = [
   {
+    version: 'V3.1.9',
+    date: '2026-12-28',
+    title: '更新内容',
+    items: [
+      '新增 Wiki 图鉴互通，详情卡增加「图鉴 ↗」链接'
+    ]
+  },
+  {
     version: 'V3.1.8',
     date: '2026-12-28',
     title: '更新内容',
