@@ -7,6 +7,15 @@
 > **摘要块 = 发布正文**：每个版本开头那段「摘要」就是 GitHub Release 正文的内容源，发布时直接复制，
 > 不另起炉灶改写。规范见 [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md)（V2.7.0 起生效，旧版本不回填）。
 
+## TOTKnavi v4.1.4 — 兼容 TOTK Unbound 1.4.3 编译版（2026-12-28）
+
+> **摘要（Release 正文用这几条 · TOTKnavi v4.1.4）**
+> - 新增 TOTK Unbound 1.4.3 编译版自动识别与兼容支持
+
+- **TOTK Unbound 1.4.3 兼容（`totknavi-rc/core/platform_totkpc.go` / `platform_totkpc_test.go`）**：`MainBase()` 新增第 3 级可读非零兜底（解决 Unbound `1.4.3` 在 `0x7000000000` 不含 `MOD0` 且 `totk.log` 为空时返回 `0` 的问题）；`detectGameVersions()` 支持优先读取 `totk-install.json` 并结合上层 `recomplauncher.json` 识别 `TOTK Unbound` 与游戏版本；未运行盘符兜底追加 `TOTKUnbound\game\profile\{save-tx\work,save}` 存档路径；UI 文案保持不变，已通过 `go test` 与实机 `builtin-1.4.3`（10/10 静态链）验证。
+
+---
+
 ## TOTKMAP V3.1.7 & TOTKnavi v4.1.3 — 全三层区域探索度、地名发现统计与离线瓦片自检（2026-12-26）
 
 > **摘要（Release 正文用这几条 · TOTKmap V3.1.7）**

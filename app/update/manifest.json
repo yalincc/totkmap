@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generated": "2026-12-26T20:24:09+0800",
+  "generated": "2026-12-28T13:51:11+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
-    "version": "v4.1.3",
-    "build": "7ea1271c",
+    "version": "v4.1.4",
+    "build": "585adefe",
     "notes": [
-      "更新页新增地图瓦片残缺标红提示，支持一键重下修复"
+      "新增 TOTK Unbound 1.4.3 编译版自动识别与兼容支持"
     ],
     "files": [
       {
@@ -26,12 +26,12 @@
       },
       {
         "p": "totknavi-core.exe",
-        "h": "755d4e461ddc8b1361ce732fd7f9bb39d29d97336041e55749b22e1e1340ff4a",
-        "s": 8286720
+        "h": "3378cb69fa75729d50b4c939b511107592ac4a431da0280705c8d6afb75ed683",
+        "s": 8290304
       },
       {
         "p": "totknavi.exe",
-        "h": "6a84f3cc8f51ad7b35b4105d5cbec06c80db2526a9aeaa3436f589c64f4f2a22",
+        "h": "a716714b94a225835a117e33309c717f19ca7377a768ec2356aa19d49ca69bb1",
         "s": 13049344
       },
       {
@@ -41,7 +41,7 @@
       }
     ],
     "count": 6,
-    "bytes": 21406688
+    "bytes": 21410272
   },
   "map": {
     "version": "V3.1.7",
