@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-28T15:17:36+0800",
+  "generated": "2026-12-28T21:22:03+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
     "version": "v4.1.5",
@@ -45,11 +45,10 @@
     "bytes": 21436896
   },
   "map": {
-    "version": "V3.1.8",
-    "build": "606439bd",
+    "version": "V3.1.9",
+    "build": "33ed7400",
     "notes": [
-      "存档修改新增图鉴切换官方图与一键全解锁功能",
-      "存档修改支持直连导航自动读档与安全写回游戏存档"
+      "新增 Wiki 图鉴互通，详情卡增加「图鉴 ↗」链接"
     ],
     "files": [
       {
@@ -1894,8 +1893,8 @@
       },
       {
         "p": "data/changelog.js",
-        "h": "3596ee1bbf4f153e11d5dc8c5284d5211c2ebc986504d68a455195fd2198d28e",
-        "s": 15164
+        "h": "eb7d552ef02b99540d588e218208d86c722a857e9d96e32f14b4ffe56ce186bf",
+        "s": 15339
       },
       {
         "p": "data/chest_trigger.js",
@@ -2004,8 +2003,8 @@
       },
       {
         "p": "data/i18n/zh.js",
-        "h": "16c05d216c523cde0a04876f0cd7bb1e3965af8138d3150b578d92e5427f4224",
-        "s": 28646
+        "h": "98188f52ae303b43e1f2e028bfe766a4798f3cefab91ce00050764507f6289ac",
+        "s": 28716
       },
       {
         "p": "data/korok_challenge_paths.js",
@@ -2109,8 +2108,8 @@
       },
       {
         "p": "index.html",
-        "h": "868678f0e5acbcc10bf79c6331457e3c6a7f8b94ac2a1c4a2ad90f049472825a",
-        "s": 47115
+        "h": "324b8c2512ff720577007b18d359a9279e036fd401ab593771dafb2d160414b5",
+        "s": 49002
       },
       {
         "p": "js/adv-settings.js",
@@ -2119,8 +2118,8 @@
       },
       {
         "p": "js/app.js",
-        "h": "b1308bbfd48fcf2aefffeb3ffaa88e8cba13ccd52ecfef8cc9229c45b5b52ab9",
-        "s": 279524
+        "h": "93aeaa3d83cad8898c1dcf44fca399b9b712d0367b3a9eb4afdd739cf1ea5e73",
+        "s": 280560
       },
       {
         "p": "js/armor/armor-enhance.js",
@@ -5254,7 +5253,7 @@
       }
     ],
     "count": 1040,
-    "bytes": 39910833,
+    "bytes": 39914001,
     "filesUrl": "https://totk.yalin.site/",
     "urlMode": "path"
   },
