@@ -7,11 +7,14 @@
 <link rel="stylesheet" href="css/style.css?v=266">
 <link rel="stylesheet" href="voice-memories/vm-style.css?v=5">
 <style>
-.panel-head-row { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
-.site-links { display: inline-flex; align-items: baseline; gap: 5px; font-size: 11.5px; font-weight: 400; white-space: nowrap; }
-.site-links .site-sep { opacity: 0.35; }
+.panel-head-row { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; height: auto !important; min-height: 0; }
+.brand-line { display: flex; align-items: baseline; flex-wrap: nowrap; gap: 8px; }
+.panel-title.brand-main, .brand-main { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.25; color: #f0d27a; letter-spacing: 0.3px; white-space: nowrap; }
+.site-links { display: inline-flex; align-items: baseline; gap: 6px; font-size: 11.5px; font-weight: 400; white-space: nowrap; color: #c8cfd6; }
+.site-links .site-dot { opacity: 0.45; margin-right: -3px; }
 .site-links a { color: inherit; opacity: 0.6; text-decoration: none; transition: opacity 0.15s; }
 .site-links a:hover { opacity: 1; text-decoration: underline; }
+.brand-sub { margin: 0; font-size: 11.5px; line-height: 1.35; color: rgba(200, 207, 214, 0.7); white-space: nowrap; }
 .card-wiki-link { font-size: 12px; color: #e8c96a; opacity: 0.85; text-decoration: none; padding: 2px 6px; border-radius: 6px; white-space: nowrap; transition: opacity 0.15s, background 0.15s; }
 .card-wiki-link:hover { opacity: 1; background: rgba(232, 201, 106, 0.12); text-decoration: none; }
 </style>
@@ -52,11 +55,14 @@
   <!-- 面板头部：图层切换 + 名称开关 -->
   <div class="panel-top">
     <div class="panel-head-row">
-      <h2 class="panel-title" data-i18n="app.title">王国之泪·全能地图</h2>
-      <nav class="site-links" aria-label="姊妹站">
-        <span class="site-sep">/</span><a href="https://botw.yalin.site" target="_blank" rel="noopener">旷野之息</a>
-        <span class="site-sep">/</span><a href="https://wiki.yalin.site" target="_blank" rel="noopener">Wiki图鉴</a>
-      </nav>
+      <div class="brand-line">
+        <h2 class="panel-title brand-main" data-i18n="app.title">王国之泪·全能地图</h2>
+        <nav class="site-links" aria-label="姊妹站">
+          <a href="https://botw.yalin.site" target="_blank" rel="noopener"><span class="site-dot">·</span> 旷野之息</a>
+          <a href="https://wiki.yalin.site" target="_blank" rel="noopener"><span class="site-dot">·</span> Wiki图鉴</a>
+        </nav>
+      </div>
+      <p class="brand-sub" data-i18n="app.subtitle">图层分类显示 · 同步游戏进度 · 实时定位导航</p>
     </div>
     <div class="layer-switch" id="layerSwitch">
       <button data-layer="20" data-i18n="layer.sky">天空</button>
