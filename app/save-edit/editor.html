@@ -102,6 +102,14 @@
           </div>
         </div>
       </div>
+      <div class="comp-row" id="compRow">
+        <span class="stat-lbl">图鉴</span>
+        <span class="comp-val" id="compVal">—</span>
+        <div class="comp-acts">
+          <button type="button" class="btn-mini cyan" id="btnCompReplace" disabled title="将已拍照的图鉴切换为官方默认图，保留未解锁进度">已解锁换官方</button>
+          <button type="button" class="btn-mini gold" id="btnCompUnlockAll" disabled title="解锁全部 509 条图鉴并统一使用官方默认图">全解锁官方</button>
+        </div>
+      </div>
       <input type="file" id="fileInput" accept=".sav,application/octet-stream" hidden>
     </section>
 
@@ -361,6 +369,7 @@
     <div class="dlg-foot">
       <button class="btn" id="btnDownloadBackup" title="可选：单独保存一份未修改的原存档">单独备份原档</button>
       <button class="btn" id="btnCancelPreview">再想想</button>
+      <button class="btn" id="btnWriteBack" hidden title="通过本机 totknavi 安全写回游戏存档（自动备份 + 双目录同步）">写回游戏存档</button>
       <button class="btn primary" id="btnDownload">导出 progress.sav</button>
     </div>
   </div>
@@ -373,7 +382,9 @@
 <script src="../data/blueprints-preset.js"></script>
 <script src="../js/vendor/qrcode.min.js"></script>
 <script src="../js/blueprint.js?v=2"></script>
+<script src="../vendor/murmurhash3js.min.js"></script>
+<script src="../data/totk_save_hashes.js"></script>
 <script src="../js/save-writer.js"></script>
-<script src="save-edit.js?v=2"></script>
+<script src="save-edit.js?v=4"></script>
 </body>
 </html>

@@ -84,28 +84,58 @@ func (k *totkpcKey) NewTracker(c Candidate) Tracker {
 
 func (k *totkpcKey) SaveRoots() []string {
 	var out []string
-	if v := getTotkPCSaveDirOverride(); v != "" {
-		out = append(out, v)
+	seen := map[string]bool{}
+	addIfDir := func(p string) {
+		p = strings.TrimSpace(p)
+		if p == "" {
+			return
+		}
+		clean := filepath.Clean(p)
+		key := strings.ToLower(clean)
+		if seen[key] {
+			return
+		}
+		if fi, err := os.Stat(clean); err == nil && fi.IsDir() {
+			seen[key] = true
+			out = append(out, clean)
+		}
 	}
-	if v := strings.TrimSpace(os.Getenv("TOTK_PC_SAVE_DIR")); v != "" {
-		out = append(out, v)
-	}
-	// 用独立临时 totkpcPlatform 推导游戏目录存档根（不干扰活跃 tracker）
+
+	// ① 运行中的游戏进程目录永远第一优先，避免旧 save_dirs.json（如从 TOTKPC 换到 TOTKUnbound）永久锁死。
+	running := false
 	if pid, _ := totkPCFindTarget(); pid != 0 {
 		if h, err := openProcess(pid); err == nil && h != 0 {
 			exePath := totkPCProcessPath(h)
 			closeHandle(h)
 			if exePath != "" {
+				running = true
 				dir := filepath.Dir(exePath)
-				for _, sub := range []string{
-					filepath.Join(dir, "profile", "save-tx", "work"),
-					filepath.Join(dir, "profile", "save"),
-					filepath.Join(dir, "save"),
-				} {
-					if fi, err := os.Stat(sub); err == nil && fi.IsDir() {
-						out = append(out, sub)
-					}
-				}
+				addIfDir(filepath.Join(dir, "profile", "save-tx", "work"))
+				addIfDir(filepath.Join(dir, "profile", "save"))
+				addIfDir(filepath.Join(dir, "save"))
+			}
+		}
+	}
+
+	// ② 手动覆盖与环境变量（仅在目录真实存在时采纳；未运行游戏时作为首选项）
+	addIfDir(getTotkPCSaveDirOverride())
+	addIfDir(os.Getenv("TOTK_PC_SAVE_DIR"))
+
+	// ③ 未运行时的常见盘符兜底（对齐 platform_totkpc.go，含 TOTKUnbound）
+	if !running {
+		for _, drive := range []string{"C:\\", "D:\\", "E:\\", "F:\\", "G:\\", "H:\\", "I:\\", "J:\\", "K:\\", "L:\\"} {
+			for _, sub := range []string{
+				filepath.Join(drive, "TOTKUnbound", "game", "profile", "save-tx", "work"),
+				filepath.Join(drive, "TOTKUnbound", "game", "profile", "save"),
+				filepath.Join(drive, "TOTK-Unbound", "game", "profile", "save-tx", "work"),
+				filepath.Join(drive, "TOTK-Unbound", "game", "profile", "save"),
+				filepath.Join(drive, "TOTKPC", "profile", "save-tx", "work"),
+				filepath.Join(drive, "TOTKPC", "profile", "save"),
+				filepath.Join(drive, "TotKPC", "profile", "save"),
+				filepath.Join(drive, "TOTK", "profile", "save"),
+				filepath.Join(drive, "totk", "profile", "save"),
+			} {
+				addIfDir(sub)
 			}
 		}
 	}

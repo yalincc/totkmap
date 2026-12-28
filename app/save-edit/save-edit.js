@@ -43,6 +43,8 @@
       return (window.TOTK_BLUEPRINTS_PRESET || []).slice();
     })(),
     bpPresetSel: {},
+    compMode: null,     // null | 'replace' | 'unlock_all'
+    compStats: null,    // { ok, total, unopened, takePhoto, buy, done }
     undoStack: []       // 操作历史栈，支持 Ctrl+Z / 撤销上一步
   };
 
@@ -62,7 +64,8 @@
       bagEdits: cloneSimple(state.bagEdits),
       eqEdits: cloneSimple(state.eqEdits),
       bpImports: state.bpImports.slice(),
-      bpDeletes: cloneSimple(state.bpDeletes)
+      bpDeletes: cloneSimple(state.bpDeletes),
+      compMode: state.compMode
     };
   }
   function pushUndo() {
@@ -86,6 +89,8 @@
     state.eqEdits = s.eqEdits || {};
     state.bpImports = s.bpImports || [];
     state.bpDeletes = s.bpDeletes || {};
+    state.compMode = s.compMode || null;
+    renderCompendium();
     renderBag();
     renderEquip();
     renderBpPending();
@@ -218,6 +223,8 @@
     state.bagEdits = {};
     state.bagSelKey = null;
     state.bagPage = 1;
+    state.compMode = null;
+    state.compStats = sw.readCompendium ? sw.readCompendium() : null;
     state.undoStack = [];
     updateUndoBtn();
 
@@ -245,6 +252,7 @@
     buildBagItems();
     renderBag();
     renderEquip();
+    renderCompendium();
 
     state.bp = sw.readBlueprints();
     state.bpImports = [];
@@ -925,6 +933,7 @@
     if (state.bpImports.length) p.blueprints = state.bpImports;
     var dels = bpDelList();
     if (dels.length) p.blueprintDeletes = dels;
+    if (state.compMode) p.compendium = { mode: state.compMode };
 
     return p;
   }
@@ -1000,7 +1009,11 @@
 
     var vr = res.verify();
     html += '<div class="tip ok">共改动 <b class="num">' + res.changed + '</b> 处、' +
-      '<b class="num">' + vr.bytes + '</b> 个字节，文件长度不变。点击「导出 progress.sav」直接获取改好的存档。</div>';
+      '<b class="num">' + vr.bytes + '</b> 个字节，文件长度不变。点击「导出 progress.sav」获取改好的存档' +
+      (state.source === 'navi' ? '，或直接点「写回游戏存档」（自动备份 + 双目录同步）。' : '。') + '</div>';
+
+    var wb = $('btnWriteBack');
+    if (wb) wb.hidden = (location.protocol === 'file:' || state.source !== 'navi');
 
     $('previewBody').innerHTML = html;
     $('previewMask').classList.remove('hidden');
@@ -1051,6 +1064,30 @@
     if (u) u.hidden = !dirty;
   }
 
+  function renderCompendium() {
+    var row = $('compRow'), val = $('compVal'), bRep = $('btnCompReplace'), bAll = $('btnCompUnlockAll');
+    if (!val || !bRep || !bAll) return;
+    var cs = state.compStats;
+    if (!state.sw || !cs || !cs.ok) {
+      val.textContent = state.sw ? '未找到图鉴表' : '—';
+      bRep.disabled = true;
+      bAll.disabled = true;
+      bRep.classList.remove('on');
+      bAll.classList.remove('on');
+      if (row) row.classList.remove('mod');
+      return;
+    }
+    var txt = cs.done + ' / ' + cs.total + '<small class="comp-sub">（自拍 ' + cs.takePhoto + ' · 官方 ' + cs.buy + '）</small>';
+    if (state.compMode === 'replace') txt += ' <small class="comp-tag">→ 自拍改官方</small>';
+    else if (state.compMode === 'unlock_all') txt += ' <small class="comp-tag">→ 全解锁官方</small>';
+    val.innerHTML = txt;
+    bRep.disabled = cs.takePhoto <= 0;
+    bAll.disabled = cs.buy >= cs.total;
+    bRep.classList.toggle('on', state.compMode === 'replace');
+    bAll.classList.toggle('on', state.compMode === 'unlock_all');
+    if (row) row.classList.toggle('mod', !!state.compMode);
+  }
+
   function updateFoot() {
     if (!state.sw) {
       if ($('btnUndoAllStats')) $('btnUndoAllStats').hidden = true;
@@ -1086,6 +1123,7 @@
     if (plan.items) n += plan.items.length;
     if (plan.blueprints) n += plan.blueprints.length;
     if (plan.blueprintDeletes) n += plan.blueprintDeletes.length;
+    if (plan.compendium) n++;
 
     $('sbCount').textContent = n + ' 项';
     $('sbCount').className = n ? 'mod' : '';
@@ -1138,6 +1176,14 @@
     bpDelList().forEach(function (si) {
       logs.push({ t: 'bpdel', k: String(si), html: '蓝图 · #' + String(si + 1).padStart(2, '0') + ' <b style="color:#f87171">删除</b>' });
     });
+    if (plan.compendium && state.compStats && state.compStats.ok) {
+      if (plan.compendium.mode === 'replace') {
+        logs.push({ t: 'comp', k: 'replace', html: '图鉴：已解锁 <b>' + state.compStats.takePhoto + ' 条</b>自拍图切换为官方图' });
+      } else if (plan.compendium.mode === 'unlock_all') {
+        var toChg = state.compStats.total - state.compStats.buy;
+        logs.push({ t: 'comp', k: 'unlock_all', html: '图鉴：全解锁官方图鉴（变更 <b>' + toChg + ' 条</b>）' });
+      }
+    }
 
     if (!logs.length) {
       box.innerHTML = '<div class="mod-log-empty">暂无修改，改动后将在此实时显示</div>';
@@ -1204,6 +1250,43 @@
         });
     });
 
+    /* 由导航页「打开存档修改器」跳入时自动读取一次最新存档 */
+    if (location.protocol !== 'file:' && /[?&]from=navi(&|$)/.test(location.search)) {
+      setTimeout(function () { if ($('btnFromNavi')) $('btnFromNavi').click(); }, 180);
+    }
+
+    /* 通过本机 totknavi 安全写回游戏存档（自动备份 + save/save-tx 双目录同步 + 原子替换） */
+    if ($('btnWriteBack')) {
+      $('btnWriteBack').addEventListener('click', function () {
+        if (!state.pending || !state.pending.bytes) return;
+        var wb = $('btnWriteBack');
+        wb.disabled = true;
+        wb.textContent = '写回中…';
+        fetch(NAVI + '/save/write', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/octet-stream' },
+          body: state.pending.bytes
+        })
+          .then(function (r) { return r.json().then(function (j) { return { status: r.status, body: j }; }); })
+          .then(function (res) {
+            wb.disabled = false;
+            wb.textContent = '写回游戏存档';
+            if (!res.body || !res.body.ok) {
+              showMsg('<b>写回失败：</b>' + esc((res.body && res.body.error) || ('HTTP ' + res.status)), 'warn');
+              return;
+            }
+            $('previewMask').classList.add('hidden');
+            var count = (res.body.targets && res.body.targets.length) || 1;
+            showMsg('<b>' + esc(res.body.message || '写入成功！') + '</b><br><small>已同步 ' + count + ' 处 · 备份：' + esc(res.body.backup || '已生成') + '</small>', res.body.gameRunning ? 'warn' : 'ok');
+          })
+          .catch(function (err) {
+            wb.disabled = false;
+            wb.textContent = '写回游戏存档';
+            showMsg('<b>写回失败（连不上 totknavi）：</b>' + esc(err && err.message || '网络错误'), 'warn');
+          });
+      });
+    }
+
     /* 顶部拖放热区反馈 */
     var dropBox = $('saveBanner');
     if (dropBox) {
@@ -1267,6 +1350,26 @@
         $('inHearts').value = '';
         setSeg('segStamina', null);
         setSeg('segEnergy', null);
+        updateFoot();
+      });
+    }
+
+    /* 图鉴一键换官方 / 全解锁官方（再次点击取消） */
+    if ($('btnCompReplace')) {
+      $('btnCompReplace').addEventListener('click', function () {
+        if (!state.sw || !state.compStats || state.compStats.takePhoto <= 0) return;
+        pushUndo();
+        state.compMode = state.compMode === 'replace' ? null : 'replace';
+        renderCompendium();
+        updateFoot();
+      });
+    }
+    if ($('btnCompUnlockAll')) {
+      $('btnCompUnlockAll').addEventListener('click', function () {
+        if (!state.sw || !state.compStats || state.compStats.buy >= state.compStats.total) return;
+        pushUndo();
+        state.compMode = state.compMode === 'unlock_all' ? null : 'unlock_all';
+        renderCompendium();
         updateFoot();
       });
     }
@@ -1812,6 +1915,9 @@
         } else if (t === 'bpdel') {
           delete state.bpDeletes[+k];
           renderBpPending();
+        } else if (t === 'comp') {
+          state.compMode = null;
+          renderCompendium();
         }
         updateFoot();
       });
@@ -1861,6 +1967,8 @@
       state.bagSelKey = null;
       state.bpImports = [];
       state.bpDeletes = {};
+      state.compMode = null;
+      renderCompendium();
       if ($('bpSharePanel')) $('bpSharePanel').hidden = true;
       showBpMsg('');
       $('bpCode').value = '';

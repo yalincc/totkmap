@@ -50,6 +50,10 @@ export function OpenSaveDir(arg1) {
   return window['go']['main']['App']['OpenSaveDir'](arg1);
 }
 
+export function OpenSaveEditor() {
+  return window['go']['main']['App']['OpenSaveEditor']();
+}
+
 export function OpenUrl(arg1) {
   return window['go']['main']['App']['OpenUrl'](arg1);
 }

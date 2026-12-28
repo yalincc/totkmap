@@ -266,6 +266,8 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		s.handleProgress(w, r)
 	case "/save":
 		s.handleSave(w, r)
+	case "/save/write":
+		s.handleSaveWrite(w, r)
 	case "/save-info":
 		s.handleSaveInfo(w, r)
 	case "/manual-marks":

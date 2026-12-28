@@ -17,7 +17,7 @@ import (
 )
 
 // appVersion 只在发布那一刻改（项目铁律：没 push 前不另起版本号）。
-const appVersion = "v4.1.4"
+const appVersion = "v4.1.5"
 
 // App Wails 外壳：只做三件事——拉起/停止 core、把 core 日志转给界面、报版本。
 // 定位与存档的开关全部走 core 的 /control，外壳不掺和业务。
@@ -247,6 +247,19 @@ func (a *App) OpenMap() string {
 	return url
 }
 
+// OpenSaveEditor 用系统默认浏览器打开存档修改器（优先本地 /botw/save-edit/editor.html，否则回退在线站）。
+func (a *App) OpenSaveEditor() string {
+	src := "local"
+	if a.overlay != nil {
+		src = a.overlay.Status().Config.Source
+	}
+	mapURL, _ := a.resolveMapURL(src, false, true, "rect")
+	base := strings.TrimSuffix(strings.Split(mapURL, "?")[0], "/")
+	u := base + "/save-edit/editor.html?from=navi"
+	runtime.BrowserOpenURL(a.ctx, u)
+	return u
+}
+
 // OpenUrl 用系统默认浏览器打开任意链接（网盘 / GitHub / 官网），仅允许 http/https 协议。
 func (a *App) OpenUrl(url string) string {
 	u := strings.TrimSpace(url)
@@ -334,6 +347,31 @@ func (a *App) CleanupStaleCore() string {
 	return fmt.Sprintf("已结束残留 core %d", pid)
 }
 
+// readProfilePlaytime 从 PC 版 profile\playtime.txt（"total_seconds N"）读取累计游玩秒数。
+func readProfilePlaytime(savePath string) int {
+	clean := filepath.Clean(savePath)
+	low := strings.ToLower(clean)
+	idx := strings.Index(low, string(filepath.Separator)+"profile"+string(filepath.Separator))
+	if idx < 0 {
+		return 0
+	}
+	ptPath := filepath.Join(clean[:idx], "profile", "playtime.txt")
+	raw, err := os.ReadFile(ptPath)
+	if err != nil {
+		return 0
+	}
+	fields := strings.Fields(string(raw))
+	for i := 0; i < len(fields)-1; i++ {
+		if fields[i] == "total_seconds" {
+			var sec int
+			if _, err := fmt.Sscanf(fields[i+1], "%d", &sec); err == nil && sec > 0 {
+				return sec
+			}
+		}
+	}
+	return 0
+}
+
 // SaveInfo 从 status.json 读当前存档信息（对齐 v3.3.4：一次拿全 save/playtime/saveMtime/saveSource）。
 // 直接读状态文件而不是走 /pos，避免 core 版本差异导致字段缺失。
 func (a *App) SaveInfo() map[string]any {
@@ -377,6 +415,42 @@ func (a *App) SaveInfo() map[string]any {
 			}
 			if v, exists := p["stats"]; exists {
 				out["stats"] = v
+			}
+		}
+	}
+	if sv, ok := out["save"].(string); ok && sv != "" {
+		// 若核心未上报 playtime，尝试读取 PC 版 profile\playtime.txt
+		if pt, ok := out["playtime"].(float64); !ok || pt <= 0 {
+			if ptI, ok2 := out["playtime"].(int); !ok2 || ptI <= 0 {
+				if sec := readProfilePlaytime(sv); sec > 0 {
+					out["playtime"] = sec
+				}
+			}
+		}
+		// 缓存最近一次成功读到的存档元数据，下次启动导航无活动定位时也能展示
+		cache := map[string]any{
+			"save":       out["save"],
+			"saveSource": out["saveSource"],
+			"saveMtime":  out["saveMtime"],
+			"playtime":   out["playtime"],
+			"key":        out["key"],
+			"emuVer":     out["emuVer"],
+		}
+		if b, err := json.MarshalIndent(cache, "", "  "); err == nil {
+			_ = os.WriteFile(filepath.Join(a.workDir, "last_save.json"), b, 0o644)
+		}
+	} else {
+		if lb, err := os.ReadFile(filepath.Join(a.workDir, "last_save.json")); err == nil {
+			var last map[string]any
+			if json.Unmarshal(lb, &last) == nil {
+				if lsv, ok := last["save"].(string); ok && lsv != "" {
+					for _, k := range []string{"save", "saveSource", "saveMtime", "playtime", "key", "emuVer"} {
+						if v, exists := last[k]; exists {
+							out[k] = v
+						}
+					}
+					out["isLast"] = true
+				}
 			}
 		}
 	}

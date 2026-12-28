@@ -157,6 +157,10 @@ watch(tab, t => {
   if (t === 'save' || t === 'conn') { core.loadSaveDirs(); loadLocal() }
   if (t === 'updates') core.refreshUpdateState()
 })
+// 核心上线或重连时自动重拉 /save-dirs，避免界面一直停在假空白占位符
+watch(() => core.api.value, v => {
+  if (v) core.loadSaveDirs()
+})
 onMounted(async () => {
   restartFoot()
   window.addEventListener('xnavi-opts', onOptsChanged)
@@ -221,6 +225,14 @@ function playtimeText(v) {
 async function saveOneDir(d) {
   const ok = await core.saveDir(d.key, core.saveDirs[d.key])
   showToast(ok ? `${d.label} 存档目录已保存` : '保存失败')
+}
+async function clearOneDir(d) {
+  core.saveDirs[d.key] = ''
+  const ok = await core.saveDir(d.key, '')
+  showToast(ok ? `${d.label} 已清除，恢复自动查找` : '清除失败')
+}
+function openSaveEditor() {
+  try { window.go?.main?.App?.OpenSaveEditor?.() } catch (e) { showToast('打开失败') }
 }
 
 async function refreshProcs() {
@@ -592,7 +604,7 @@ function copyText(t) {
             <div class="row">
               <span class="row-lbl">存档信息</span>
               <div class="row-ctl">
-                <span class="hint" v-if="core.saveInfo.save">{{ core.saveInfo.emuVer || core.emuVer.value || platformText }} · {{ saveMtimeText }} · 游玩 {{ playtimeText(core.saveInfo.playtime) }}</span>
+                <span class="hint" v-if="core.saveInfo.save">{{ core.saveInfo.isLast ? '上次读取 · ' : '' }}{{ core.saveInfo.emuVer || core.emuVer.value || platformText }} · {{ saveMtimeText }}<template v-if="core.saveInfo.playtime > 0"> · 游玩 {{ playtimeText(core.saveInfo.playtime) }}</template></span>
                 <span class="hint" v-else>未检测到存档（点开始定位后读取）</span>
               </div>
             </div>
@@ -601,6 +613,7 @@ function copyText(t) {
               <div class="row-ctl">
                 <input class="field mono" :value="core.saveInfo.save || ''" readonly placeholder="未检测到存档（点开始定位后读取）" />
                 <button class="sm-btn" @click="openCurrentSaveDir">打开目录</button>
+                <button class="sm-btn primary" @click="openSaveEditor">存档修改</button>
               </div>
             </div>
           </div>
@@ -611,6 +624,7 @@ function copyText(t) {
               <div class="row-ctl">
                 <input v-model="core.saveDirs[d.key]" class="field mono" placeholder="留空 = 自动查找" />
                 <button class="sm-btn" @click="browse(d)">浏览</button>
+                <button class="sm-btn" :disabled="!core.saveDirs[d.key]" @click="clearOneDir(d)">清除</button>
                 <button class="sm-btn primary" @click="saveOneDir(d)">保存</button>
               </div>
             </div>

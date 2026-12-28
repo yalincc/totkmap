@@ -1,12 +1,13 @@
 {
   "schema": 1,
-  "generated": "2026-12-28T13:51:11+0800",
+  "generated": "2026-12-28T15:17:36+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
-    "version": "v4.1.4",
-    "build": "585adefe",
+    "version": "v4.1.5",
+    "build": "6640f0c9",
     "notes": [
-      "新增 TOTK Unbound 1.4.3 编译版自动识别与兼容支持"
+      "修复运行中旧自定义目录覆盖新游戏存档的问题",
+      "新增安全写回存档接口、游玩时长读取与上次存档记忆"
     ],
     "files": [
       {
@@ -26,13 +27,13 @@
       },
       {
         "p": "totknavi-core.exe",
-        "h": "3378cb69fa75729d50b4c939b511107592ac4a431da0280705c8d6afb75ed683",
-        "s": 8290304
+        "h": "cb79538ac5a51f20129f59e6d5737e731dbf697802222a2fdde74583306cc45b",
+        "s": 8309248
       },
       {
         "p": "totknavi.exe",
-        "h": "a716714b94a225835a117e33309c717f19ca7377a768ec2356aa19d49ca69bb1",
-        "s": 13049344
+        "h": "66e2c44d524900a25f8a8588a734069f5919ad283d33164e1462339b091b7ddb",
+        "s": 13057024
       },
       {
         "p": "xnavi-mirror-v0.2.0.apk",
@@ -41,14 +42,14 @@
       }
     ],
     "count": 6,
-    "bytes": 21410272
+    "bytes": 21436896
   },
   "map": {
-    "version": "V3.1.7",
-    "build": "85ab6735",
+    "version": "V3.1.8",
+    "build": "606439bd",
     "notes": [
-      "新增三层 24 大区探索度显示，支持地图高亮未发现地名",
-      "补全全站标点英文说明，优化 iPad 适配与小窗同步"
+      "存档修改新增图鉴切换官方图与一键全解锁功能",
+      "存档修改支持直连导航自动读档与安全写回游戏存档"
     ],
     "files": [
       {
@@ -1893,8 +1894,8 @@
       },
       {
         "p": "data/changelog.js",
-        "h": "f71176ffc0d7cb067a94730c674cf270ad015e6bdb4cf388c51f629e74fcf9c2",
-        "s": 14911
+        "h": "3596ee1bbf4f153e11d5dc8c5284d5211c2ebc986504d68a455195fd2198d28e",
+        "s": 15164
       },
       {
         "p": "data/chest_trigger.js",
@@ -2108,7 +2109,7 @@
       },
       {
         "p": "index.html",
-        "h": "61f7a762557be3919e9e52857b35aa2727448df46efca6dd729f818fb724d059",
+        "h": "868678f0e5acbcc10bf79c6331457e3c6a7f8b94ac2a1c4a2ad90f049472825a",
         "s": 47115
       },
       {
@@ -2183,8 +2184,8 @@
       },
       {
         "p": "js/save-writer.js",
-        "h": "fa87883372be7213bfc04a889d4ed2d38db04d7e71bd1635d5bca80d6406cc7f",
-        "s": 58342
+        "h": "d167324d4d2a45c43dbb9d3d1e3f87800aa5fafa73c07925cdec0f151b384530",
+        "s": 61163
       },
       {
         "p": "js/settings-page.js",
@@ -2238,18 +2239,18 @@
       },
       {
         "p": "save-edit/editor.html",
-        "h": "0fc9610b4e31b4c4f4cf2b849051d22b20ba57aa4c248b57358d3e64b428f5bb",
-        "s": 18615
+        "h": "fd0ebe544b88032602c4b12b6c54c6bc5b943167cfac918d4081379fe730a4ba",
+        "s": 19458
       },
       {
         "p": "save-edit/save-edit.css",
-        "h": "1b4ddc5b95c27ca3bf6efcd0f93b2a5f0898581cc69169bcb6cc89b962401f00",
-        "s": 56941
+        "h": "389a0577e02121c28c33497f3b33735ea7fa20efc5aa5ae54ea3f050c0a006d4",
+        "s": 57937
       },
       {
         "p": "save-edit/save-edit.js",
-        "h": "ef72a90c62214ebd9ac1d96d99f800bf362411c27b80c3a046279b0078ae90ad",
-        "s": 81387
+        "h": "5d60c057eae500d91c144a1e351bcc2c8f13ed46d2d7e2a05f5f948fe9c26d8d",
+        "s": 86575
       },
       {
         "p": "settings.html",
@@ -2258,7 +2259,7 @@
       },
       {
         "p": "sw.js",
-        "h": "feeea2007404a3251eee6588845fbd0480e5245c2f37542743c3546e597f4f01",
+        "h": "8df9df9c2d295e590c6b228afe88a755640d574975260772a0fb606e80b14f43",
         "s": 4394
       },
       {
@@ -5253,7 +5254,7 @@
       }
     ],
     "count": 1040,
-    "bytes": 39900732,
+    "bytes": 39910833,
     "filesUrl": "https://totk.yalin.site/",
     "urlMode": "path"
   },

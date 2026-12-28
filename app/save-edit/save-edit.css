@@ -1214,6 +1214,27 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .stat-list-plain .stat-edit .seg { width: auto; }
 .stat-list-plain .stat-edit .seg button { padding: 3px 6px; font-size: 12px; }
 
+.comp-row {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin-top: 6px; padding: 7px 6px 2px; border-top: 1px dashed var(--tk-line);
+}
+.comp-row.mod {
+  border: 1px solid rgba(212, 169, 90, .45); background: rgba(212, 169, 90, .06);
+  border-radius: 6px; padding: 6px 8px;
+}
+.comp-row .stat-lbl { font-size: 13.5px; color: #6fd3e0; font-weight: 700; min-width: 30px; flex-shrink: 0; }
+.comp-val { font-size: 14px; font-weight: 700; color: #f59e0b; white-space: nowrap; }
+.comp-val .comp-sub { font-size: 12px; font-weight: 400; color: var(--tk-text-3); }
+.comp-val .comp-tag { font-size: 12px; font-weight: 600; color: var(--tk-gold); }
+.comp-acts { margin-left: auto; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.comp-acts .btn-mini.on {
+  box-shadow: 0 0 0 1.5px var(--tk-gold); filter: brightness(1.12);
+}
+@media (max-width: 640px) {
+  .comp-acts { margin-left: 0; width: 100%; }
+  .comp-acts .btn-mini { flex: 1 1 0; justify-content: center; }
+}
+
 .mod-log-panel {
   background: var(--tk-panel); border: 1px solid var(--tk-line); border-radius: 12px;
   padding: 10px 12px; display: flex; flex-direction: column; gap: 6px;

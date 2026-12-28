@@ -338,6 +338,18 @@
       }
     }
 
+    /* 图鉴状态枚举哈希（PictureBookData.{Actor}.State，509 条表内 4 字节标量） */
+    var COMP_UNOPENED = murmur3('Unopened');
+    var COMP_TAKE_PHOTO = murmur3('TakePhoto');
+    var COMP_BUY = murmur3('Buy');
+    function compNameByHash(h) {
+      var u = h >>> 0;
+      if (u === COMP_UNOPENED) return '未解锁';
+      if (u === COMP_TAKE_PHOTO) return '自拍';
+      if (u === COMP_BUY) return '官方';
+      return '未知';
+    }
+
     var api = {
       size: size,
       /* 版本只是给人看的信息，读写从不依赖它 */
@@ -349,6 +361,23 @@
       hash: murmur3,
 
       /* ---------- 读 ---------- */
+      readCompendium: function (hashes) {
+        var list = (hashes && hashes.length) ? hashes : (typeof CompletismHashes !== 'undefined' && CompletismHashes.COMPENDIUM_STATUS);
+        if (!list || !list.length) return { ok: false, error: '缺少图鉴哈希表 COMPENDIUM_STATUS' };
+        var res = { ok: true, total: list.length, unopened: 0, takePhoto: 0, buy: 0, other: 0, missing: 0, done: 0 };
+        for (var i = 0; i < list.length; i++) {
+          var s = index[list[i] >>> 0];
+          if (s === undefined) { res.missing++; continue; }
+          var v = view.getUint32(s + 4, true) >>> 0;
+          if (v === COMP_UNOPENED) res.unopened++;
+          else if (v === COMP_TAKE_PHOTO) res.takePhoto++;
+          else if (v === COMP_BUY) res.buy++;
+          else res.other++;
+        }
+        res.done = res.takePhoto + res.buy;
+        return res;
+      },
+
       readScalars: function () {
         var out = {}, miss = [];
         Object.keys(V).forEach(function (k) {
@@ -556,6 +585,29 @@
         }
         if (typeof plan.energy === 'number') {
           note(pushF32(scalarOff(V.energy.n), clamp(plan.energy, 1000, 16000), '电池容量', 'table'));
+        }
+
+        /* ---- 图鉴状态（PictureBookData.*.State → Buy 官方默认图） ---- */
+        if (plan.compendium && (plan.compendium.mode === 'replace' || plan.compendium.mode === 'unlock_all')) {
+          var cList = (plan.compendium.hashes && plan.compendium.hashes.length)
+            ? plan.compendium.hashes
+            : (typeof CompletismHashes !== 'undefined' && CompletismHashes.COMPENDIUM_STATUS);
+          if (!cList || !cList.length) {
+            errs.push('缺少图鉴哈希表 COMPENDIUM_STATUS');
+          } else {
+            var cMode = plan.compendium.mode;
+            for (var ci = 0; ci < cList.length; ci++) {
+              var cs = index[cList[ci] >>> 0];
+              if (cs === undefined) continue;
+              var coff = cs + 4;
+              if (coff + 4 > size) { errs.push('图鉴地址越界'); break; }
+              var cCur = view.getUint32(coff, true) >>> 0;
+              var needWrite = cMode === 'replace' ? (cCur === COMP_TAKE_PHOTO) : (cCur !== COMP_BUY);
+              if (needWrite) {
+                edits.push({ off: coff, len: 4, kind: 'u32', value: COMP_BUY, label: '图鉴 · 官方图', area: 'table', enumTo: '官方', isComp: true });
+              }
+            }
+          }
         }
 
         /* ---- 坐标瞬移：两个变量都写（见 POS_VARS 注释），至少成功一个才算数 ---- */
@@ -1099,15 +1151,16 @@
             }
             return;
           }
-          var before = ed.kind === 'f32' ? ov.getFloat32(ed.off, true) : ov.getInt32(ed.off, true);
+          var before = ed.kind === 'f32' ? ov.getFloat32(ed.off, true) : (ed.kind === 'u32' ? (ov.getUint32(ed.off, true) >>> 0) : ov.getInt32(ed.off, true));
           if (ed.kind === 'f32') ov.setFloat32(ed.off, ed.value, true);
+          else if (ed.kind === 'u32') ov.setUint32(ed.off, ed.value >>> 0, true);
           else ov.setInt32(ed.off, ed.value, true);
-          var after = ed.kind === 'f32' ? ov.getFloat32(ed.off, true) : ov.getInt32(ed.off, true);
+          var after = ed.kind === 'f32' ? ov.getFloat32(ed.off, true) : (ed.kind === 'u32' ? (ov.getUint32(ed.off, true) >>> 0) : ov.getInt32(ed.off, true));
           if (before !== after) {
             var row = { off: ed.off, label: ed.label, from: round(before), to: round(after) };
             /* 枚举字段额外给出人话版本，页面优先用它显示 */
             if (ed.enumTo) {
-              row.fromText = nameByHash(before) || ('未知(' + before + ')');
+              row.fromText = ed.isComp ? compNameByHash(before) : (nameByHash(before) || ('未知(' + before + ')'));
               row.toText = ed.enumTo;
             }
             report.push(row);
