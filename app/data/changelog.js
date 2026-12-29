@@ -5,7 +5,7 @@
  */
 window.TOTK_CHANGELOG = [
   {
-    version: 'V3.1.10',
+    version: 'V3.2.0',
     date: '2026-12-29',
     title: '更新内容',
     items: [

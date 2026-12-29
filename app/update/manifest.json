@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-29T21:00:45+0800",
+  "generated": "2026-12-29T21:02:57+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
     "version": "v4.1.6",
@@ -44,8 +44,8 @@
     "bytes": 21443552
   },
   "map": {
-    "version": "V3.1.10",
-    "build": "b5804512",
+    "version": "V3.2.0",
+    "build": "4d01ed0c",
     "notes": [
       "修复本地小窗缓存无限膨胀导致黑屏的问题",
       "优化本地地图访问策略，不再缓存实时定位数据"
@@ -1893,8 +1893,8 @@
       },
       {
         "p": "data/changelog.js",
-        "h": "55f283448037c32be1825616a21b5428bfc08e53181090fc6d4a67ec6b785e79",
-        "s": 15581
+        "h": "632e38221e29fc712ebbbf65c235808fd1bb5af2368919c712ad2e8575b1960e",
+        "s": 15580
       },
       {
         "p": "data/chest_trigger.js",
@@ -2108,8 +2108,8 @@
       },
       {
         "p": "index.html",
-        "h": "0bbfbb6d49ad578d7002fa788f3c5e35e09ebd266736611aa738e18c7fd3cc27",
-        "s": 49740
+        "h": "ce309f3ed6930df145461803ce05c202138f30ed9df4f94f03f6405b90654a80",
+        "s": 49739
       },
       {
         "p": "js/adv-settings.js",
@@ -2118,8 +2118,8 @@
       },
       {
         "p": "js/app.js",
-        "h": "3dc469fc1f85238f3ca55bc1009fd0ee0416591bc5c49811b18e7802bd3c0a75",
-        "s": 280561
+        "h": "721f790e258ebc8871c428030b946b3ed768683baf4cfec584b47b96700c8385",
+        "s": 280560
       },
       {
         "p": "js/armor/armor-enhance.js",
@@ -5253,7 +5253,7 @@
       }
     ],
     "count": 1040,
-    "bytes": 39914690,
+    "bytes": 39914687,
     "filesUrl": "https://totk.yalin.site/",
     "urlMode": "path"
   },
