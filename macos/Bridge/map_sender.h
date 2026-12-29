@@ -25,6 +25,10 @@ static void *map_send(void *arg) {
     }
 }
 void map_start(uintptr_t base){
+#ifdef MAP_DRAGONS
+    extern void map_dragons_start(void);
+    map_dragons_start();
+#endif
     pthread_t t;
     if(!pthread_create(&t,NULL,map_send,(void *)base)) pthread_detach(t);
 }

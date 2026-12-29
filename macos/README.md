@@ -18,7 +18,7 @@ open out/王国地图.app
 
 ## 可选 MNG 联动
 
-仅适配 MNG cdac199、NS2 1.4.3，需要 macOS 26 和本机已完成的匹配构建。脚本会重用本机 runtime.log 中的编译参数和构建产物，请只使用自己构建的可信工作目录。脚本在 out 中生成临时源码副本和独立启动入口，不覆盖原游戏或 MNG 源文件。生成物包含本机路径，请勿分发。
+适配 NS2 1.4.3 的 MNG cdac199 和 b507ed2，需要 macOS 26 和本机已完成的匹配构建。脚本会重用本机 runtime.log 中的编译参数和构建产物，请只使用自己构建的可信工作目录。脚本在 out 中生成临时源码副本和独立启动入口，不覆盖原游戏或 MNG 源文件。生成物包含本机路径，请勿分发。
 
 ```sh
 python3 build_bridge.py "/path/to/Tears of the Kingdom NS2.app" "/path/to/MacNativeGames-work/tk2/totk"
@@ -27,13 +27,22 @@ out/联动启动.app/Contents/MacOS/TOTK2 --check
 
 两个应用保留在同一 out 目录。先退出原版游戏，再点「联动启动」。通过本机 Unix 数据报传递玩家位置。⌘F 切换跟随，点标记设置目标。联动游戏共用原游戏资源和存档，会正常保存游戏。地图的「存档同步」默认关闭，开启时只读最新的 TOTK2 profile 存档并刷新地图完成标记，可能覆盖地图上的手动完成状态。
 
+## 四龙实时定位
+
+使用 MNG b507ed2 构建联动入口并进入游戏，在「位置」中勾选「龙的轨迹」。地面和地下显示费罗龙、奥尔龙、聂尔龙，天空显示白龙。点击头像查看实时坐标。配对手机可独立开启图层，无需开启存档同步。
+
+联动入口按需只读采集四龙位置，使用仓库中的轨道数据校验坐标。载入期间保留已识别的字段表，每秒重试，坐标就绪后才显示。数据过期时恢复静态轨迹。cdac199 仍支持玩家定位，四龙仅显示静态轨迹。
+
 ## 测试
+
+四龙测试使用模拟内存和临时配对服务，不需要游戏或存档。
 
 ```sh
 python3 Tests/check.py
 swiftc Tests/Web.swift -o out/webtest
 python3 Tests/web.py
 python3 Tests/web.py --hud
+python3 Tests/dragons.py
 ```
 
 以上使用模拟位置。添加 --save 可测试本机存档，需已有有效存档，check.py 的存档解析还需要 Node.js。WebKit 测试使用临时网站数据存储。游戏内定位、全屏覆盖和实体手机连接仍需手动验证。
