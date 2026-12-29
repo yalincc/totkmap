@@ -7,6 +7,15 @@
 > **摘要块 = 发布正文**：每个版本开头那段「摘要」就是 GitHub Release 正文的内容源，发布时直接复制，
 > 不另起炉灶改写。规范见 [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md)（V2.7.0 起生效，旧版本不回填）。
 
+## TOTKnavi v4.1.6 — 自动识别整合包 `--profile` 存档路径（2026-12-29）
+
+> **摘要（Release 正文用这几条 · TOTKnavi v4.1.6）**
+> - 支持自动识别整合包启动器的 --profile 存档路径
+
+- **整合包 `--profile` 存档兼容与优先级修复（`totknavi-rc/core/platform_totkpc.go` / `keys_totkpc.go` / `platform_totkpc_test.go`）**：通过 `NtQueryInformationProcess` 读取运行中 `totk.exe` 命令行，支持解析 `--profile <dir>` / `--profile=<dir>`（含中文与空格路径），命中时仅使用该 profile 下的 `save-tx\work` 与 `save`（不再混入 `exe` 同目录旧默认档）；恢复手动覆盖（`save_dirs.json` / `TOTK_PC_SAVE_DIR`）为第一优先，与 Eden / Ryujinx 一致；`totkpcPlatform.SaveRoots()` 同步复用以保证锚点读取一致；补齐单测并全部通过。
+
+---
+
 ## TOTKMAP V3.1.8 & TOTKnavi v4.1.5 — 存档修改图鉴切换官方图、安全写回存档与存档页修复（2026-12-28）
 
 > **摘要（Release 正文用这几条 · TOTKmap V3.1.8）**

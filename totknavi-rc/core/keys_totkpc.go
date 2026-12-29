@@ -101,25 +101,24 @@ func (k *totkpcKey) SaveRoots() []string {
 		}
 	}
 
-	// ① 运行中的游戏进程目录永远第一优先，避免旧 save_dirs.json（如从 TOTKPC 换到 TOTKUnbound）永久锁死。
+	// ① 手动覆盖与环境变量第一优先（与 Eden / Ryujinx 保持一致；目录不存在时自动忽略）
+	addIfDir(getTotkPCSaveDirOverride())
+	addIfDir(os.Getenv("TOTK_PC_SAVE_DIR"))
+
+	// ② 运行中的游戏进程推导（优先解析 --profile 启动参数，其次 exe 同目录 profile\）
 	running := false
 	if pid, _ := totkPCFindTarget(); pid != 0 {
 		if h, err := openProcess(pid); err == nil && h != 0 {
 			exePath := totkPCProcessPath(h)
-			closeHandle(h)
 			if exePath != "" {
 				running = true
-				dir := filepath.Dir(exePath)
-				addIfDir(filepath.Join(dir, "profile", "save-tx", "work"))
-				addIfDir(filepath.Join(dir, "profile", "save"))
-				addIfDir(filepath.Join(dir, "save"))
+				for _, sub := range totkPCProcessSaveRoots(h, exePath) {
+					addIfDir(sub)
+				}
 			}
+			closeHandle(h)
 		}
 	}
-
-	// ② 手动覆盖与环境变量（仅在目录真实存在时采纳；未运行游戏时作为首选项）
-	addIfDir(getTotkPCSaveDirOverride())
-	addIfDir(os.Getenv("TOTK_PC_SAVE_DIR"))
 
 	// ③ 未运行时的常见盘符兜底（对齐 platform_totkpc.go，含 TOTKUnbound）
 	if !running {
