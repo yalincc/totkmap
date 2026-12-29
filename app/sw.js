@@ -15,10 +15,14 @@
  *   所以凡是改了 js/css/data 又不 bump SW_VER，就会出现「老页面配新资源」
  *   或干脆看不到新功能。
  */
-var SW_VER = 'v1.9.4-220';
+var SW_VER = 'v1.9.4-221';
 var TILES_CACHE = 'totk-tiles-' + SW_VER;
 var ASSETS_CACHE = 'totk-assets-' + SW_VER;
 var KEEP_CACHES = [TILES_CACHE, ASSETS_CACHE];
+
+// 静态资源白名单（兼容根路径 / 和本地镜像 /botw/ 前缀）
+var TILES_PATH_RE = /^(?:\/botw)?\/tiles_obj\//;
+var STATIC_PATH_RE = /^(?:\/botw)?\/(?:assets|data|vendor|css|js|voice|voice-memories|i18n|fonts|images)\//;
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();
@@ -41,40 +45,43 @@ self.addEventListener('fetch', function (e) {
   var url = new URL(req.url);
   if (url.origin !== location.origin) return; // 仅处理本站请求
 
+  // 跳过带动态时间戳 ?t= 的请求（防 /pos?t=... 等轮询接口撑爆 CacheStorage）
+  if (url.searchParams.has('t')) return;
+
   var path = url.pathname;
 
-  // index.html 走网络优先，保证页面/版本更新立即可见
-  // V2.4.0: 手机镜像入口 /botw/ 也走 network-first（否则被 cache-first 缓存旧 index.html，
-  // 改版后镜像页永远拿旧页面 —— 实测 live.js?v=235 卡死即此坑）
-  // 存档修改器 /save-edit/ 同理 —— 它是页面不是静态资源，
-  //   走 cache-first 会让「改了改档页但用户永远看到旧版」，必须网络优先。
-  // 命名：改档页是 editor.html，不叫 index.html —— 主站已有 app/index.html，
-  //   两个同名文件在日志/配置/缓存规则里全靠路径猜，属无谓的认知成本。
-  // fix：整个 /save-edit/ 一律网络优先。
-  //   原来只放行了 editor.html 本身，save-edit.js / save-edit.css 仍走 cache-first，
-  //   结果「页面是新的、脚本是旧的」—— 改档页迭代期这个坑一踩就表现为"点了按钮没反应"。
-  //   该目录总共 3 个文件几十 KB，没有缓存价值，整体放行最省心。
+  // 页面入口走网络优先，保证页面/版本更新立即可见
   if (path === '/' || path === '/index.html' || path === '/settings.html'
       || path === '/botw/' || path === '/botw/index.html'
       || path.indexOf('/save-edit/') === 0) {
     e.respondWith(networkFirst(req));
     return;
   }
-  // 瓦片独立缓存桶（更新瓦片只需 bump SW_VER）
-  if (path.indexOf('/tiles_obj/') === 0) {
+  // 瓦片独立缓存桶（兼容 /botw/tiles_obj/）
+  if (TILES_PATH_RE.test(path)) {
     e.respondWith(cacheFirst(req, TILES_CACHE));
     return;
   }
-  // 其余静态资源（assets/data/vendor/css/js）统一缓存桶
-  e.respondWith(cacheFirst(req, ASSETS_CACHE));
+  // 仅白名单内的静态资源允许进缓存；其余所有同源 API（/pos /save /ui-prefs /manual-marks 等）直接放行
+  if (STATIC_PATH_RE.test(path)) {
+    e.respondWith(cacheFirst(req, ASSETS_CACHE));
+    return;
+  }
 });
+
+function canCache(res) {
+  if (!res || res.status !== 200) return false;
+  var cc = (res.headers.get('Cache-Control') || '').toLowerCase();
+  if (cc.indexOf('no-store') >= 0) return false;
+  return true;
+}
 
 function cacheFirst(req, cacheName) {
   return caches.open(cacheName).then(function (c) {
     return c.match(req).then(function (hit) {
       if (hit) return hit;
       return fetch(req).then(function (res) {
-        if (res && res.status === 200) {
+        if (canCache(res)) {
           var copy = res.clone();
           c.put(req, copy);
         }
@@ -88,7 +95,7 @@ function cacheFirst(req, cacheName) {
 
 function networkFirst(req) {
   return fetch(req).then(function (res) {
-    if (res && res.status === 200) {
+    if (canCache(res)) {
       var copy = res.clone();
       caches.open(ASSETS_CACHE).then(function (c) { c.put(req, copy); });
     }

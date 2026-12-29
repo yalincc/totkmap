@@ -137,7 +137,7 @@
   </div>
 
   <footer class="side-foot">
-    <p class="foot-version">TOTKMAP V3.1.8 © 2026 yalincc</p>
+    <p class="foot-version">TOTKMAP V3.1.10 © 2026 yalincc</p>
     <p>GitHub <a href="https://github.com/yalincc/totkmap" target="_blank" rel="noopener">https://github.com/yalincc/totkmap</a></p>
   </footer>
 </aside>
@@ -757,8 +757,8 @@
 <script>window.TOTK_COMPENDIUM_URL = 'https://wiki.yalin.site';</script>
 <script src="js/save-parser.js?v=8"></script>
 <script src="js/card-layout.js?v=302"></script>
-<script src="data/changelog.js?v=29"></script>
-<script src="js/app.js?v=388"></script>
+<script src="data/changelog.js?v=30"></script>
+<script src="js/app.js?v=389"></script>
 <script src="voice/voice-custom.js?v=1"></script>
 <script src="voice/voice-nav.js?v=14"></script>
 <!-- 声之记忆（240 条）独立可插拔模块：独立文件夹与进度隔离，不进入左侧栏 -->
@@ -793,7 +793,24 @@
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw.js?v=11', { updateViaCache: 'none' })
+    // 本地镜像 / 浮窗模式（/botw/）直读硬盘无需 SW，主动卸载旧 SW 并清理 totk-* 缓存桶（根治 /pos?t= 膨胀）
+    if (location.pathname.indexOf('/botw/') === 0) {
+      navigator.serviceWorker.getRegistrations()
+        .then(function (regs) {
+          return Promise.all(regs.map(function (r) { return r.unregister(); }));
+        })
+        .catch(function () {});
+      if ('caches' in window && caches.keys) {
+        caches.keys().then(function (keys) {
+          return Promise.all(
+            keys.filter(function (k) { return k.indexOf('totk-') === 0; })
+                .map(function (k) { return caches.delete(k); })
+          );
+        }).catch(function () {});
+      }
+      return;
+    }
+    navigator.serviceWorker.register('sw.js?v=12', { updateViaCache: 'none' })
       .then(function (reg) {
         /* 检查到新 SW 装好了就提示一次刷新。
            用自定义事件而不是 confirm()：confirm 在页面加载时弹出来很突兀，

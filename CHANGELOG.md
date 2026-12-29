@@ -7,6 +7,16 @@
 > **摘要块 = 发布正文**：每个版本开头那段「摘要」就是 GitHub Release 正文的内容源，发布时直接复制，
 > 不另起炉灶改写。规范见 [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md)（V2.7.0 起生效，旧版本不回填）。
 
+## TOTKMAP V3.1.10 — 修复本地小窗缓存膨胀导致黑屏（2026-12-29）
+
+> **摘要（Release 正文用这几条 · TOTKmap V3.1.10）**
+> - 修复本地小窗缓存无限膨胀导致黑屏的问题
+> - 优化本地地图访问策略，不再缓存实时定位数据
+
+- **Service Worker 白名单与本地免 SW（`app/sw.js` `SW_VER=v1.9.4-221` / `app/index.html`）**：Debug #77 实锤本地同源 `/botw/` 下旧 `sw.js` 兜底 `cacheFirst` 将每 600ms 的 `/pos?t=...` 无限写入 `CacheStorage`（用户 `.overlay-webview2` 膨胀至 7.19 GB / 102 万文件）；改为静态目录严格白名单并跳过 `?t=` 与 `no-store` 响应，`/botw/` 本地模式不注册 SW 并主动卸载旧 SW 与清理 `totk-*` 缓存桶。
+
+---
+
 ## TOTKnavi v4.1.6 — 自动识别整合包 `--profile` 存档路径（2026-12-29）
 
 > **摘要（Release 正文用这几条 · TOTKnavi v4.1.6）**

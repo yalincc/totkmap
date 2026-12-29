@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-29T14:20:46+0800",
+  "generated": "2026-12-29T21:00:45+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
     "version": "v4.1.6",
@@ -44,11 +44,11 @@
     "bytes": 21443552
   },
   "map": {
-    "version": "V3.1.8",
-    "build": "9158d367",
+    "version": "V3.1.10",
+    "build": "b5804512",
     "notes": [
-      "存档修改新增图鉴切换官方图与一键全解锁功能",
-      "存档修改支持直连导航自动读档与安全写回游戏存档"
+      "修复本地小窗缓存无限膨胀导致黑屏的问题",
+      "优化本地地图访问策略，不再缓存实时定位数据"
     ],
     "files": [
       {
@@ -1893,8 +1893,8 @@
       },
       {
         "p": "data/changelog.js",
-        "h": "eb7d552ef02b99540d588e218208d86c722a857e9d96e32f14b4ffe56ce186bf",
-        "s": 15339
+        "h": "55f283448037c32be1825616a21b5428bfc08e53181090fc6d4a67ec6b785e79",
+        "s": 15581
       },
       {
         "p": "data/chest_trigger.js",
@@ -2108,8 +2108,8 @@
       },
       {
         "p": "index.html",
-        "h": "324b8c2512ff720577007b18d359a9279e036fd401ab593771dafb2d160414b5",
-        "s": 49002
+        "h": "0bbfbb6d49ad578d7002fa788f3c5e35e09ebd266736611aa738e18c7fd3cc27",
+        "s": 49740
       },
       {
         "p": "js/adv-settings.js",
@@ -2118,8 +2118,8 @@
       },
       {
         "p": "js/app.js",
-        "h": "93aeaa3d83cad8898c1dcf44fca399b9b712d0367b3a9eb4afdd739cf1ea5e73",
-        "s": 280560
+        "h": "3dc469fc1f85238f3ca55bc1009fd0ee0416591bc5c49811b18e7802bd3c0a75",
+        "s": 280561
       },
       {
         "p": "js/armor/armor-enhance.js",
@@ -2258,8 +2258,8 @@
       },
       {
         "p": "sw.js",
-        "h": "8df9df9c2d295e590c6b228afe88a755640d574975260772a0fb606e80b14f43",
-        "s": 4394
+        "h": "33711d6dbc90c388ab5f5358c1fdc7afe4867174a1a5d0c899e53738d9b300fd",
+        "s": 4102
       },
       {
         "p": "vendor/leaflet.css",
@@ -5253,7 +5253,7 @@
       }
     ],
     "count": 1040,
-    "bytes": 39914001,
+    "bytes": 39914690,
     "filesUrl": "https://totk.yalin.site/",
     "urlMode": "path"
   },
