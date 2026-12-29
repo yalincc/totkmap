@@ -28,7 +28,14 @@ with tempfile.TemporaryDirectory(dir='/tmp') as d:
     assert [v[k] for k in ['gx','gy','gz','mx','my']]==[42,350,100,-350,42]
     req('/target',body='{"x":1,"y":2}')
     assert json.loads(req('/pos',server=lan))['target']['x']==1
-    req('/target',403,lan,'{"clear":true}')
+    req('/target',403,lan,'{"clear":true}',key='')
+    req('/target',400,lan,'{"x":1,"y":2,"layer":99}')
+    req('/target',200,lan,'{"x":1,"y":2,"name":"phone","layer":20}')
+    assert json.loads(req('/pos'))['target']['name']=='phone'
+    req('/target',200,lan,'{"clear":true}')
+    assert json.loads(req('/pos'))['target'] is None
+    req('/completion',403,lan,'{}')
+    req('/completion',404,lan)
     s.last=(0,s.last[1])
     assert not json.loads(req('/pos'))['ok']
 s.sync='--save' in sys.argv
