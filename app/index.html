@@ -787,46 +787,24 @@
      之后加载（ArmorData 依赖它们），且在 ArmorCard 之前。 -->
 <!-- V2.1 M6.6：防具增强（给探索卡片补防具信息，不新增 Tab/面板） -->
 <script src="js/armor/armor-enhance.js?v=234"></script>
-<!-- V1.9.4 问题3：Service Worker 瓦片/静态资源持久缓存，地图打开秒开
-     ★ V2.1 M6.5 补：sw.js 自己也走 cache-first（注册没带 ?v=），
-       不 bump 它的 SW_VER 就永远拿不到新版 —— 表现为「改了代码页面没变化」。
-       所以改成带版本号注册 + updateViaCache:'none' + 发现新版就通知刷新。 -->
+<!-- 对齐 BOTWmap：不再使用 Service Worker 缓存静态资源/API；
+     加载时主动卸载历史遗留 SW 并清理 totk-* 旧缓存桶（在线与本地 /botw/ 统一执行）。 -->
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    // 本地镜像 / 浮窗模式（/botw/）直读硬盘无需 SW，主动卸载旧 SW 并清理 totk-* 缓存桶（根治 /pos?t= 膨胀）
-    if (location.pathname.indexOf('/botw/') === 0) {
-      navigator.serviceWorker.getRegistrations()
-        .then(function (regs) {
-          return Promise.all(regs.map(function (r) { return r.unregister(); }));
-        })
-        .catch(function () {});
-      if ('caches' in window && caches.keys) {
-        caches.keys().then(function (keys) {
-          return Promise.all(
-            keys.filter(function (k) { return k.indexOf('totk-') === 0; })
-                .map(function (k) { return caches.delete(k); })
-          );
-        }).catch(function () {});
-      }
-      return;
-    }
-    navigator.serviceWorker.register('sw.js?v=12', { updateViaCache: 'none' })
-      .then(function (reg) {
-        /* 检查到新 SW 装好了就提示一次刷新。
-           用自定义事件而不是 confirm()：confirm 在页面加载时弹出来很突兀，
-           而且老大会以为是错误弹窗。 */
-        reg.addEventListener('updatefound', function () {
-          var sw = reg.installing;
-          if (!sw) return;
-          sw.addEventListener('statechange', function () {
-            if (sw.state === 'installed' && navigator.serviceWorker.controller) {
-              window.dispatchEvent(new CustomEvent('sw-updated'));
-            }
-          });
-        });
+    navigator.serviceWorker.getRegistrations()
+      .then(function (regs) {
+        return Promise.all(regs.map(function (r) { return r.unregister(); }));
       })
-      .catch(function (e) { console.warn('SW 注册失败', e); });
+      .catch(function () {});
+    if ('caches' in window && caches.keys) {
+      caches.keys().then(function (keys) {
+        return Promise.all(
+          keys.filter(function (k) { return k.indexOf('totk-') === 0; })
+              .map(function (k) { return caches.delete(k); })
+        );
+      }).catch(function () {});
+    }
   });
 }
 </script>

@@ -130,6 +130,21 @@ func readMapDirConfig() string {
 	return strings.TrimSpace(string(raw))
 }
 
+func withStaticCacheHeaders(h http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		p := strings.TrimPrefix(r.URL.Path, "/")
+		if strings.HasPrefix(p, "tiles_obj/") {
+			w.Header().Set("Cache-Control", "public, max-age=604800")
+		} else {
+			ext := strings.ToLower(filepath.Ext(p))
+			if p == "" || ext == ".html" || ext == ".js" || ext == ".css" || ext == ".json" {
+				w.Header().Set("Cache-Control", "no-cache")
+			}
+		}
+		h.ServeHTTP(w, r)
+	})
+}
+
 // resolveBotwFS 惰性解析离线地图目录（优先 map_dir.txt 热切换，未设时回退 app/ 等候选）。
 func resolveBotwFS() http.Handler {
 	botwFSMu.Lock()
@@ -161,7 +176,7 @@ func resolveBotwFS() http.Handler {
 					return botwFS
 				}
 				botwRoot = r
-				botwFS = http.StripPrefix("/botw/", http.FileServer(http.Dir(r)))
+				botwFS = http.StripPrefix("/botw/", withStaticCacheHeaders(http.FileServer(http.Dir(r))))
 				return botwFS
 			}
 		}
