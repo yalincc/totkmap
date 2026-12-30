@@ -1695,6 +1695,7 @@
   var searchScope = 'all'; // 'all' | 'layer'
   var searchLimit = SEARCH_PAGE_SIZE;
   var searchLastQuery = '';
+  var searchShowDesc = false;
   var searchCachedAll = [];
   var searchCachedCoord = null;
   var searchActiveIdx = -1;
@@ -1973,6 +1974,7 @@
     var ql = rawQ.toLowerCase();
     if (!keepLimit || rawQ !== searchLastQuery) {
       searchLimit = SEARCH_PAGE_SIZE;
+      searchShowDesc = false;
     }
     searchLastQuery = rawQ;
     searchActiveIdx = -1;
@@ -2193,9 +2195,17 @@
       }
     }
 
-    /* 排序：匹配度 > 当前层优先 > 类型权重 */
+    /* 排序：匹配度 > (score=2 名称包含时：结尾命中/贴近关键词长度优先) > 当前层优先 > 类型权重 */
     allHits.sort(function (a, b) {
       if (a.score !== b.score) return a.score - b.score;
+      if (a.score === 2) {
+        var an = String((a.item && (a.item.name || a.item.cn || a.item.title_zh)) || '');
+        var bn = String((b.item && (b.item.name || b.item.cn || b.item.title_zh)) || '');
+        var aEnd = an.toLowerCase().endsWith(ql) ? 0 : 1;
+        var bEnd = bn.toLowerCase().endsWith(ql) ? 0 : 1;
+        if (aEnd !== bEnd) return aEnd - bEnd;
+        if (an.length !== bn.length) return an.length - bn.length;
+      }
       if (a.curLayer !== b.curLayer) return a.curLayer - b.curLayer;
       return a.typeRank - b.typeRank;
     });
@@ -2212,7 +2222,11 @@
     var allHits = searchCachedAll || [];
     var coordHit = searchCachedCoord;
     var layerHits = allHits.filter(function (h) { return h.curLayer === 0; });
-    var filtered = searchScope === 'layer' ? layerHits : allHits;
+    var filteredAll = searchScope === 'layer' ? layerHits : allHits;
+    var mainHits = filteredAll.filter(function (h) { return h.score < 5; });
+    var descHits = filteredAll.filter(function (h) { return h.score >= 5; });
+    var showDescNow = searchShowDesc || mainHits.length === 0;
+    var filtered = showDescNow ? mainHits.concat(descHits) : mainHits;
     var totalAll = allHits.length;
     var totalLayer = layerHits.length;
     var totalShown = filtered.length;
@@ -2329,11 +2343,28 @@
         : ('显示更多（还有 ' + remain + ' 条）');
       html += '<button type="button" class="sr-more-btn" id="srLoadMore">' + esc(moreTxt) + '</button>';
     }
+    if (descHits.length > 0 && mainHits.length > 0) {
+      var descTxt = searchShowDesc
+        ? (isEn ? ('Hide ' + descHits.length + ' description matches') : ('收起正文描述匹配（' + descHits.length + ' 条）'))
+        : (isEn ? ('Show ' + descHits.length + ' matches in descriptions') : ('展开正文描述包含「' + q + '」的 ' + descHits.length + ' 条'));
+      html += '<button type="button" class="sr-more-btn" id="srToggleDesc">' + esc(descTxt) + '</button>';
+    }
 
     box.innerHTML = html;
     box.classList.remove('hidden');
 
     bindSearchToolbar(q);
+
+    var toggleDescBtn = $('srToggleDesc');
+    if (toggleDescBtn) {
+      toggleDescBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var prevScroll = box.scrollTop;
+        searchShowDesc = !searchShowDesc;
+        renderSearchResults(q);
+        box.scrollTop = prevScroll;
+      });
+    }
 
     /* 显示更多（每次 +50） */
     var moreBtn = $('srLoadMore');
@@ -2363,9 +2394,11 @@
         var hit = page[idx];
         if (!hit || !hit.item) return;
         var ar = hit.item;
-        box.classList.add('hidden');
-        $('searchInput').value = '';
+        Array.prototype.forEach.call(box.querySelectorAll('.sr-item.active'), function (x) { x.classList.remove('active'); });
+        el.classList.add('active');
+        state._keepSearchOnSwitch = true;
         gotoMarker({ x: ar.x, y: ar.y, layer: ar.layer, cat: null, name: ar.name });
+        state._keepSearchOnSwitch = false;
         toast((isEn ? 'Located: ' : '已定位至地名：') + (window.I18N ? (window.I18N.nameOf(ar.name) || ar.name) : ar.name));
       });
     });
@@ -2400,10 +2433,12 @@
           }
         }
         if (!ch) return;
-        box.classList.add('hidden');
-        $('searchInput').value = '';
+        Array.prototype.forEach.call(box.querySelectorAll('.sr-item.active'), function (x) { x.classList.remove('active'); });
+        el.classList.add('active');
         var chestCatId = ch.layer === 20 ? 9903 : (ch.layer === 19 ? 9902 : 9901);
+        state._keepSearchOnSwitch = true;
         gotoMarker({ id: ch.id, x: ch.z, y: ch.x, layer: ch.layer, cat: chestCatId, name: ch.drop_zh || '宝箱' });
+        state._keepSearchOnSwitch = false;
         setTimeout(function () {
           openChestDetail(ch);
         }, 750);
@@ -2417,8 +2452,9 @@
         var key = el.getAttribute('data-tk-search');
         var t = window.TaskData.byKey ? window.TaskData.byKey(key) : null;
         if (!t) return;
-        box.classList.add('hidden');
-        $('searchInput').value = '';
+        Array.prototype.forEach.call(box.querySelectorAll('.sr-item.active'), function (x) { x.classList.remove('active'); });
+        el.classList.add('active');
+        state._keepSearchOnSwitch = true;
         if (window.TaskPanel && window.TaskPanel.locate) {
           var prefer = 18;
           (t.layers || []).forEach(function (x) { if (x > prefer) prefer = x; });
@@ -2430,6 +2466,7 @@
             });
           }
         }
+        state._keepSearchOnSwitch = false;
         setTimeout(function () {
           if (window.TaskCard) window.TaskCard.open(t, null);
         }, 820);
@@ -2444,13 +2481,15 @@
         var v = (window.VoiceMemories && typeof window.VoiceMemories.getById === 'function')
           ? window.VoiceMemories.getById(vid) : null;
         if (!v) return;
-        box.classList.add('hidden');
-        $('searchInput').value = '';
+        Array.prototype.forEach.call(box.querySelectorAll('.sr-item.active'), function (x) { x.classList.remove('active'); });
+        el.classList.add('active');
+        state._keepSearchOnSwitch = true;
         if (window.VoiceMemories && typeof window.VoiceMemories.setLayerVisible === 'function') {
           window.VoiceMemories.setLayerVisible(true);
         }
         if (v.layer !== state.layer) switchLayer(v.layer);
         gotoMarker({ x: v.x, y: v.y, layer: v.layer, cat: null, name: v.title_zh || v.title_en });
+        state._keepSearchOnSwitch = false;
         toast((isEn ? 'Located Voice Memory: ' : '已定位声之记忆：') + (isEn ? (v.title_en || v.title_zh) : (v.title_zh || v.title_en)) + ' · ' + (v.no || ''));
         setTimeout(function () {
           if (window.VoiceMemories && typeof window.VoiceMemories.openCard === 'function') window.VoiceMemories.openCard(v.id, false);
@@ -2468,9 +2507,11 @@
           if (MARKERS[i].id === id) { m = MARKERS[i]; break; }
         }
         if (!m) return;
-        box.classList.add('hidden');
-        $('searchInput').value = '';
+        Array.prototype.forEach.call(box.querySelectorAll('.sr-item.active'), function (x) { x.classList.remove('active'); });
+        el.classList.add('active');
+        state._keepSearchOnSwitch = true;
         gotoMarker(m);
+        state._keepSearchOnSwitch = false;
         setTimeout(function () {
           var mk = state.markers[m.id];
           if (mk) mk.openTooltip();
@@ -2624,8 +2665,10 @@
       b.classList.toggle('active', Number(b.getAttribute('data-layer')) === id);
     });
     $('detail').classList.add('hidden');
-    $('searchResult').classList.add('hidden');
-    $('searchInput').value = '';
+    if (!state._keepSearchOnSwitch) {
+      $('searchResult').classList.add('hidden');
+      $('searchInput').value = '';
+    }
     setTileLayer(id);
     selectDefault();      // 内部会 bindSelected()：恢复本层选择，无记录才用默认值
     buildCatalogPanel();
@@ -4307,6 +4350,9 @@
         saveJson(LS_SAVE, { version: parsed.version, progress: progress, worldXP: state.worldXP, visitedLocations: state.visitedLocations });
         /* V1.8.0 M3: 可逐点映射类别（鸟望台/龙之泪/魔犹伊）以存档为准写入 state.done */
         applySavePointDone(parsed);
+        if (window.TOTK_DUNGEON_LAYER && window.TOTK_DUNGEON_LAYER.syncFromSave) {
+          window.TOTK_DUNGEON_LAYER.syncFromSave(parsed);
+        }
         applySaveSync();
       } catch (err) {
         toast('同步失败：' + err.message);
@@ -5045,6 +5091,13 @@
       }
       aeBox.innerHTML = html;
       bindArmorEnhance(aeBox);
+      if (window.TOTK_DUNGEON_LAYER && (m.cat === 184 || m.cat === 193 || m.cat === 207)) {
+        var dHtml = window.TOTK_DUNGEON_LAYER.renderCardSection(m.id);
+        if (dHtml) {
+          aeBox.innerHTML = dHtml;
+          window.TOTK_DUNGEON_LAYER.bindCardSection(aeBox, m.id);
+        }
+      }
     }
     /* 人马（莱尼尔）顶部当前等级徽章（紧邻分类标签，不再往「注意」里塞重复文字） */
     var lvBadge = $('ecLvBadge');

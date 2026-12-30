@@ -443,6 +443,8 @@
     this._exploreLayers = [];
     this._matLayers = [];
     this._liveOverlay = null;
+    this._underlay = null;
+    this._overlayHook = null;
     this._rafDraw = 0;
     this._flyRaf = 0;
     this._isDragging = false;
@@ -478,6 +480,20 @@
   TotkCanvasMap.prototype.setLiveOverlay = function (fn) {
     this._liveOverlay = (typeof fn === 'function') ? fn : null;
     this.draw({ dynamicOnly: true });
+    return this;
+  };
+
+  TotkCanvasMap.prototype.setUnderlay = function (fn) {
+    this._underlay = (typeof fn === 'function') ? fn : null;
+    this._invalidateStatic();
+    this._schedDraw();
+    return this;
+  };
+
+  TotkCanvasMap.prototype.setOverlayHook = function (fn) {
+    this._overlayHook = (typeof fn === 'function') ? fn : null;
+    this._invalidateStatic();
+    this._schedDraw();
     return this;
   };
 
@@ -1028,6 +1044,7 @@
     this._h = ch;
     try {
       this._drawTiles(sctx);
+      if (this._underlay) this._underlay(sctx, this);
       this._drawVectors(sctx);
       var allIconBoxes = [];
       for (var i = 0; i < this._exploreLayers.length; i++) {
@@ -1058,6 +1075,7 @@
         if (this._exploreLayers[i2]._renderLabels) this._exploreLayers[i2]._renderLabels(sctx);
       }
       for (var j = 0; j < this._matLayers.length; j++) this._matLayers[j]._renderOn(sctx);
+      if (this._overlayHook) this._overlayHook(sctx, this);
     } finally {
       this.view.x = origVx;
       this.view.y = origVy;
@@ -1367,12 +1385,19 @@
           var y = view.y + it.lat * view.scale;
           if (x < -pad || x > w + pad || y < -pad || y > h + pad) continue;
 
+          var dgnF = (it.isChest && root.TOTK_DUNGEON_LAYER && root.TOTK_DUNGEON_LAYER.getChestRenderState)
+            ? root.TOTK_DUNGEON_LAYER.getChestRenderState(m)
+            : null;
+          if (dgnF === 'hide') continue;
+          var dgnDim = (dgnF === 'dim');
+
           var isDone = typeof opt.isDone === 'function' ? opt.isDone(m) : !!m.done;
           var size = typeof opt.getMarkerSize === 'function' ? opt.getMarkerSize(m, zoom) : (opt.markerSize || 24);
           if (!size || size <= 0) size = 24;
+          if (dgnDim) size = Math.max(12, Math.round(size * 0.78));
 
           var img = it.iconUrl ? getCachedImage(it.iconUrl, onImg) : null;
-          var targetAlpha = isDone ? 0.45 : 1.0;
+          var targetAlpha = dgnDim ? (isDone ? 0.14 : 0.22) : (isDone ? 0.45 : 1.0);
           if (curAlpha !== targetAlpha) { ctx.globalAlpha = targetAlpha; curAlpha = targetAlpha; }
 
           if (img) {
@@ -1405,7 +1430,7 @@
           var dispCfg = (root.TOTK_ADV && root.TOTK_ADV.s && root.TOTK_ADV.s.display) || {};
           var minLabelZ = dispCfg.labelMinZoom != null ? dispCfg.labelMinZoom : (opt.labelMinZoom || 6);
           if (opt.showNames && zoom >= minLabelZ) {
-            labelList.push({ m: m, x: x, y: y, size: size, isDone: isDone });
+            labelList.push({ m: m, x: x, y: y, size: size, isDone: isDone, dim: dgnDim });
           }
         }
       }
@@ -1505,6 +1530,8 @@
           }
         }
         if (!chosen) continue;
+        ctx.save();
+        if (it.dim) ctx.globalAlpha = it.isDone ? 0.14 : 0.22;
         ctx.textAlign = chosen.align;
         ctx.font = font1;
         ctx.strokeText(line1, chosen.tx, chosen.ty);
@@ -1517,6 +1544,7 @@
           ctx.fillStyle = it.isDone === 'manual' ? 'rgba(140, 210, 245, 0.78)' : (it.isDone ? 'rgba(160, 195, 170, 0.75)' : 'rgba(215, 238, 222, 0.92)');
           ctx.fillText(line2, chosen.tx, ly2);
         }
+        ctx.restore();
       }
       ctx.restore();
     }

@@ -832,6 +832,9 @@
         x: pos.mx, y: pos.my, z: pos.gz, layer: renderLayer(), located: pos.located
       });
     }
+    if (!paused && pos.located && window.TOTK_DUNGEON_LAYER && typeof window.TOTK_DUNGEON_LAYER.onPlayerPos === 'function') {
+      window.TOTK_DUNGEON_LAYER.onPlayerPos(pos.gx, -pos.gy, pos.gz + 105, renderLayer());
+    }
     tickArrival();
     redraw();
     if (window.TOTK_APP && typeof window.TOTK_APP.dodgeExploreCardIfNeeded === 'function') {
