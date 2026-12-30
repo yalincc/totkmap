@@ -7,6 +7,19 @@
 > **摘要块 = 发布正文**：每个版本开头那段「摘要」就是 GitHub Release 正文的内容源，发布时直接复制，
 > 不另起炉灶改写。规范见 [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md)（V2.7.0 起生效，旧版本不回填）。
 
+## TOTKMAP V3.2.1 — 魔像/炼制机存档同步与 Service Worker 彻底退役（2026-12-30）
+
+> **摘要（Release 正文用这几条 · TOTKmap V3.2.1）**
+> - 新增 53 处魔像与 2 处电池制造机存档进度同步
+> - 优化地图缓存机制，彻底清理冗余旧缓存文件
+> - 清理历史无效文件，提升整体稳定性
+
+- **魔像与电池制造机存档同步（`app/data/construct_save_map.js`，PR #16）**：接入 53 处魔像与 2 处电池制造机独立存档旗标（共 55 个旗标，通过 `tests/construct-save.cjs`）。
+- **彻底退役 Service Worker 对齐 `BOTWmap`（`app/sw.js` / `app/index.html` / `app/js/app.js`）**：`app/sw.js` 改写为 22 行无 `fetch` 自注销壳（清 `totk-*` 并 `unregister()`），`app/index.html` 在线与本地 `/botw/` 统一执行卸载与清旧桶，移除已失效的 `sw-updated` 死监听；`totknavi-rc/core/server.go` 为 `/botw/` 补 `Cache-Control`（随下次导航编译带出）。
+- **静态目录清理**：无损归档 `app/data/` 5 个 `*.bak*` 与废弃的 `app/vendor/leaflet.*`、`app/js/totk-canvas-layer.js`（净删 1,898 行）。
+
+---
+
 ## TOTKMAP V3.2.0 — 修复本地小窗缓存膨胀导致黑屏（2026-12-29）
 
 > **摘要（Release 正文用这几条 · TOTKmap V3.2.0）**

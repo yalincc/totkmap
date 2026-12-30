@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-29T21:02:57+0800",
+  "generated": "2026-12-30T11:46:50+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
     "version": "v4.1.6",
@@ -44,11 +44,12 @@
     "bytes": 21443552
   },
   "map": {
-    "version": "V3.2.0",
-    "build": "4d01ed0c",
+    "version": "V3.2.1",
+    "build": "57ee761e",
     "notes": [
-      "修复本地小窗缓存无限膨胀导致黑屏的问题",
-      "优化本地地图访问策略，不再缓存实时定位数据"
+      "新增 53 处魔像与 2 处电池制造机存档进度同步",
+      "优化地图缓存机制，彻底清理冗余旧缓存文件",
+      "清理历史无效文件，提升整体稳定性"
     ],
     "files": [
       {
@@ -1893,8 +1894,8 @@
       },
       {
         "p": "data/changelog.js",
-        "h": "632e38221e29fc712ebbbf65c235808fd1bb5af2368919c712ad2e8575b1960e",
-        "s": 15580
+        "h": "c777e245f8490326cb2968bb8ced5041f72f820b5ea97b090d5563e787638438",
+        "s": 15880
       },
       {
         "p": "data/chest_trigger.js",
@@ -1905,6 +1906,11 @@
         "p": "data/chests_official.js",
         "h": "1e4e869774176b335bb3e1ddf7cea7a14b0be8d117f7e81a6e2f846cd6d0a02a",
         "s": 416719
+      },
+      {
+        "p": "data/construct_save_map.js",
+        "h": "6ea48e755230e2f7cc7ce64cc2a15718f32db680f6374164532ed2c3e1b98e0a",
+        "s": 4494
       },
       {
         "p": "data/dispenser_info.js",
@@ -2108,8 +2114,8 @@
       },
       {
         "p": "index.html",
-        "h": "ce309f3ed6930df145461803ce05c202138f30ed9df4f94f03f6405b90654a80",
-        "s": 49739
+        "h": "aa5df974d445a56b6e4112374760095c0789efff0987a1fa01b512d1d5c36fb1",
+        "s": 48603
       },
       {
         "p": "js/adv-settings.js",
@@ -2118,8 +2124,8 @@
       },
       {
         "p": "js/app.js",
-        "h": "721f790e258ebc8871c428030b946b3ed768683baf4cfec584b47b96700c8385",
-        "s": 280560
+        "h": "758680317455cbf93547e6670b0c114401a0469c1acb2b2966fe2fc5748257d4",
+        "s": 279424
       },
       {
         "p": "js/armor/armor-enhance.js",
@@ -2217,11 +2223,6 @@
         "s": 37095
       },
       {
-        "p": "js/totk-canvas-layer.js",
-        "h": "92ca10d7b75258e3d551576c4fddfe2be2452cd33c8c7851b066f197cc64be51",
-        "s": 36920
-      },
-      {
         "p": "js/totk-map-engine.js",
         "h": "ee92baf516ad49917360e66ab15f718d32d02f79b2c293fa9da4a35ae39bbc3b",
         "s": 71774
@@ -2258,18 +2259,8 @@
       },
       {
         "p": "sw.js",
-        "h": "33711d6dbc90c388ab5f5358c1fdc7afe4867174a1a5d0c899e53738d9b300fd",
-        "s": 4102
-      },
-      {
-        "p": "vendor/leaflet.css",
-        "h": "337bfca5cabd03b39815b2700febe2b3b7edf55921c59cd49f88ecb328212303",
-        "s": 14145
-      },
-      {
-        "p": "vendor/leaflet.js",
-        "h": "db49d009c841f5ca34a888c96511ae936fd9f5533e90d8b2c4d57596f4e5641a",
-        "s": 147552
+        "h": "28dbc0bdf7e127f05a880b94f3ad9180994b5dabf434eb841eccefdbec604456",
+        "s": 762
       },
       {
         "p": "vendor/murmurhash3js.min.js",
@@ -5252,8 +5243,8 @@
         "s": 10368
       }
     ],
-    "count": 1040,
-    "bytes": 39914687,
+    "count": 1038,
+    "bytes": 39715252,
     "filesUrl": "https://totk.yalin.site/",
     "urlMode": "path"
   },
