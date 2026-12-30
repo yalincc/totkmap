@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"time"
 )
@@ -117,11 +118,15 @@ func backupSaveFiles(targets []string) (string, error) {
 	first := filepath.Clean(targets[0])
 	low := strings.ToLower(first)
 	var bakDir string
+	var parent, prefix string
 	if idx := strings.Index(low, string(filepath.Separator)+"profile"+string(filepath.Separator)); idx >= 0 {
-		bakDir = filepath.Join(first[:idx], "profile", "save-backup", "totknavi-"+ts)
+		parent = filepath.Join(first[:idx], "profile", "save-backup")
+		prefix = "totknavi-"
 	} else {
-		bakDir = filepath.Join(filepath.Dir(first), "totknavi-backup-"+ts)
+		parent = filepath.Dir(first)
+		prefix = "totknavi-backup-"
 	}
+	bakDir = filepath.Join(parent, prefix+ts)
 	if err := os.MkdirAll(bakDir, 0o755); err != nil {
 		return "", err
 	}
@@ -140,7 +145,41 @@ func backupSaveFiles(targets []string) (string, error) {
 			return "", err
 		}
 	}
+	pruneSaveBackups(parent, prefix, 3)
 	return bakDir, nil
+}
+
+// pruneSaveBackups 在 parent 目录下只保留最近 keep 份匹配 prefix 的备份目录。
+func pruneSaveBackups(parent, prefix string, keep int) {
+	if keep < 0 {
+		return
+	}
+	entries, err := os.ReadDir(parent)
+	if err != nil {
+		return
+	}
+	var dirs []string
+	for _, e := range entries {
+		if !e.IsDir() {
+			continue
+		}
+		name := e.Name()
+		if !strings.HasPrefix(name, prefix) {
+			continue
+		}
+		// 避免在兜底同级目录误匹配其它前缀（如 save-backup 里只认 totknavi-，排除 totknavi-backup-）
+		if prefix == "totknavi-" && strings.HasPrefix(name, "totknavi-backup-") {
+			continue
+		}
+		dirs = append(dirs, name)
+	}
+	if len(dirs) <= keep {
+		return
+	}
+	sort.Strings(dirs)
+	for _, old := range dirs[:len(dirs)-keep] {
+		_ = os.RemoveAll(filepath.Join(parent, old))
+	}
 }
 
 func isAnyGameRunning() bool {

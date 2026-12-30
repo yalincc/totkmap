@@ -422,6 +422,21 @@ async function doUpdate(kind) {
   if (updBusy.value) return
   await core.startUpdate(kind)
 }
+const verifyingTiles = ref(false)
+async function doVerifyTiles() {
+  if (verifyingTiles.value || updBusy.value) return
+  verifyingTiles.value = true
+  try {
+    const res = await core.verifyTiles()
+    if (!res) { showToast('当前环境不支持校验') }
+    else if (res.ok) { showToast(`离线地图完整（${res.count} 张瓦片）`) }
+    else { showToast(`检测到地图不完整（${res.count}/${res.expectedCount || '?'} 张），请点「重新下载」`) }
+  } catch (e) {
+    showToast('校验失败')
+  } finally {
+    verifyingTiles.value = false
+  }
+}
 async function restartNow() {
   showToast('正在重启…')
   await core.restartApp()
@@ -746,6 +761,7 @@ function copyText(t) {
               <span class="act-leader"></span>
               <div class="card-actions">
                 <button v-if="mapNotes.length" class="text-link" @click="openNotes('map')">更新内容</button>
+                <button v-if="core.upd.tilesInstalled && !mapPendingRestart && !mapTilesBad" class="text-link" :disabled="updBusy || verifyingTiles" @click="doVerifyTiles">{{ verifyingTiles ? '校验中…' : '校验完整性' }}</button>
                 <button v-if="mapPendingRestart && !updBusy" class="sm-btn primary act-btn" @click="restartNow">立即重启</button>
                 <button v-else-if="mapTilesBad" class="sm-btn primary act-btn" :disabled="updBusy" @click="doUpdate('map')">重新下载</button>
                 <button v-else-if="!core.upd.tilesInstalled" class="sm-btn act-btn" disabled>检查更新</button>

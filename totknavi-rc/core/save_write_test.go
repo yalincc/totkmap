@@ -98,3 +98,35 @@ func TestHandleSaveWriteRejectsRemote(t *testing.T) {
 		t.Fatalf("expected 403 for non-loopback, got %d", rr.Code)
 	}
 }
+
+func TestPruneSaveBackups(t *testing.T) {
+	parent := t.TempDir()
+	for _, name := range []string{
+		"totknavi-20261201-100000",
+		"totknavi-20261202-100000",
+		"totknavi-20261203-100000",
+		"totknavi-20261204-100000",
+		"totknavi-20261205-100000",
+		"totknavi-backup-20261201-100000",
+	} {
+		if err := os.MkdirAll(filepath.Join(parent, name), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	pruneSaveBackups(parent, "totknavi-", 3)
+	entries, err := os.ReadDir(parent)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]bool{}
+	for _, e := range entries {
+		got[e.Name()] = true
+	}
+	if len(got) != 4 ||
+		!got["totknavi-20261203-100000"] ||
+		!got["totknavi-20261204-100000"] ||
+		!got["totknavi-20261205-100000"] ||
+		!got["totknavi-backup-20261201-100000"] {
+		t.Fatalf("expected latest 3 totknavi- backups plus unrelated prefix untouched, got %v", got)
+	}
+}

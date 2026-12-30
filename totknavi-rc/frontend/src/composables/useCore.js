@@ -517,6 +517,13 @@ export async function startUpdate(kind) {
   return true
 }
 
+export async function verifyTiles() {
+  if (!hasBindings() || !window.go?.main?.App?.VerifyTiles) return null
+  const res = await window.go.main.App.VerifyTiles()
+  await refreshUpdateState()
+  return res
+}
+
 // 更新后重启自己（程序本体被替换，旧进程还在跑旧代码）
 export async function restartApp() {
   const w = window

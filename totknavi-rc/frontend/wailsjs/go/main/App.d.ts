@@ -68,6 +68,8 @@ export function UpdateState():Promise<Record<string, any>>;
 
 export function UploadDiagnostics(arg1:string,arg2:string,arg3:string):Promise<string>;
 
+export function VerifyTiles():Promise<Record<string, any>>;
+
 export function Version():Promise<string>;
 
 export function WorkDir():Promise<string>;

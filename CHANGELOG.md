@@ -1,11 +1,28 @@
 # TOTKmap 更新日志
 
-> 本项目遵循语义化版本（SemVer）。详细技术备忘与踩坑见 Obsidian 知识库《TOTKmap-技术踩坑与实现方案》与《TOTKnavi-定位基本逻辑与技术手册》。
+> 本项目版本号语义 = **主.板块.迭代**（2026-10-17 定，见 `开发手册.md` §3.2）。详细技术备忘与踩坑见 Obsidian 知识库《TOTKmap-技术踩坑与实现方案》与《TOTKnavi-定位基本逻辑与技术手册》。
 >
 > **滚动归档说明（给接手 Agent）**：本文件实行滚动瘦身（上限 **≤350 行**，见 `开发手册.md` §3.6），仅保留近 3~4 周活跃版本，**切分后行数变短属正常现象，请勿误判为内容缺失**。更早历史版本完整归档在 `docs/changelog/`（见文末链接）；`gen_manifest.py` 仅从本文件提取当前版本摘要块。
 >
 > **摘要块 = 发布正文**：每个版本开头那段「摘要」就是 GitHub Release 正文的内容源，发布时直接复制，
 > 不另起炉灶改写。规范见 [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md)（V2.7.0 起生效，旧版本不回填）。
+
+## TOTKnavi v4.2.0 — 备份上限、存档轮询门禁与瓦片校验按需化（2026-12-30）
+
+> **摘要（Release 正文用这几条 · TOTKnavi v4.2.0）**
+> - 限制更新备份仅留最新 1 份，启动自动清理历史残留
+> - 限制存档写回备份仅留最近 3 份，避免占用磁盘空间
+> - 未开启定位时停止后台轮询存档，空闲状态写入降频
+> - 启动检查跳过全量扫描瓦片，更新页新增「校验完整性」按钮
+> - 汇总支持 Unbound 1.4.3、整合包路径自动识别与存档安全热写回
+
+- **更新备份上限与启动清理（`totknavi-rc/updater.go`）**：`applyPending` 成功后与 `applyPendingExe` 启动时调用 `pruneUpdateBackups(a, 1)`，按 `nav` / `map` / `tiles` 各仅留最新 1 份 `.update/backup-*` 目录；补 `TestPruneUpdateBackups`。
+- **存档写回备份上限（`totknavi-rc/core/save_write.go`）**：`backupSaveFiles` 写入后调用 `pruneSaveBackups(parent, prefix, 3)`，仅保留最近 3 份备份目录；补 `TestPruneSaveBackups`。
+- **存档轮询定位门禁（`totknavi-rc/core/progress_totk2.go`）**：`progressWatcher.loop()` 增加 `if !locateEnabled.Load() { continue }`，对齐 `BOTWmap/xnavi-rc/core/progress.go:324`。
+- **空闲状态写盘降频与过时脚本归档（`totknavi-rc/core/monitor.go`）**：`statusLoop()` 改为定位中 `400ms`、未定位 `2s`；未入库的过时 `tools/verify/verify-sw-cache.js` 移入 `归档/弃用/`。
+- **瓦片完整性校验按需化（5A 方案，`totknavi-rc/updater.go` + `frontend/`）**：`updApplied` 新增 `tilesCount`；`UpdateCheck()` 在 `tiles_obj/` 三层存在且 `state.json` 版本与数量匹配时跳过全盘扫描（`<1ms`）；新增 `VerifyTiles()` 与更新页「校验完整性」按钮；补 `TestVerifyTilesRecordsCount`。
+
+---
 
 ## TOTKMAP V3.2.1 — 魔像/炼制机存档同步与 Service Worker 彻底退役（2026-12-30）
 

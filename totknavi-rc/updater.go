@@ -128,6 +128,7 @@ type updApplied struct {
 	NavBuild     string `json:"navBuild,omitempty"` // 上次落地的导航内容指纹
 	MapVersion   string `json:"mapVersion"`
 	TilesVersion string `json:"tilesVersion"`
+	TilesCount   int    `json:"tilesCount,omitempty"` // 已验证完整的解压后瓦片文件数
 	AppliedAt    string `json:"appliedAt"`
 	Pending      bool   `json:"pendingRestart"`
 }
@@ -493,11 +494,26 @@ func (a *App) UpdateCheck() map[string]any {
 			tilesLocal = ap.TilesVersion
 			localTilesPresent := hasLocalTiles(a.mapRoot())
 			if localTilesPresent {
-				localTilesCount, localTilesBytes = countLocalTiles(a.mapRoot())
-				if tilesExpectedCount > 0 && localTilesCount != tilesExpectedCount {
-					tilesIncomplete = true
-				} else if tilesExpectedBytes > 0 && localTilesBytes != tilesExpectedBytes {
-					tilesIncomplete = true
+				// 5A 优化：若 state.json 已记录该版本完整的瓦片数量且与清单一致，直接信任（0 扫描，<1ms）；
+				// 仅在首次未记录或版本/数量对不上时才遍历 tiles_obj/，用户亦可随时在更新页点「校验完整性」。
+				trusted := ap.TilesVersion == m.Tiles.Version && ap.TilesCount > 0 &&
+					(tilesExpectedCount == 0 || ap.TilesCount == tilesExpectedCount)
+				if trusted {
+					localTilesCount = ap.TilesCount
+					localTilesBytes = tilesExpectedBytes
+					tilesIncomplete = false
+				} else {
+					localTilesCount, localTilesBytes = countLocalTiles(a.mapRoot())
+					if tilesExpectedCount > 0 && localTilesCount != tilesExpectedCount {
+						tilesIncomplete = true
+					} else if tilesExpectedBytes > 0 && localTilesBytes != tilesExpectedBytes {
+						tilesIncomplete = true
+					}
+					if !tilesIncomplete && localTilesCount > 0 {
+						ap.TilesVersion = m.Tiles.Version
+						ap.TilesCount = localTilesCount
+						writeApplied(a, ap)
+					}
 				}
 			}
 			// 没装过整包、但程序自带完整 app/tiles_obj 时按清单瓦片版本当作已装，避免误导成"未安装/需下载"
@@ -973,6 +989,7 @@ func applyPending(a *App, p updPlan) error {
 
 	_ = os.RemoveAll(srcDir)
 	_ = os.Remove(pendingRoot(a))
+	pruneUpdateBackups(a, 1)
 
 	ap := readApplied(a)
 	if p.Kind == "nav" {
@@ -1047,6 +1064,7 @@ func applyTiles(a *App, p updPlan) error {
 
 	ap := readApplied(a)
 	ap.TilesVersion = p.Version
+	ap.TilesCount = n
 	ap.AppliedAt = time.Now().Format(time.RFC3339)
 	ap.Pending = hasPending(a)
 	writeApplied(a, ap)
@@ -1346,13 +1364,94 @@ func (s *updState) snapshotLocked() map[string]any {
 	return out
 }
 
+// VerifyTiles 供用户在【更新】页手动触发瓦片完整性校验（平时启动检查走 state.json 零扫描快路径）。
+func (a *App) VerifyTiles() map[string]any {
+	mapRoot := a.mapRoot()
+	present := hasLocalTiles(mapRoot)
+	var count int
+	var bytes int64
+	if present {
+		count, bytes = countLocalTiles(mapRoot)
+	}
+	upd.mu.Lock()
+	expCount := upd.tilesExpectedCount
+	expBytes := upd.tilesExpectedBytes
+	ver := ""
+	if upd.man != nil && upd.man.Tiles != nil {
+		ver = upd.man.Tiles.Version
+	}
+	incomplete := !present || (expCount > 0 && count != expCount) || (expBytes > 0 && bytes != expBytes)
+	upd.localTilesCount = count
+	upd.localTilesBytes = bytes
+	upd.tilesIncomplete = incomplete
+	if ver != "" {
+		upd.tilesReady = upd.tilesLocal == "" || incomplete || upd.tilesLocal != ver
+	}
+	upd.mu.Unlock()
+
+	if !incomplete && count > 0 && ver != "" {
+		ap := readApplied(a)
+		ap.TilesVersion = ver
+		ap.TilesCount = count
+		writeApplied(a, ap)
+	}
+	return map[string]any{
+		"ok":            !incomplete,
+		"present":       present,
+		"count":         count,
+		"bytes":         bytes,
+		"expectedCount": expCount,
+		"expectedBytes": expBytes,
+	}
+}
+
 // applyPendingExe 启动时收尾：上次把 xnavi.exe 换成了 .new/.old 的话，这里不再
-// 需要做事（换名已完成），只清理残留的 .old，避免目录里堆垃圾。
+// 需要做事（换名已完成），只清理残留的 .old 和多余的历史更新备份，避免目录里堆垃圾。
 func applyPendingExe(a *App) {
 	old := filepath.Join(a.workDir, "totknavi.exe.old")
 	if _, err := os.Stat(old); err == nil {
 		if err := os.Remove(old); err == nil {
 			logToFile(a, "[update] cleaned previous totknavi.exe.old")
+		}
+	}
+	pruneUpdateBackups(a, 1)
+}
+
+// pruneUpdateBackups 按 kind（nav/map）只保留最新 keep 份 .update/backup-* 目录。
+func pruneUpdateBackups(a *App, keep int) {
+	if a == nil || keep < 0 {
+		return
+	}
+	updateDir := filepath.Join(a.workDir, ".update")
+	entries, err := os.ReadDir(updateDir)
+	if err != nil {
+		return
+	}
+	byKind := make(map[string][]string)
+	for _, e := range entries {
+		if !e.IsDir() {
+			continue
+		}
+		name := e.Name()
+		if !strings.HasPrefix(name, "backup-") {
+			continue
+		}
+		kind := "other"
+		if idx := strings.LastIndex(name, "-"); idx >= 0 && idx+1 < len(name) {
+			k := name[idx+1:]
+			if k == "nav" || k == "map" || k == "tiles" {
+				kind = k
+			}
+		}
+		byKind[kind] = append(byKind[kind], name)
+	}
+	for _, list := range byKind {
+		if len(list) <= keep {
+			continue
+		}
+		sort.Strings(list)
+		for _, old := range list[:len(list)-keep] {
+			_ = os.RemoveAll(filepath.Join(updateDir, old))
 		}
 	}
 }

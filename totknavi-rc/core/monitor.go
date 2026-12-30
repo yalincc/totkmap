@@ -118,13 +118,16 @@ func statusPath() string {
 	return filepath.Join(filepath.Dir(exe), "status.json")
 }
 
-// statusLoop 每 2s 写一次会话健康快照（原子替换，避免读到半截）。
+// statusLoop 写会话健康快照（原子替换，避免读到半截）：定位中 400ms，未定位 2s 降频省写盘。
 func statusLoop() {
 	for {
-		// 原为 2s：GUI 面板位置最多每 2 秒才变一次（实测观感"1~3 秒一跳"）。
-		// status.json 只有几百字节，写入成本可忽略；配合前端 eventBridge 800ms
-		// 采样，面板刷新观感落到 1 秒以内。定位逻辑完全不受影响。
-		time.Sleep(400 * time.Millisecond)
+		// 定位中 400ms：配合前端 eventBridge 800ms 采样，面板刷新观感落到 1 秒以内；
+		// 未定位时降频为 2s，避免空闲态每分钟无意义写盘 150 次。
+		if locateEnabled.Load() {
+			time.Sleep(400 * time.Millisecond)
+		} else {
+			time.Sleep(2 * time.Second)
+		}
 		lock.mu.RLock()
 		addr := lock.addr
 		src := lock.source

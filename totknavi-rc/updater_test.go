@@ -381,3 +381,67 @@ func TestTilesIncompleteTriggersRedownload(t *testing.T) {
 		t.Fatalf("expected tiles.zip download to be triggered once, hits=%d", hits)
 	}
 }
+
+func TestPruneUpdateBackups(t *testing.T) {
+	dir := t.TempDir()
+	a := &App{workDir: dir}
+	updateDir := filepath.Join(dir, ".update")
+	for _, name := range []string{
+		"backup-20261201-100000-nav",
+		"backup-20261202-100000-nav",
+		"backup-20261203-100000-nav",
+		"backup-20261201-100000-map",
+		"backup-20261204-100000-map",
+	} {
+		if err := os.MkdirAll(filepath.Join(updateDir, name), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	pruneUpdateBackups(a, 1)
+	entries, err := os.ReadDir(updateDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]bool{}
+	for _, e := range entries {
+		got[e.Name()] = true
+	}
+	if len(got) != 2 || !got["backup-20261203-100000-nav"] || !got["backup-20261204-100000-map"] {
+		t.Fatalf("expected only latest nav and map backups, got %v", got)
+	}
+}
+
+func TestVerifyTilesRecordsCount(t *testing.T) {
+	dir := t.TempDir()
+	a := &App{workDir: dir}
+	for _, layer := range []string{"ground", "sky", "depths"} {
+		p := filepath.Join(dir, "app", "tiles_obj", layer, "3", "0_0.webp")
+		writeFile(t, p, "pngdata")
+	}
+	upd.mu.Lock()
+	oldMan := upd.man
+	oldExpCount, oldExpBytes := upd.tilesExpectedCount, upd.tilesExpectedBytes
+	oldLocal := upd.tilesLocal
+	upd.man = &updManifest{Tiles: &updTiles{Version: "v1", Count: 3, UncompressedBytes: 21}}
+	upd.tilesExpectedCount = 3
+	upd.tilesExpectedBytes = 21
+	upd.tilesLocal = "v1"
+	upd.mu.Unlock()
+	defer func() {
+		upd.mu.Lock()
+		upd.man = oldMan
+		upd.tilesExpectedCount = oldExpCount
+		upd.tilesExpectedBytes = oldExpBytes
+		upd.tilesLocal = oldLocal
+		upd.mu.Unlock()
+	}()
+
+	res := a.VerifyTiles()
+	if res["ok"] != true || res["count"] != 3 {
+		t.Fatalf("expected ok=true count=3, got %v", res)
+	}
+	ap := readApplied(a)
+	if ap.TilesVersion != "v1" || ap.TilesCount != 3 {
+		t.Fatalf("expected applied state to record tilesVersion=v1 tilesCount=3, got %+v", ap)
+	}
+}

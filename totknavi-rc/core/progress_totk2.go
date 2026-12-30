@@ -490,6 +490,9 @@ func (w *progressWatcher) refresh() {
 func (w *progressWatcher) loop() {
 	for {
 		time.Sleep(2 * time.Second)
+		if !locateEnabled.Load() {
+			continue
+		}
 		mt, path := findLatestProgress()
 		w.mu.RLock()
 		changed := path != w.save || mt != w.mtime

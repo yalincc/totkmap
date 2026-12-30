@@ -134,6 +134,10 @@ export function UploadDiagnostics(arg1, arg2, arg3) {
   return window['go']['main']['App']['UploadDiagnostics'](arg1, arg2, arg3);
 }
 
+export function VerifyTiles() {
+  return window['go']['main']['App']['VerifyTiles']();
+}
+
 export function Version() {
   return window['go']['main']['App']['Version']();
 }
