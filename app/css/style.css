@@ -3016,8 +3016,11 @@ body.totk-mini-mode #detail .meta-row:has(#detailCoord) {
 .dgn-floor-bar {
   position: fixed;
   right: 14px;
-  top: 50%;
-  transform: translateY(-50%);
+  top: 14px;
+  bottom: auto;
+  max-height: max(180px, calc(100vh - 380px));
+  overflow-y: auto;
+  transform: none;
   z-index: 680;
   display: flex;
   flex-direction: column;
@@ -3242,7 +3245,10 @@ body.totk-mini-mode #detail .meta-row:has(#detailCoord) {
 .dgn-ov-item span { font-size: 10px; color: #eac27e; }
 .dgn-ov-item.active { border-color: #eac27e; background: rgba(234,194,126,0.14); color: #fde68a; }
 @media (max-width: 640px) {
-  .dgn-floor-bar { right: 8px; padding: 6px 4px; gap: 3px; }
+  .dgn-floor-bar { right: 8px; top: 12px; max-height: calc(100vh - 340px); padding: 6px 4px; gap: 3px; }
+  /* 手机端左面板展开(占88vw)时暂隐右侧楼层栏，避免被左面板/开关裁切与压挡 */
+  .panel:not(.collapsed) ~ .dgn-floor-bar { opacity: 0; pointer-events: none; }
+  body[data-mob-zoom="top-right"] .dgn-floor-bar { top: auto; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); max-height: calc(100vh - 340px); }
   .dgn-fb-btn, .dgn-fb-outline { min-width: 46px; padding: 5px 6px; font-size: 11px; }
   .dgn-term-card { right: 12px; left: 12px; bottom: 72px; width: auto; }
 }

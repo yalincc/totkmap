@@ -24,6 +24,7 @@
     lock_fire: '',
     lock_water: '',
     lock_thunder: '',
+    lock_castle: '',
     lock_done: '',
     warp: '',
     entrance: '',
@@ -81,11 +82,13 @@
   }
   function isTermDone(flag) { return !!(saveTermDone[flag] || manualTermDone[flag]); }
   function bossDoneFlag(d) {
+    if (d && d.bossFlag) return d.bossFlag;
     var map = {
       wind: 'SageOfRito',
       fire: 'SageOfGoron',
       water: 'SageOfZora',
-      thunder: 'SageOfGerudo'
+      thunder: 'SageOfGerudo',
+      castle: 'HyruleCastleIncident_IsAfter_ResearchCastle_Exp'
     };
     return map[d && d.key] || '';
   }
@@ -210,14 +213,23 @@
       var tip = en
         ? (kindEn + ': ' + activeFloor + ' → ' + targetFl + ' (click to switch)')
         : (kindZh + '：' + activeFloor + ' → ' + targetFl + '（点击切层）');
-      activeLinkBadges.push({ x: bx, y: by, w: bw, h: bh, targetFloor: targetFl, tip: tip });
+      /* 存世界坐标 + 固定像素偏移：避免离屏静态缓存 pad(桌面128/手机64) 与平移复用导致命中偏移 */
+      activeLinkBadges.push({
+        wx: hereP[0], wz: hereP[1], ox: 0, oy: (lk.kind === 'elevator' ? 26 : -16),
+        w: bw, h: bh, targetFloor: targetFl, tip: tip
+      });
     }
   }
 
   function hitTestLinkBadge(cx, cy) {
+    var map = window.TOTK && window.TOTK.map;
+    if (!map || !map.view) return null;
+    var view = map.view;
     for (var i = activeLinkBadges.length - 1; i >= 0; i--) {
       var b = activeLinkBadges[i];
-      if (Math.abs(cx - b.x) <= b.w / 2 + 2 && Math.abs(cy - b.y) <= b.h / 2 + 2) return b;
+      var bx = view.x + b.wx * view.scale + (b.ox || 0);
+      var by = view.y + b.wz * view.scale + (b.oy || 0);
+      if (Math.abs(cx - bx) <= b.w / 2 + 4 && Math.abs(cy - by) <= b.h / 2 + 4) return b;
     }
     return null;
   }
@@ -358,6 +370,19 @@
         c.beginPath();
         c.moveTo(-s * 0.85, 0); c.lineTo(s * 0.85, 0);
         c.moveTo(0, -s * 0.85); c.lineTo(0, s * 0.85);
+        c.stroke();
+      } else if (dgnKey === 'castle') {
+        // 海拉鲁城堡伏击检查点（皇家菱盾/王冠星芒）
+        c.strokeStyle = '#fda4af';
+        c.fillStyle = '#fb7185';
+        c.lineWidth = Math.max(1.5, size * 0.08);
+        c.beginPath();
+        c.moveTo(0, -s * 0.85);
+        c.lineTo(s * 0.72, -s * 0.1);
+        c.lineTo(0, s * 0.85);
+        c.lineTo(-s * 0.72, -s * 0.1);
+        c.closePath();
+        c.fill();
         c.stroke();
       } else {
         // 雷之蓄电池（闪电）
@@ -506,6 +531,64 @@
       ctx.restore();
       return;
     }
+    if (subKind === 'torch') {
+      // 火盆：极简小圆点，避免遮挡房间与装备
+      var tr = Math.max(2.6, size * 0.22);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x, y, tr, 0, Math.PI * 2);
+      ctx.fillStyle = '#fb923c';
+      ctx.fill();
+      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = '#0d0f12';
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+    if (subKind === 'ladder') {
+      // 爬梯：两根竖杠 + 三根横档（浅青白，与装备金色清晰区分）
+      var lh = Math.max(5.5, size * 0.42);
+      var lw = Math.max(2.8, size * 0.21);
+      ctx.save();
+      ctx.fillStyle = 'rgba(13, 15, 18, 0.88)';
+      ctx.strokeStyle = '#67e8f9';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(x, y, Math.max(6.2, size * 0.48), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = '#cffafe';
+      ctx.lineWidth = 1.4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x - lw, y - lh * 0.68); ctx.lineTo(x - lw, y + lh * 0.68);
+      ctx.moveTo(x + lw, y - lh * 0.68); ctx.lineTo(x + lw, y + lh * 0.68);
+      ctx.moveTo(x - lw, y - lh * 0.34); ctx.lineTo(x + lw, y - lh * 0.34);
+      ctx.moveTo(x - lw, y);             ctx.lineTo(x + lw, y);
+      ctx.moveTo(x - lw, y + lh * 0.34); ctx.lineTo(x + lw, y + lh * 0.34);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+    if (subKind === 'enemy') {
+      // 强敌：复用 Boss 骷髅角冠徽章（小一号，与主 Boss 区分）
+      drawBossIcon(ctx, x, y, Math.max(14, size * 0.96));
+      return;
+    }
+    if (subKind === 'statue') {
+      // 王座机关雕像：精致金色小菱形
+      var sr = Math.max(4.0, size * 0.3);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = '#3b2406';
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(-sr, -sr, sr * 2, sr * 2);
+      ctx.strokeRect(-sr, -sr, sr * 2, sr * 2);
+      ctx.restore();
+      return;
+    }
     var r = size * 0.42;
     ctx.save();
     ctx.translate(x, y);
@@ -587,10 +670,11 @@
       });
     }
     if (d.warp) {
+      var wTitle = en ? (d.warp.label_en || (d.name_en + ' Warp Point')) : (d.warp.label_zh || (d.name_zh + ' · 传送点'));
       list.push({
         kind: 'warp', x: d.warp.x, z: d.warp.z, alt: d.warp.alt, floor: d.warp.floor_est,
-        title: en ? (d.name_en + ' Warp Point') : (d.name_zh + ' · 传送点'),
-        hint: en ? 'Fast-travel point to enter or exit this temple.' : '神殿传送点，解锁后可随时传送进出。'
+        title: wTitle,
+        hint: en ? 'Fast-travel point to enter or exit this area.' : '传送点，解锁后可随时传送进出。'
       });
     }
     if (d.mainTerminal) {
@@ -754,7 +838,13 @@
   /* 彻底复用全站统一 #exploreCard（支持就近弹出 / 拖动 / 坐标标签 / ‹ › 切换 / 导航按钮） */
   function closeTermCard() {
     var ec = document.getElementById('exploreCard');
-    if (ec) ec.classList.add('hidden');
+    if (!ec || ec.classList.contains('hidden')) return;
+    /* 仅关闭当前为神殿自定义点位（dgn_*）的卡片，避免误关普通探索卡 */
+    var totk = window.TOTK;
+    var cur = totk && totk.getCurrent ? totk.getCurrent() : null;
+    if (cur && cur.id && String(cur.id).indexOf('dgn_') === 0) {
+      ec.classList.add('hidden');
+    }
   }
 
   function pointKindLabel(item, en) {
@@ -766,6 +856,9 @@
       if (item.subKind === 'turntable') return en ? 'Track Turntable' : '轨道转盘开关';
       if (item.subKind === 'switch') return en ? 'Track Switch' : '轨道开关';
       if (item.subKind === 'lift') return en ? 'Rail Lift' : '矿车升降台';
+      if (item.subKind === 'torch') return en ? 'Brazier' : '火盆';
+      if (item.subKind === 'ladder') return en ? 'Ladder' : '爬梯';
+      if (item.subKind === 'enemy') return en ? 'Strong Enemy' : '强敌';
       return en ? 'Gate' : '机关门';
     }
     return en ? 'Lock' : '解谜锁';
@@ -878,7 +971,7 @@
       for (var ti = 0; ti < d.terminals.length; ti++) if (d.terminals[ti].floor === fl.key) cnt++;
       for (var ci = 0; ci < d.chests.length; ci++) if (d.chests[ci].floor === fl.key) cnt++;
       html += '<button type="button" class="dgn-fb-btn' + (fl.key === activeFloor ? ' active' : '') +
-        '" data-fl="' + fl.key + '"><span>' + fl.label + '</span>' +
+        '" data-fl="' + fl.key + '"><span>' + (fl.label || fl.key) + '</span>' +
         (cnt > 0 ? '<span class="dgn-fb-cnt">' + cnt + '</span>' : '') + '</button>';
     }
     html += '<button type="button" class="dgn-fb-outline' + (showBlueprint ? ' active' : '') +
@@ -899,6 +992,7 @@
           activeFloor = flKey;
           manualFloorOverride = true;
           manualAnchor = lastAutoBand ? { wx: lastAutoBand.wx, wz: lastAutoBand.wz, alt: lastAutoBand.alt, bandFloor: lastAutoBand.floor } : null;
+          closeTermCard();
           updateFloorBar();
           invalidateMap();
         }
@@ -962,7 +1056,7 @@
     return bestOn || bestOff;
   }
 
-  function hitTestAll(cx, cy) {
+  function hitTestAll(cx, cy, onlyCurrentFloor) {
     if (!activeDgn || !showIcons) return [];
     var map = window.TOTK && window.TOTK.map;
     if (!map) return [];
@@ -973,7 +1067,7 @@
     for (var i = 0; i < pts.length; i++) {
       var it = pts[i];
       var onFl = (it.floor === activeFloor);
-      if (!onFl && otherMode === 'hide') continue;
+      if (!onFl && (otherMode === 'hide' || onlyCurrentFloor)) continue;
       var sx = view.x + it.x * view.scale;
       var sy = view.y + it.z * view.scale;
       var dist = Math.hypot(cx - sx, cy - sy);
@@ -984,32 +1078,30 @@
     }
     onHits.sort(function (a, b) { return a.score - b.score; });
     offHits.sort(function (a, b) { return a.score - b.score; });
-    // 严格优先本层标点；仅当本层无命中时才考虑他层淡显标点
-    var chosen = onHits.length ? onHits : offHits;
+    // 严格优先本层标点；仅当允许他层兜底且本层无命中时才考虑他层淡显标点
+    var chosen = onHits.length ? onHits : (onlyCurrentFloor ? [] : offHits);
     return chosen.map(function (h) { return h.it; });
   }
 
-  function onMapClick(ev) {
-    if (!activeDgn || !ev || !ev.containerPoint) return;
+  function onMapClick(ev, onlyCurrentFloor) {
+    if (!activeDgn || !ev || !ev.containerPoint) return false;
     if (showIcons) {
       var lb = hitTestLinkBadge(ev.containerPoint.x, ev.containerPoint.y);
       if (lb && lb.targetFloor && lb.targetFloor !== activeFloor) {
         ev._markerClicked = true;
         if (ev.originalEvent) ev.originalEvent._markerClicked = true;
-        window._dgnClickHandled = Date.now();
         activeFloor = lb.targetFloor;
         manualFloorOverride = true;
         manualAnchor = lastAutoBand ? { wx: lastAutoBand.wx, wz: lastAutoBand.wz, alt: lastAutoBand.alt, bandFloor: lastAutoBand.floor } : null;
         updateFloorBar();
         invalidateMap();
-        return;
+        return true;
       }
     }
-    var list = hitTestAll(ev.containerPoint.x, ev.containerPoint.y);
-    if (!list.length) return;
+    var list = hitTestAll(ev.containerPoint.x, ev.containerPoint.y, !!onlyCurrentFloor);
+    if (!list.length) return false;
     ev._markerClicked = true;
     if (ev.originalEvent) ev.originalEvent._markerClicked = true;
-    window._dgnClickHandled = Date.now();
     if (list.length > 1 && window.TOTK && window.TOTK.showPickEntries) {
       var en = isEn();
       var dgn = activeDgn;
@@ -1031,7 +1123,7 @@
         };
       });
       window.TOTK.showPickEntries(entries, ev);
-      return;
+      return true;
     }
     var best = list[0];
     if (best.floor !== activeFloor) {
@@ -1041,6 +1133,7 @@
       invalidateMap();
     }
     openPointCard(activeDgn, best, ev);
+    return true;
   }
 
   function onNativeMove(e) {
@@ -1132,9 +1225,11 @@
     for (var c = 0; c < d.chests.length; c++) {
       var ch = d.chests[c];
       var cd = isChestDone(ch);
-      var dropLabel = en ? (ch.drop_zh || ch.drop) : (ch.drop_zh || ch.drop);
+      var dropLabel = (en && window.I18N && window.I18N.nameOf && ch.drop_zh)
+        ? (window.I18N.nameOf(ch.drop_zh) || ch.drop_zh || ch.drop)
+        : (ch.drop_zh || ch.drop);
       html += '<button type="button" class="dgn-cs-item' + (cd ? ' done' : '') + '" data-dgn-chest="' + c + '">' +
-        '<span class="dgn-cs-no chest">' + (cd ? '✓' : '箱') + '</span>' +
+        '<span class="dgn-cs-no chest">' + (cd ? '✓' : (en ? 'C' : '箱')) + '</span>' +
         '<span class="dgn-cs-name">' + (ch.no ? (ch.no + ' ') : '') + dropLabel + '</span>' +
         '<span class="dgn-cs-fl">' + ch.floor + '</span></button>';
     }
@@ -1186,7 +1281,10 @@
         if (!ch) return;
         focusDungeon(d.key, ch.floor, { x: ch.x, z: ch.z });
         var oc = (window.TOTK_CHESTS_OFFICIAL || []).find(function (x) { return x.id === ch.id; });
-        if (oc && window.TOTK && window.TOTK.openDetail) window.TOTK.openDetail(oc);
+        if (oc && window.TOTK) {
+          if (window.TOTK.openChestDetail) window.TOTK.openChestDetail(oc, null);
+          else if (window.TOTK.openDetail) window.TOTK.openDetail(oc);
+        }
       });
     }
   }
@@ -1220,20 +1318,53 @@
     return d.defaultFloor;
   }
 
+  /* 精确三维盒判定（用于海拉鲁城堡等与地表重叠的立体结构）：
+   * floorBoxes 格式：[cx, cz, hx, hz, ryRad, altMin, altMax, floorKey]
+   * 已按优先级（B3F → B2F → B1F → 1F，同层小体积优先）排序，绝不单靠高度误触发 */
+  function resolveFloorBy3DBoxes(d, wx, wz, alt) {
+    var boxes = d && d.floorBoxes;
+    if (!boxes || !boxes.length) return null;
+    for (var i = 0; i < boxes.length; i++) {
+      var b = boxes[i];
+      var dx = wx - b[0], dz = wz - b[1];
+      var c = Math.cos(b[4]), s = Math.sin(b[4]);
+      var rx = dx * c - dz * s;
+      var rz = dx * s + dz * c;
+      if (Math.abs(rx) <= b[2] && Math.abs(rz) <= b[3] && alt >= b[5] && alt <= b[6]) {
+        return b[7];
+      }
+    }
+    return null;
+  }
+
   function onPlayerPos(wx, wz, alt, layer) {
     var hitDgn = null;
+    var boxFloor = null;
     for (var i = 0; i < DUNGEONS.length; i++) {
       var d = DUNGEONS[i];
       if (d.layer !== layer) continue;
+      if (d.floorBoxes && d.floorBoxes.length) {
+        var bf = resolveFloorBy3DBoxes(d, wx, wz, alt);
+        if (bf) { hitDgn = d; boxFloor = bf; break; }
+        continue;
+      }
       var rad = d.sizeM * 0.55;
       if (Math.abs(wx - d.cx) <= rad && Math.abs(wz - d.cz) <= rad) { hitDgn = d; break; }
     }
     if (!hitDgn) {
+      if (lastAutoBand && lastAutoBand.dgnKey && activeDgn && activeDgn.key === lastAutoBand.dgnKey && activeDgn.floorBoxes && activeDgn.floorBoxes.length) {
+        activeDgn = null;
+        manualFloorOverride = false;
+        manualAnchor = null;
+        closeTermCard();
+        updateFloorBar();
+        invalidateMap();
+      }
       lastAutoBand = null;
       return;
     }
-    var targetFl = resolveFloorWithHysteresis(hitDgn, alt, (activeDgn === hitDgn ? activeFloor : hitDgn.defaultFloor));
-    lastAutoBand = { wx: wx, wz: wz, alt: alt, floor: targetFl };
+    var targetFl = boxFloor || resolveFloorWithHysteresis(hitDgn, alt, (activeDgn === hitDgn ? activeFloor : hitDgn.defaultFloor));
+    lastAutoBand = { dgnKey: hitDgn.key, wx: wx, wz: wz, alt: alt, floor: targetFl };
 
     if (manualFloorOverride) {
       if (manualAnchor) {
@@ -1251,6 +1382,7 @@
     if (activeDgn !== hitDgn || activeFloor !== targetFl) {
       activeDgn = hitDgn;
       activeFloor = targetFl;
+      closeTermCard();
       updateFloorBar();
       invalidateMap();
     }
@@ -1263,11 +1395,17 @@
     attached = true;
     totk.map.setUnderlay(drawUnderlay);
     totk.map.setOverlayHook(drawOverlay);
-    totk.map.on('click', onMapClick);
     var mapEl = totk.map._canvas || (totk.map.getContainer && totk.map.getContainer()) || document.getElementById('map');
     if (mapEl) {
       mapEl.addEventListener('mousemove', onNativeMove);
       mapEl.addEventListener('mouseleave', onNativeLeave);
+    }
+    if (window.I18N && typeof window.I18N.onChange === 'function') {
+      window.I18N.onChange(function () {
+        lastRenderSig = '';
+        updateFloorBar();
+        invalidateMap();
+      });
     }
     totk.map.on('zoomend moveend', function () {
       var d = detectActiveDungeon();
@@ -1296,6 +1434,7 @@
     bindCardSection: bindCardSection,
     syncFromSave: syncFromSave,
     onPlayerPos: onPlayerPos,
+    handleMapClick: onMapClick,
     getActiveFloor: function () { return activeFloor; },
     getActiveDungeon: function () { return activeDgn; }
   };

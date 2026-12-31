@@ -1864,6 +1864,18 @@
     });
   }
 
+  function setSearchActiveByEl(box, el) {
+    if (!box) return;
+    var items = box.querySelectorAll('.sr-item');
+    searchActiveIdx = -1;
+    for (var i = 0; i < items.length; i++) {
+      var hit = (items[i] === el);
+      items[i].classList.toggle('sr-active', hit);
+      items[i].classList.remove('active');
+      if (hit) searchActiveIdx = i;
+    }
+  }
+
   function updateSearchActiveItem() {
     var box = $('searchResult');
     if (!box) return;
@@ -2196,11 +2208,14 @@
     }
 
     /* 排序：匹配度 > (score=2 名称包含时：结尾命中/贴近关键词长度优先) > 当前层优先 > 类型权重 */
+    var isEnSort = !!(window.I18N && window.I18N.getLang && window.I18N.getLang() === 'en');
     allHits.sort(function (a, b) {
       if (a.score !== b.score) return a.score - b.score;
       if (a.score === 2) {
-        var an = String((a.item && (a.item.name || a.item.cn || a.item.title_zh)) || '');
-        var bn = String((b.item && (b.item.name || b.item.cn || b.item.title_zh)) || '');
+        var anRaw = (a.item && (a.item.name || a.item.cn || a.item.title_zh)) || '';
+        var bnRaw = (b.item && (b.item.name || b.item.cn || b.item.title_zh)) || '';
+        var an = isEnSort && window.I18N && window.I18N.nameOf ? String(window.I18N.nameOf(a.item || anRaw) || anRaw) : String(anRaw);
+        var bn = isEnSort && window.I18N && window.I18N.nameOf ? String(window.I18N.nameOf(b.item || bnRaw) || bnRaw) : String(bnRaw);
         var aEnd = an.toLowerCase().endsWith(ql) ? 0 : 1;
         var bEnd = bn.toLowerCase().endsWith(ql) ? 0 : 1;
         if (aEnd !== bEnd) return aEnd - bEnd;
@@ -2394,8 +2409,7 @@
         var hit = page[idx];
         if (!hit || !hit.item) return;
         var ar = hit.item;
-        Array.prototype.forEach.call(box.querySelectorAll('.sr-item.active'), function (x) { x.classList.remove('active'); });
-        el.classList.add('active');
+        setSearchActiveByEl(box, el);
         state._keepSearchOnSwitch = true;
         gotoMarker({ x: ar.x, y: ar.y, layer: ar.layer, cat: null, name: ar.name });
         state._keepSearchOnSwitch = false;
@@ -2433,8 +2447,7 @@
           }
         }
         if (!ch) return;
-        Array.prototype.forEach.call(box.querySelectorAll('.sr-item.active'), function (x) { x.classList.remove('active'); });
-        el.classList.add('active');
+        setSearchActiveByEl(box, el);
         var chestCatId = ch.layer === 20 ? 9903 : (ch.layer === 19 ? 9902 : 9901);
         state._keepSearchOnSwitch = true;
         gotoMarker({ id: ch.id, x: ch.z, y: ch.x, layer: ch.layer, cat: chestCatId, name: ch.drop_zh || '宝箱' });
@@ -2452,8 +2465,7 @@
         var key = el.getAttribute('data-tk-search');
         var t = window.TaskData.byKey ? window.TaskData.byKey(key) : null;
         if (!t) return;
-        Array.prototype.forEach.call(box.querySelectorAll('.sr-item.active'), function (x) { x.classList.remove('active'); });
-        el.classList.add('active');
+        setSearchActiveByEl(box, el);
         state._keepSearchOnSwitch = true;
         if (window.TaskPanel && window.TaskPanel.locate) {
           var prefer = 18;
@@ -2481,8 +2493,7 @@
         var v = (window.VoiceMemories && typeof window.VoiceMemories.getById === 'function')
           ? window.VoiceMemories.getById(vid) : null;
         if (!v) return;
-        Array.prototype.forEach.call(box.querySelectorAll('.sr-item.active'), function (x) { x.classList.remove('active'); });
-        el.classList.add('active');
+        setSearchActiveByEl(box, el);
         state._keepSearchOnSwitch = true;
         if (window.VoiceMemories && typeof window.VoiceMemories.setLayerVisible === 'function') {
           window.VoiceMemories.setLayerVisible(true);
@@ -2507,8 +2518,7 @@
           if (MARKERS[i].id === id) { m = MARKERS[i]; break; }
         }
         if (!m) return;
-        Array.prototype.forEach.call(box.querySelectorAll('.sr-item.active'), function (x) { x.classList.remove('active'); });
-        el.classList.add('active');
+        setSearchActiveByEl(box, el);
         state._keepSearchOnSwitch = true;
         gotoMarker(m);
         state._keepSearchOnSwitch = false;
@@ -2766,7 +2776,6 @@
 
   var pendingPos = null;
   map.on('click', function (e) {
-    if (window._dgnClickHandled && Date.now() - window._dgnClickHandled < 180) return;
     if (e && (e._markerClicked || (e.originalEvent && e.originalEvent._markerClicked))) return;
     if (!state.adding) {
       // 点击地图空白处自动关闭详情卡片（V1.7.3；V1.9.3 补：探索卡片 exploreCard 一并关闭）
@@ -4216,6 +4225,9 @@
     serverSaveSlot = m ? m[1] : '';
     try { saveJson(LS_SAVE, { version: parsed.version, progress: progress, worldXP: state.worldXP, visitedLocations: state.visitedLocations }); } catch (e) {}
     applySavePointDone(parsed);   /* 复刻手动路径：全量标点打勾 + 任务完成态 */
+    if (window.TOTK_DUNGEON_LAYER && window.TOTK_DUNGEON_LAYER.syncFromSave) {
+      window.TOTK_DUNGEON_LAYER.syncFromSave(parsed);
+    }
     renderProgress();
     renderAreas();
     buildCatalogPanel();
@@ -5195,11 +5207,12 @@
       if (_cur && _cur.x === m.x && _cur.y === m.y) btnNav.textContent = window.I18N ? window.I18N.t('card.stopNav') : '停止导航';
     }
     btnNav.onclick = function () {
+      var curIsDone = opts.custom ? !!opts.isDone : !!state.done[m.korokStartId || m.id];
       if (ea && ea.isRunning()) {
         if (autoOn) {
           ea.stop();
           showExploreCard(Object.assign({}, opts, {
-            isDone: !!state.done[m.korokStartId || m.id], evt: null, keepPos: true
+            isDone: curIsDone, evt: null, keepPos: true
           }));
           return;
         }
@@ -5207,7 +5220,7 @@
       }
       liveToggleNav({ id: m.id, name: m.name || '目标', x: m.x, y: m.y, z: (m.z != null ? m.z : m.altitude_y), layer: m.layer, type: opts.cat });
       showExploreCard(Object.assign({}, opts, {
-        isDone: !!state.done[m.korokStartId || m.id], evt: null, keepPos: true
+        isDone: curIsDone, evt: null, keepPos: true
       }));
     };
     btnAuto.style.display = opts.custom ? 'none' : '';
@@ -5747,6 +5760,8 @@
     map: map,
     state: state,
     openDetail: openDetail,
+    openChestDetail: openChestDetail,
+    getCurrent: function () { return state.current; },
     showExploreCard: showExploreCard,
     showPickEntries: showPickEntries,
     liveNavTo: liveNavTo,

@@ -1190,11 +1190,18 @@
       var spt = self._screenToStaticPt(pt);
       var ll = self.containerPointToLatLng(pt);
       var ev = { originalEvent: e, containerPoint: pt, layerPoint: pt, latlng: ll };
+      /* 点击优先级：1) 神殿跨层胶囊与本层点位 → 2) 探索/宝箱层 → 3) 材料层 → 4) 他层淡显神殿点 */
+      if (root.TOTK_DUNGEON_LAYER && root.TOTK_DUNGEON_LAYER.handleMapClick && root.TOTK_DUNGEON_LAYER.handleMapClick(ev, true)) {
+        return;
+      }
       for (var i = self._exploreLayers.length - 1; i >= 0; i--) {
         if (self._exploreLayers[i]._handleClick(spt, ev)) return;
       }
       for (var j = self._matLayers.length - 1; j >= 0; j--) {
         if (self._matLayers[j]._handleClick(spt, ev)) return;
+      }
+      if (root.TOTK_DUNGEON_LAYER && root.TOTK_DUNGEON_LAYER.handleMapClick && root.TOTK_DUNGEON_LAYER.handleMapClick(ev, false)) {
+        return;
       }
       self.fire('click', ev);
     });
