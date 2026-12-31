@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-30T22:53:08+0800",
+  "generated": "2026-12-31T10:43:28+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
     "version": "v4.2.0",
@@ -48,12 +48,12 @@
     "bytes": 21471200
   },
   "map": {
-    "version": "V3.2.1",
-    "build": "57ee761e",
+    "version": "V3.2.2",
+    "build": "58583ac9",
     "notes": [
-      "新增 53 处魔像与 2 处电池制造机存档进度同步",
-      "优化地图缓存机制，彻底清理冗余旧缓存文件",
-      "清理历史无效文件，提升整体稳定性"
+      "新增四大神殿分层地图叠层，支持楼层切换与「分层/标点/淡显」控制",
+      "校准四大神殿蓝图对齐与雷之神殿房间分层，新增出入口、机关与 Boss 攻略",
+      "修复火之神殿跨层轨道指示与 6 处神殿空白宝箱，补齐 Boss 存档同步"
     ],
     "files": [
       {
@@ -735,6 +735,116 @@
         "p": "assets/armor/Armor_230_Upper.png",
         "h": "400cd45490f829dbf29dd7a18bc51430d73ac22faee2ecc1df046bf09a590523",
         "s": 25234
+      },
+      {
+        "p": "assets/dungeons/LargeDungeonElectric_1F.webp",
+        "h": "369c9847f9cbba0af1588f41330a4af9d8915d7d83534cb0645613a1dade5b5e",
+        "s": 22048
+      },
+      {
+        "p": "assets/dungeons/LargeDungeonElectric_2F.webp",
+        "h": "e427805819f10f7c1f09ef2683230b0a6ac039a5e21c5627aefcd39f63eb96ea",
+        "s": 23310
+      },
+      {
+        "p": "assets/dungeons/LargeDungeonElectric_3F.webp",
+        "h": "5dbbff06c74b40650e10da07e7a3016c87c635d00f1f7227570df1d2362f74a3",
+        "s": 26896
+      },
+      {
+        "p": "assets/dungeons/LargeDungeonElectric_4F.webp",
+        "h": "1c460494b0b7ddb32abce14a21b732fdb5bf4d3bc520278408511d9f3170ad85",
+        "s": 35498
+      },
+      {
+        "p": "assets/dungeons/LargeDungeonElectric_5F.webp",
+        "h": "b972d1dc4e9a0d468a2b38d052e9af7f55fcee085728a3c9f631f2b9d386e9b6",
+        "s": 19092
+      },
+      {
+        "p": "assets/dungeons/LargeDungeonElectric_6F.webp",
+        "h": "6dec2c0013ae5669206fce07c3567e75905edacedc42a8d828fc0f72276097a0",
+        "s": 16138
+      },
+      {
+        "p": "assets/dungeons/LargeDungeonElectric_7F.webp",
+        "h": "04096d92e7c4fe7944afe0efe3ddaaedbc5d4503687154f1a7788e97c51f7c69",
+        "s": 15162
+      },
+      {
+        "p": "assets/dungeons/LargeDungeonElectric_B1F.webp",
+        "h": "efc8bb0274fe29d0bb3b1167f47d983db009721679d73ff96382c9d62648982d",
+        "s": 45530
+      },
+      {
+        "p": "assets/dungeons/LargeDungeonElectric_Outline.webp",
+        "h": "a3f1bf1f70765bcee9efca63f68afa12c264673e7ed0b92ad47af6918bceadcf",
+        "s": 42008
+      },
+      {
+        "p": "assets/dungeons/LargeDungeonFire_1F.webp",
+        "h": "46044d942d80402253733751b395a10261d4f79549e04714c4f7601d0de57a08",
+        "s": 158754
+      },
+      {
+        "p": "assets/dungeons/LargeDungeonFire_2F.webp",
+        "h": "0f4ec22a47bfd960f8ba3960890b5d054577118a704e08098a2f057d6f25ba74",
+        "s": 110948
+      },
+      {
+        "p": "assets/dungeons/LargeDungeonFire_3F.webp",
+        "h": "a986626b55d23a5613ffaa63232390197afb02cbe392a474f3c0e78bc6df9602",
+        "s": 86522
+      },
+      {
+        "p": "assets/dungeons/LargeDungeonFire_4F.webp",
+        "h": "5c74b7b8786e88b3fd18f1001a2cc1fc8ca24c7b4bc332d7f0f7ef83cc37a848",
+        "s": 110320
+      },
+      {
+        "p": "assets/dungeons/LargeDungeonFire_5F.webp",
+        "h": "ce55ffcb075dc7ded9f7e3f71d19410087daac1263c61d7b53f610291e069208",
+        "s": 85400
+      },
+      {
+        "p": "assets/dungeons/LargeDungeonFire_Outline.webp",
+        "h": "7f5b2dca9276e1fd84c1e8fd0c40977d1c25ef601b866a9e39293c2274466717",
+        "s": 111926
+      },
+      {
+        "p": "assets/dungeons/LargeDungeonWater_1F.webp",
+        "h": "7a118ae5a83ad545cd2f3f83aa15529f36d5a7df8b89fb24722351e5d62e92a1",
+        "s": 135366
+      },
+      {
+        "p": "assets/dungeons/LargeDungeonWater_B1F.webp",
+        "h": "a56eb15772094d734536fca91023505769c668c53545df6a0b483d750f556f95",
+        "s": 16128
+      },
+      {
+        "p": "assets/dungeons/LargeDungeonWater_Outline.webp",
+        "h": "15ba62bbeea36620f1d212fff273313fc4e4e318aa91b793c7b3179f06d3cd66",
+        "s": 106446
+      },
+      {
+        "p": "assets/dungeons/LargeDungeonWind_1F.webp",
+        "h": "fe3cd51131815eba5683e0902a17f4051d9addb0965471851d7f48bc9c53859f",
+        "s": 84938
+      },
+      {
+        "p": "assets/dungeons/LargeDungeonWind_B1F.webp",
+        "h": "3e0f74fd82c45d54289921859bfbc5c088796d958be08d1fef7f81ac46d6d2ad",
+        "s": 103670
+      },
+      {
+        "p": "assets/dungeons/LargeDungeonWind_B2F.webp",
+        "h": "ecce6b153afe911fb6a000f6799cbb88c3c221c8681b47a3de743e12344fe0bb",
+        "s": 11762
+      },
+      {
+        "p": "assets/dungeons/LargeDungeonWind_Outline.webp",
+        "h": "e2c582b05f2e7ef6397f3f932954b9f24f8147984f9fb1bd3b8ace4f9d03720b",
+        "s": 80700
       },
       {
         "p": "assets/icons/ancient_tablet.png",
@@ -1853,8 +1963,8 @@
       },
       {
         "p": "css/style.css",
-        "h": "d94c30f84e5bb424fe1b2bd745b5d196293b0047e486cc6c56097bbf6ec75be3",
-        "s": 91212
+        "h": "cc18c441b4cf3c10fb6d6a7c90b1a811eb8821e4ae33caf28e2b7aedf4ccfcbd",
+        "s": 98499
       },
       {
         "p": "data/area_cave.js",
@@ -1898,8 +2008,8 @@
       },
       {
         "p": "data/changelog.js",
-        "h": "c777e245f8490326cb2968bb8ced5041f72f820b5ea97b090d5563e787638438",
-        "s": 15880
+        "h": "482dc1b69a4a61ea2118998df5c1c0c75594470e646f99ef34770c39f170ac58",
+        "s": 16292
       },
       {
         "p": "data/chest_trigger.js",
@@ -1925,6 +2035,11 @@
         "p": "data/dragon_paths_rom.js",
         "h": "0fb734aed8f9db1453899b615dd9544f6a677b2b3530d96fce92d5bc9d0715b6",
         "s": 59027
+      },
+      {
+        "p": "data/dungeons.js",
+        "h": "90433778a9b660a0de6207536c790ab7ebfe123651d54f293e4c8af257addde4",
+        "s": 27577
       },
       {
         "p": "data/equip-durability.js",
@@ -2118,8 +2233,8 @@
       },
       {
         "p": "index.html",
-        "h": "aa5df974d445a56b6e4112374760095c0789efff0987a1fa01b512d1d5c36fb1",
-        "s": 48603
+        "h": "69d942f5f4cd0cb489648d265013a790f495532ee647d11831c2b1431f392533",
+        "s": 48803
       },
       {
         "p": "js/adv-settings.js",
@@ -2128,8 +2243,8 @@
       },
       {
         "p": "js/app.js",
-        "h": "758680317455cbf93547e6670b0c114401a0469c1acb2b2966fe2fc5748257d4",
-        "s": 279424
+        "h": "d9a7d55aceb19a58f3762a449a278dada2661fd3f00e1fe2f28e511b4254cd84",
+        "s": 283248
       },
       {
         "p": "js/armor/armor-enhance.js",
@@ -2148,8 +2263,13 @@
       },
       {
         "p": "js/dragon-layer.js",
-        "h": "e7fd2f79d442389af44a5c95fd9176000ea64031adb55086cc6888a4f4253443",
-        "s": 34904
+        "h": "659cf832f8a3ac720e58b98a95becac0fed4fcfc722181b6f39799a813620312",
+        "s": 34761
+      },
+      {
+        "p": "js/dungeon-layer.js",
+        "h": "aa053174f739d962f46c1167a2d591a7afd366a01cddc531f53bce2ff25f0e12",
+        "s": 48809
       },
       {
         "p": "js/explore-auto.js",
@@ -2178,8 +2298,8 @@
       },
       {
         "p": "js/live.js",
-        "h": "589e223c8f7502aacbc56e58bd04c7f3d7114e24569d77703655642fee0e255c",
-        "s": 64910
+        "h": "2b0dc5b92a9c5e42a74f565815cf1c6121029cd33e1e0a2e455511675c9e3e2f",
+        "s": 64980
       },
       {
         "p": "js/mat-auto.js",
@@ -2228,8 +2348,8 @@
       },
       {
         "p": "js/totk-map-engine.js",
-        "h": "ee92baf516ad49917360e66ab15f718d32d02f79b2c293fa9da4a35ae39bbc3b",
-        "s": 71774
+        "h": "8f5df05f66b1d499000f2ff170da0f373f7110ea12a1c0419acb9be7a74d52a8",
+        "s": 73608
       },
       {
         "p": "js/vendor/qrcode.min.js",
@@ -5247,8 +5367,8 @@
         "s": 10368
       }
     ],
-    "count": 1038,
-    "bytes": 39715252,
+    "count": 1062,
+    "bytes": 41253684,
     "filesUrl": "https://totk.yalin.site/",
     "urlMode": "path"
   },
