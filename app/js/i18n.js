@@ -15,6 +15,9 @@ const I18N = (() => {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved === 'en' || saved === 'zh') {
         curLang = saved;
+      } else {
+        const nav = String((navigator && (navigator.language || navigator.userLanguage)) || 'zh').toLowerCase();
+        curLang = nav.indexOf('zh') === 0 ? 'zh' : 'en';
       }
     } catch (e) {}
     if (document.documentElement) {
@@ -170,6 +173,18 @@ const I18N = (() => {
         }
       }
 
+      // 5.1 数量后缀拆分（如 "炸弹花 x5" -> "Bomb Flower ×5"）与残旧的地图编号
+      var qtyM = rawName.match(/^(.+?)\s*[x×]\s*(\d+)$/);
+      if (qtyM) {
+        var qBase = qtyM[1].trim();
+        if (qBase && qBase !== rawName) {
+          var qBaseEn = nameOf(qBase);
+          if (qBaseEn && qBaseEn !== qBase) return qBaseEn + ' ×' + qtyM[2];
+        }
+      }
+      var omM = rawName.match(/^残旧的地图\s*[（\(](\d+)[）\)]$/);
+      if (omM) return 'Old Map (' + omM[1] + ')';
+
       return item.name_en || rawName;
     }
 
@@ -224,6 +239,8 @@ const I18N = (() => {
 
   // 更新 DOM 中的静态文案
   function updateDOM() {
+    const pageTitle = t('app.pageTitle', null);
+    if (pageTitle) document.title = pageTitle;
     document.querySelectorAll('[data-i18n]').forEach(el => {
       const k = el.getAttribute('data-i18n');
       if (k) {

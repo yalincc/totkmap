@@ -1343,7 +1343,7 @@
 
   injectCSS([
     '#taskCard {',
-    '  position:fixed; left:80px; top:80px; z-index:1400; width:350px; max-height:78vh;',
+    '  position:fixed; left:80px; top:80px; z-index:1050; width:350px; max-height:78vh;',
     '  overflow-y:auto; pointer-events:auto;',
     '  background:rgba(28,30,36,.97); border:1px solid rgba(255,255,255,.1);',
     '  border-radius:10px; box-shadow:0 8px 32px rgba(0,0,0,.55);',

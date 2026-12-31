@@ -18,7 +18,7 @@ A Simplified Chinese interactive map plus real-time player navigation for *The L
 | **Local / offline** | Download the major-version `totkmap-` package from [Releases](https://github.com/yalincc/totkmap/releases) (e.g. `v2.9.0`), extract, then open `app/index.html`. Tiles / icons / data are all local — works offline. Small patches do not get a Release; opening the page online syncs incrementally to the latest |
 | **Self-hosted** | Drop the whole `app/` folder at the root of any static server (Nginx / EdgeOne Pages / GitHub Pages, etc.). A static server (e.g. VS Code Live Server, `python -m http.server`) is recommended for faster tile loading |
 
-> Progress, custom markers, and layer selections are auto-saved in browser local storage — nothing is lost when you close the page.
+> Progress and layer selections are auto-saved in browser local storage — nothing is lost when you close the page.
 
 ## Repository Layout
 
@@ -96,7 +96,7 @@ Full details in [docs/FEATURES.md](docs/FEATURES.md) (Chinese).
 | Bilingual UI | One-tap language switch; markers show official English names |
 | Material collection | 112 materials, 49,955 spots, clustered with count badges |
 | Search & locate | By shrine / place / quest / item name, plus coordinate jump and search history |
-| Completion & custom markers | Save-level and manual-level ticks, profiles can be created / imported / exported |
+| Completion & profiles | Save-level and manual-level ticks; profiles can be created / imported / exported |
 | Phone mirroring | Scan and use on the same Wi-Fi; follows the player and syncs layer selections |
 | Online incremental update | Checks and updates incrementally on page load, no full re-download |
 

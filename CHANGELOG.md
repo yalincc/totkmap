@@ -7,6 +7,19 @@
 > **摘要块 = 发布正文**：每个版本开头那段「摘要」就是 GitHub Release 正文的内容源，发布时直接复制，
 > 不另起炉灶改写。规范见 [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md)（V2.7.0 起生效，旧版本不回填）。
 
+## TOTKMAP V3.2.4 — 城堡/神殿标点分层、全站高危与交互修复及英文/UX 完善（2026-12-31）
+
+> **摘要（Release 正文用这几条 · TOTKmap V3.2.4）**
+> - 城堡与神殿标点接入分层展示，详情卡同步显示楼层
+> - 修复神殿 Boss、机关存档同步及多项地图交互问题
+> - 补齐英文模式与手机快捷搜索，优化按钮与弹窗遮挡
+
+- **城堡/神殿标点分层与强敌图标（`app/js/dungeon-layer.js` / `app/js/totk-map-engine.js` / `app/js/app.js`）**：城堡强敌统一为橙红双剑精英徽章（`22px / 16px`），与主 Boss 幻影加侬区分；`getChestRenderState` 升级为 `getMarkerRenderState`，浮空海拉鲁城堡（21 标点 + 2 漏标浮空宝箱 `c_427`/`c_428`）精确分层，地表遗迹（14 标点 + 11 地表宝箱）与四大神殿下方无关点位自动淡显/隐藏；详情卡与重叠列表显示所属楼层（`海拉鲁城堡 · 1F` / `Hyrule Castle · 1F`），`zh.js` 补齐 `chest.dungeon.castle`。
+- **A/B 级安全、存档与交互修复（`3b9650de`）**：全站 Toast `innerHTML → textContent` 根治 URL `?label=` / `?actor=` XSS；神殿 Boss 与 12 缺失机关改按 ROMFS `BoolArray`（风 `0xafa587fb` / 火 `0xd75e52e7`）与主线 `Step_*` 阶段同步；恢复引擎矢量层点击/悬停提示；修复重叠候选坐标换算、神殿/自定义卡片刷新退化、`buildAreaOverlays` 同步笔误、80ms 楼层栏闪烁、6 处裸 `localStorage`、切层关探索卡、自动收集同步手机与探索度、自动存档失败重试、区域轮廓保护用户预勾分类、搜索直达神殿/城堡分层及 `MAP-README.txt` 版本号；补齐 `index.html` / `editor.html` / `settings.html` 全站 `?v=` 参数（缺参归零）。
+- **英文模式、UX 与高显性 UI 修复**：补齐 66 条掉落英文名及数量/`残旧的地图` 拆分（1,334 宝箱英文 0 残留）；补齐 `app.subtitle`/全站 Toast 双语、材料页双语搜索与切语言保留材料卡 `#detail` 状态；支持 `navigator.language` 自动选语言与底栏 `EN/中` 快捷切换、首次访问不强弹公告、全局 `Esc` 逐层关闭与 `×` 按钮 `aria-label`、长 Toast 自动换行、`641–720px` 剩余 2 处断点统一、手机端 `30px` 分类行 / `40px` 缩放键 / 收起后 `🔍` 快捷搜索；修复 `.btn.act` 按钮样式与桌面端 `#settingsModal`/`#taskCard`/模态弹窗 `z-index` 层级；清理无入口自定义标点与 `#countLabel` 并同步更新 `README.md` / `README.en.md` / `docs/FEATURES.md`。
+
+---
+
 ## TOTKMAP V3.2.3 — 海拉鲁城堡 4 层蓝图叠层上线（2026-12-31）
 
 > **摘要（Release 正文用这几条 · TOTKmap V3.2.3）**
@@ -203,208 +216,4 @@
 
 ---
 
-## TOTKMAP V3.1.2 — 全站左侧栏分类 ROMFS 三维校准、清理矿场/怪物营地与魔像独立图标（2026-12-16）
-
-> **摘要（Release 正文用这几条 · TOTKmap V3.1.2）**
-> - 移除误导性的「矿场」与「怪物营地」残留分类，补全魔像独立图标
-> - 按游戏原版数据校准残旧的地图、贤者的遗志、设计图石板与深穴等百余处三维坐标
-> - 补齐全部 8 处怪物商店与 3 处伯库林位置，修正布料错字与完成标记隐藏漏判
-
-- **Debug #51 脏分类清理与图标收口（`232687eb`，`markers.js` / `catalogs.js` / `i18n/*` / `app.js` / `assets/icons/zonai_construct.png`）**：物理移除游民遗留脏分类「矿场」（33 条）与「怪物营地」（19 条）并自动清理老用户残留勾选；「魔像」（58 条）启用独立 96×96 暖金色扁平图标 `zonai_construct.png`（全站 57 个非空分类图标 0 撞车）；修复 `app.js` 完成标记隐藏对「魔人像」独立分类与「马泷之泉」的漏判。
-- **全站三批官方 ROMFS 三维坐标校准（`markers.js` / `catalogs.js` / `i18n/markers_en.js`）**：第 1 批校准残旧的地图(31)、贤者的遗志(20)、设计图石板(46：34 依盖队宝箱 + 12 蓝图石板)、滑翔帆的布料(2 宝箱 + 6 处官中改名)；第 2 批校准深穴(36)、大妖精之泉(4)、神殿(4)、古代研究所(2)、樱花树(8)、特殊NPC(9) 并补齐遗漏的 6 处柯尔天怪物商店与 1 处克洛格森林伯库林（地上特殊NPC `8 → 15`）；第 3 批严格同类同名校准 14 条静态地上武器/弓/盾 3D 坐标（含黄昏弓高度修正 `+89.5m`、近卫盾 `-13.5m`）。
-- **缓存与清单**：`SW_VER = v1.9.4-193`；`changelog.js?v=23`；`app/update/manifest.json` map 段刷新至 V3.1.2。
-
----
-
-## TOTKMAP V3.1.1 — 地底残影武器官中改名与金色图标及存档蓝图补齐（2026-12-16）
-
-> **摘要（Release 正文用这几条 · TOTKmap V3.1.1）**
-> - 地底 8 类残影武器统一为官方中文并补全英文名，搜旧名仍可命中
-> - 地底 8 个残影武器图标重绘为统一暖金色扁平风格
-> - 存档修改器补齐官方物品与蓝图零件中文名，支持蓝图清空与单槽删除
-
-- **地底残影武器 8 类改名与 8 图标统一（`43892b63`，`catalogs.js` / `markers.js` / `i18n/*` / `app.js` / `assets/icons/shadow_*.png`）**：分类名 `格鲁德兵→格鲁德武器`、`森民戒心→森民·戒心`、`海布拉羽→利特武器`（其余 5 类保留）；更新 394 条标点（`海布拉飞燕剑→斩风羽剑`、`碎岩双手剑→碎岩巨剑` 等）及 503 条 `markers_en`（0 中文残留）；`CAT_SEARCH_ALIAS` 补全旧名搜索别名；8 个 `shadow_*.png` 重绘为 96×96 暖金色扁平描边图标，清理 3 个未引用旧图。
-- **存档修改器与蓝图整改（`9da24e22` + `f324ef37`，`mat-names.js` / `blueprint.js` / `save-writer.js` / `save-edit/*` / `blueprints-preset.js`）**：按 ROMFS 官中 MSBT 补齐 `mat-names.js` 110 条至 710 条（含 `BeeHome→精力蜂的蜂蜜`）；`save-edit.js` 新增缺名可读兜底；`blueprint.js` 串联 `MAT_NAMES / FUSE_NAMES / EQUIP_NAMES` 并补齐常见拼装零件；蓝图支持单槽删除标记 `bpDeletes`、一键「清空全部」、`IsFavorite` 收藏位读写与 60 款预设蓝图。
-- **缓存与清单**：`SW_VER = v1.9.4-190`；`changelog.js?v=22`；`app/update/manifest.json` map 段刷新至 V3.1.1。
-
----
-
-## TOTKMAP V3.1.0 — 魔像新分类、分类名官中校准与声之记忆字幕校对（2026-12-15）
-
-> **摘要（Release 正文用这几条 · TOTKmap V3.1.0）**
-> - 新增「魔像」分类，三层 58 处按原版定位
-> - 统一分类名为官方中文，搜旧名仍能找到
-> - 校对声之记忆 240 条字幕，支持搜索直达
-> - 清除英文界面残留中文并补全英文说明
-> - 移除魂之神殿等重复区域文字标签
-
-- **魔像新分类（`app/data/markers.js` / `catalogs.js` / `i18n/{markers_en,names_en}.js`）**：按 romfs `Npc_Zonau_Golem_Servant*` / `Npc_Zonau_RaumiGolem` 全量 58 处（地上 4 / 地底 28 / 天空 26）建立三层「魔像」分类（`cat 253/254/255`）；旧 6 条标点（`1997–2001`、`3469`）保留 id 原地改名/对齐坐标并迁类，新增 52 条（`8741–8792`）；`names_en` 补管理/木匠/料理/猎人魔像与米涅鲁。
-- **官中命名校准（`catalogs.js` / `markers.js` / `save-parser.js` / `app.js` / `i18n/{zh,en,names_en}.js`）**：巨霸伽马→巨霸迦马、天空神殿→风之神殿、炼制魔像→制炼魔像；8 组 22 类俗名统一为官方中文（树根→破魔之根、地洞入口→深穴、洞穴入口→洞窟、女神雕像→女神像、滑翔伞布料→滑翔帆的布料、卡邦达立牌→松达告示牌、人马→莱尼尔、独眼巨人→西诺克斯），markers full/name、探索看板、存档同步键同步；搜索保留旧俗名别名（`CAT_SEARCH_ALIAS`）；清残留空分类，地底「特殊NPC」「杂货店」归零隐藏。
-- **区域文字去重（`app/data/areas.js`）**：魂之神殿 5→1（留 854）、阿沅队本部 2→1（留 634），880→875 条；鼓隆城 705/706 经实机确认正常保留。
-- **声之记忆（`app/voice-memories/vm-data.js` + 四份数据校对底表）**：高置信 OCR 21 条 + 地名 2 条（明弗拉的秘泉 / 美洛的梅花园）+ 第二批 30 处（缺字 8 + 标点/ASCII 22），四份底表同步；全局搜索支持 240 条检索（中英文标题/地名/No./id），点击直达并打开卡片。
-- **英文界面与说明（`app/index.html` / `app/js/{app,hud-sync,i18n}.js` / `i18n/*.js`）**：静态按钮 8 处中文属性改 `data-i18n`；设置弹窗 Map Display / Task Names、侧栏 Save Editor / Blueprint Workshop、纯净模式 Not located + 层名双语；`desc_en` 机制上线，补齐松达告示牌 80 + 魔像 54+1 共 135 条英文说明；补 names_en 岩八爪怪/飞燕剑 3 条，修复「旅人马鞍」误伤。
-- **缓存与增量**：`SW_VER = v1.9.4-187`；`app.js?v=374`、`changelog.js?v=21`；`app/update/manifest.json` 刷新 map 段至 V3.1.0（nav/tiles 不变）。
-
----
-
-## TOTKnavi v4.1.0 — 单包发布与软件内一键安装完整离线地图（2026-12-14）
-
-> **摘要（Release 正文用这几条 · TOTKnavi v4.1.0）**
-> - 增强软件内「更新」页功能，导航版可下载完整离线地图包并解包。
-> - 「连接」页新增「地图来源」切换，支持随时在优先本地与在线地图间切换
-> - PC 版升级多链共识锁死与降权轮换，解决定位偶发卡死、视角反向及视野掉锁卡顿
-> - 补齐 19 处滑翔伞布料永久同步（交染色坊后不掉完成态）与 5 座神殿通关进度同步
-
-- **软件内一键安装真离线地图与单包发布（`totknavi-rc/updater.go` / `frontend/` / `tools/pack_tiles.py` / `release.ps1` / `check_manifest_sync.py`）**：将 `app/tiles_obj/` 7,530 张瓦片原样打包为 `app/update/tiles.zip`（22.14 MB）随站点分发；独立版默认零打扰（`mapReady=false`）且「更新」页提供「安装离线地图」按钮，串联下载 `tiles.zip` + `map` 文件，重启自动解压并原子替换 `tiles_obj/`（同步修复跨盘符 `os.Rename` 与 `ap.Pending` 提前清标两处隐患）；装完后后续仅走小增量。
-- **汇总 `v4.0.1 ~ v4.0.4` 全部增量改进**：PC 版 L1 多链共识锁死、降权轮换与相机视野一锁终生、19 处滑翔伞布料 `IsGet` 永久判定、5 座神殿通关进度与四大神殿 38 宝箱同步、「连接」页地图来源切换及残缺本地包防黑屏兜底；新增 `.git/hooks/pre-push` 本地清单同步门禁（`check_manifest_sync.py`）。
-
----
-
-## TOTKnavi v4.0.4 — 修复独立版黑屏并新增连接页地图来源切换（2026-12-13）
-
-> **摘要（Release 正文用这几条 · TOTKnavi v4.0.4）**
-> - 修复独立版误下载离线地图空文件夹bug
-> - 优化更新的未安装离线地图包的更新逻辑
-> - 「连接」页新增「地图来源」切换，支持本地与在线地图间切换
-
-- **独立版防误下残缺 `app/` 与自动回退在线（`totknavi-rc/updater.go` / `overlay_types.go` / `frontend/src/views/AdvancedView.vue`）**：新增 `hasLocalMap()` 同时校验 `index.html` 与三层底图瓦片 `tiles_obj/`；独立版（无完整离线包）检查更新不再置 `mapReady = true`、`UpdateStart("map")` 后端拦截拒载、更新页显示「未安装」；`resolveMapURL()` 同步改用 `hasLocalMap()`，已误下残缺 `app/` 的用户升级后自动回退在线地图。
-- **「连接」页新增「地图来源」切换（`totknavi-rc/frontend/src/views/AdvancedView.vue`）**：对齐 BOTWmap，在「连接」Tab 顶部新增「优先本地 / 在线」切换，与小窗设置共用配置。
-
----
-
-## TOTKnavi v4.0.3 — PC 版 L1 多链共识锁死与滑翔伞布料永久同步（2026-12-13）
-
-> **摘要（Release 正文用这几条 · TOTKnavi v4.0.3）**
-> - PC 版升级多链共识选链与锁死单链，解决定位几分钟后偶发卡在原地的问题
-> - 重新探测支持降权轮换备用链，填坐标校准优先秒锁配置单无需走动
-> - 修复滑翔伞布料交给染色坊后存档同步变回未完成的问题
-
-- **PC L1 多链共识锁死（`totknavi-rc/core/l1_lock.go` / `l1_lock_test.go` / `scan_totk.go` / `tracker_pc_loop.go` / `profile_pc.go` / `app/profiles/index.json`）**：锁定时按堆对象去重多链共识投票（≤1m 同组），锁后每拍只读当前链不抢锁，读失败时自动重选；手动「重新探测」将当前链会话内降权并轮换下一组，填坐标校准走配置单快路径免走动；将 `1.4.3` 瞬态链 `0x3A4E6E0+0x50` 降至末尾；日志补齐 `[L1 · 0x... · N 票]`。
-- **滑翔伞布料永久同步（`totknavi-rc/core/progress_totk2.go`）**：`Obj_SubstituteCloth_*` 判定补充 `IsGet.<cloth> == 1` 永久标记，解决交染色坊后从背包移除变未完成。
-
----
-
-## TOTKMAP V3.0.10 — 女神雕像校准、新增魔人像与 12 古代石碑及布料同步修复（2026-12-13）
-
-> **摘要（Release 正文用这几条 · TOTKmap V3.0.10）**
-> - 校准全图 18 座女神雕像，补齐渔村、沙漠、忘却神殿与龙头岛
-> - 新增「魔人像」独立分类（地上 1 + 地底 6）及天空 12 处「古代石碑」
-> - 修复滑翔伞布料交给染色坊后重新显示为未完成的问题
-
-- **全图标点校准与扩充（`app/data/markers.js` / `catalogs.js` / `i18n/{en,markers_en}.js` / `assets/icons/`）**：按 ROMFS `GoddesStatue` 校准全图 18 座女神雕像（删拉聂尔重复 `2752`，补齐沃托里村/格鲁德小镇/忘却神殿/龙头岛，`max_err=0m`）；新增「魔人像」分类（地上 `cat:250` 监视堡垒 1 + 地底 `cat:251` 迁入 6，`bargainer_statue.png`）及天空「古代石碑」分类（`cat:252` 12 座花形浮岛，`ancient_tablet.png`）。
-- **布料同步修复（`app/js/save-parser.js`）**：同步接入 `IsGet.Obj_SubstituteCloth_* == 1` 永久判定，递增 `SW_VER = v1.9.4-180`。
-
----
-
-## TOTKMAP V3.0.9 — 完成标记隐藏全量补齐、左侧分类精简与即时刷新修复（2026-12-11）
-
-> **摘要（Release 正文用这几条 · TOTKmap V3.0.9）**
-> - 显示设置「完成标记隐藏」补齐全部可存档同步的分类
-> - 优化左侧分类及修复偶尔无法隐藏完成标记的bug
-
-- **完成标记隐藏全量补齐（`app/index.html` / `app/css/style.css` / `app/js/app.js` / `app/data/i18n/{zh,en}.js`）**：`DEF_HIDE_TYPES` 与 `getMarkerHideType()` 扩充至全部 22 项存档可检测分类，设置卡片默认展示前 2 行常用 10 项，点击「更多分类 (12)」展开其余 12 项；修复手动点击卡片「标记完成 / 取消完成」时未判断 `SETTINGS.doneMode === 'hide'` 导致图标未即时显隐的 Bug。
-- **左侧分类精简（`app/data/markers.js` / `app/data/catalogs.js` / `app/js/app.js`）**：物理移除烹饪点（`cat=228`，62 条）与升级素材（`cat=175/216`，18 条）并清零老用户残留勾选，地底「设计图石板」（`cat=190`，45 条）统一归入「收集」分组；递增 `SW_VER = v1.9.4-178`。
-
----
-
-## TOTKnavi v4.0.2 — 存档同步新增 18 处滑翔伞布料、5 座神殿通关状态与 38 个四大神殿宝箱（2026-12-10）
-
-> **摘要（Release 正文用这几条 · TOTKnavi v4.0.2）**
-> - 新增 18 处滑翔伞布料背包自动扫描同步（支持单布料及卡库达+莱尼尔双布料标点），地图打开即自动勾绿
-> - 新增 5 座神殿（风/火/水/雷/魂）主线通关状态自动同步
-> - 同步内置最新 `explore_save_map.js`，联动支持风/火/水/雷四大神殿 38 个内部宝箱自动同步（`1,296 → 1,334`）
-
-- **存档解析增强（`totknavi-rc/core/progress_totk.go` / `progress_totk2.go`）**：`scanPouchItems()` 同步扫描背包区 `Obj_SubstituteCloth_*` 写入 `PouchFabrics`；`buildDoneIds()` 修复 `len(target) > 10` 误判字符串 ID 问题，新增逗号分隔双布料全齐判定与 `temples` 主线 `Complete` Hash 判定，`/progress` 同步返回 `pouchFabrics`。
-
----
-
-## TOTKMAP V3.0.8 — 补全四大神殿 38 个宝箱、修复 18 处滑翔伞布料与 5 座神殿存档同步（2026-12-10）
-
-> **摘要（Release 正文用这几条 · TOTKmap V3.0.8）**
-> - 补全风、火、水、雷四大神殿共 38 个内部宝箱（并入三层「宝箱」分类，`Gc/Dc/Sc` 末尾顺延编号），附精确 3D 坐标并支持存档自动勾选
-> - 宝箱卡片「位置」栏清晰标出所属神殿与楼层（如 `风之神殿 · B2F`、`火之神殿 · 3F`），重叠点候选列表同步显示楼层，上下层一目了然
-> - 修复 18 处滑翔伞布料标点无法随存档同步的问题，并同步接入 5 座神殿主线通关状态自动勾绿
-
-- **四大神殿 38 个宝箱补全（`tools/add_dungeon_chests.py` / `app/data/chests_official.js` / `app/data/catalogs.js` / `app/js/app.js` / `app/data/i18n/{zh,en}.js`）**：从 ROMFS `MainField/LargeDungeon` 与 `MinusField/LargeDungeon` 提取雷之神殿 9（`Gc-871~879`）、火之神殿 13（`Dc-301~313`）、风之神殿 10（`Sc-165~174`）、水之神殿 6（`Sc-175~180`）共 38 个宝箱合入官方宝箱库（`1,296 → 1,334`），同步三层计数（`9901=857` / `9902=313` / `9903=164`）；卡片与重叠候选列表新增中英双语神殿名与楼层展示。
-- **滑翔伞布料与 5 座神殿双端存档同步（`app/data/explore_save_map.js` / `app/js/save-parser.js` / `totknavi-rc/core/progress_totk.go` / `progress_totk2.go`）**：新增 `fabrics`（18 处 `Obj_SubstituteCloth_*`，支持 `2889` 双布料全齐判定）与 `temples`（5 座神殿 `SageOf*` 通关 Hash），修复前后端 `len > 10` 误吞字符串 ID 的问题并新增后端 `pouchFabrics` 扫描；递增 `SW_VER = v1.9.4-175`；「ROMFS 神殿分层地图叠层」登记至 `docs/backlog/BACKLOG.md`。
-
----
-
-## TOTKMAP V3.0.7 — 任务卡片空栏隐藏与全库任务图层校准（2026-12-10）
-
-> **摘要（Release 正文用这几条 · TOTKmap V3.0.7）**
-> - 任务卡片更紧凑：无前置条件或无后续解锁时整栏隐藏，不再显示「无」占位
-> - 全库 253 任务流程点体检与图层校准：修复 `#49 超高难度的死亡之山赛道！` 误归天空层、`#17 来自太古的指引` 漏天空层起点，以及 `#39 发现古代都市鼓隆提亚！？`、`#29 消失于雪山的女王` 高海拔地表点错判天空层的问题
-> - 完善 `#39 发现古代都市鼓隆提亚！？` 中英文攻略指引，补齐乘矿车至南部采矿场交付的完整步骤
-
-- **任务卡片精简（`app/js/task/task-card.js` / `docs/spec/UI-MANUAL.md`）**：`reqsHtml()` 与 `unlockHtml()` 在前置条件或后续解锁为空时直接返回空串隐藏整栏（覆盖全库 151 条无前置与 201 条无后续任务）。
-- **全库任务图层与流程点校准（`tools/build_task_plan.py` / `tasks/manual/*.yaml` / `app/data/task-plan.js` / `app/data/guides/quests_guide.js`）**：`classify_3d` 在 `y >= 400` 分支优先判断 `y - g_val < 250` 归地表，消除高海拔地表流程点被 200m 天空栅格误吞（`#39`/`#29`）；补录 `Goron_MiniGame_Tutorial_03` (`[18]`) 与 `SageOfSoul` (`[20, 18, 19]`) 图层覆盖，全库 528 个流程点与任务 `layers` 达成 0 偏差；同步更新 `#39` 中英文攻略并递增 `SW_VER = v1.9.4-174`。
-
----
-
-## TOTKnavi v4.0.1 — 修复 PC 版误锁相机偏移与视野掉锁卡顿、精简通用 L1 配置单与下拉切换（2026-12-10）
-
-> **摘要（Release 正文用这几条 · TOTKnavi v4.0.1）**
-> - 修复 PC 版部分玩家仅转动视角时坐标反向移动、视野扇形错乱的问题（剔除 `1.2.1`/`1.4.3` 高危相机偏移，老用户升级后自动清洗旧配置免手删）
-> - 重构 PC 版相机视野追踪为「一锁终生 + 瞬态保持 + 后台异步初扫」，消除仰俯视或甩镜头触发掉锁卡顿数秒的问题
-> - 精简官网与内置 L1 配置单为 2 份全系通用配置（`1.2.1` / `1.4.3`），下载配置时自动清理多余旧 `cloud-*.json`
-> - 「重新定位」页 L1 配置单升级为下拉选择框（支持自动识别与手动切换），右侧收口为「下载配置」「打开目录」
-
-- **PC 定位与 L1 配置单治本（`totknavi-rc/core/profile_pc.go` / `scan_totk.go` / `deep_scan_pc.go` / `tracker_pc_loop.go` / `app/profiles/index.json`）**：剔除 `0x4697AF8+0x98`、`0x4697B00+0x118`、`0x3A4CF60+0x98`、`0x3A4CF68+0x118` 四条相机/视角关联链，`1.2.1` 置顶 5 条实机黄金链、`1.4.3` 置顶 `0x3A4E6E0+0x50`；加载外部配置自动屏蔽旧高危链与等步长相机环形队列（`+0x50/-0x38`）；未识别版本默认回退时合并尝试内置双版链；校准反推过滤 `sead::LookAtCamera` 并将走动确认净位移提至 `12.0m`；L1 锁定日志补齐配置单名与命中链偏移。
-- **相机视野减法重构（`totknavi-rc/core/camera_pc.go`）**：删除 `failStreak` 与 3 处运行时 `c.reset()`，初次 `resolveCamSlot()` 改后台 goroutine 异步扫描；锁后直读 24B `mPos`/`mAt` 算罗盘角，仰俯视或过图瞬态空指针原地 `hold` 上一帧角度，仅进程切换/退出时重置。
-- **L1 配置单交互与云端清理（`totknavi-rc/profiles_l1.go` / `core/server.go` / `frontend/`）**：新增 `GET/POST /profiles` 支持下拉热切配置单；`SyncCloudProfiles()` 直写 `builtin-*.json` 并自动清理不在云端清单中的冗余旧 `cloud-*.json`；UI 收口为下拉框 + 「下载配置」「打开目录」。
-
----
-
-## TOTKMAP V3.0.6 — 网页端统一三维判层与神庙入口防漂移兜底（2026-12-07）
-
-> **摘要（Release 正文用这几条 · TOTKmap V3.0.6）**
-> - 将天空/地上/地底判层权收回网页端，修复独立版导航连在线地图时在初始空岛（如 2299m 高空）仍误判为地上不自动切天空的问题
-> - 修正 `calcClientLayer` 空岛多边形坐标轴序，并接入 250m 最近 3D 标点裁决与 750m 高空兜底（全图 1465 个 3D 标点回测高海拔地表/地底 0 误判、天空 99.6% 准确）
-> - 新增网页端神庙入口防漂移兜底（直接复用内存 152 座神庙与 15 座鸟望台坐标），不依赖导航目录 `data/` 文件
-> - 克洛格运送与挑战连线新增沿线方向箭头，清晰标示起点到终点方向
-
-- **`app/js/live.js`**：收到有效 `(gx, gy, gz)` 时统一走前端 `calcClientLayer()` 判层，修正 `inClientSkyPoly(wz, wx)` 轴序写反的历史隐患并补齐 `250m` 3D 标点优先级与 `≥750m` 高空兜底；新增 `applyClientShrineHold()` 前端神庙入口冻结/解冻逻辑，与后端 `source === 'shrine'` 兼容互斥。
-- **`app/js/totk-map-engine.js` + `app/js/korok-layer.js`**：Canvas 折线绘制新增 `arrow: true` 自适应方向箭头（按屏幕像素间距排布并避让两端图标），为双克洛格运输线与单克洛格追光/花朵/树桩挑战线统一开启方向箭头。
-
----
-
-## TOTKMAP V3.0.5 — 自动切层临时查看恢复、导航自动关闭修复及宝箱卡片与收集模式收口（2026-12-07）
-
-> **摘要（Release 正文用这几条 · TOTKmap V3.0.5）**
-> - 优化自动切层：手动切换图层改为临时查看，角色在游戏内移动（≥2.5m）或跨层后自动恢复跟随切层，彻底解决手动切层后跳洞/上天不再自动切层的问题
-> - 修复结束导航时的残留报错，恢复单点导航到达完成自动关闭、手动标记完成自动收卡与停止导航清线
-> - 统一宝箱卡片打开/刷新入口，修复存档同步或导航操作后宝箱卡片变「未知分类」与坐标错位；补齐大世界宝箱连续收集，并将动态就近切换调整为 25m 防抖 + 30m 贴近防抢切
-
-- **自动切层重构（`app/js/live.js`）**：取消手动切层长期硬锁定，未定位/已关自动切层/点回本层均不写锁；手动切看别层时记录当前位置，角色 3D 位移 `≥2.5m` 或跨层即刻恢复自动切层；`renderLayer()` 始终返回玩家真实所在层 `pos.layer`。
-- **导航关闭与宝箱卡片收口（`app/js/live.js` / `app/js/app.js` / `app/js/explore-auto.js`）**：修复 `clearNav()` 调用已删除函数 `drawGuide()` 导致的异常中断；收口 `refreshOpenCard` / `showCard` / `showCardById` / 按钮重绘 / 语言切换统一识别 `TOTK_CHESTS_OFFICIAL` 走 `openChestDetail`；`explore-auto.js` 接入三层大世界宝箱候选池，`SWITCH_HYST` 提至 `25m` 并新增 `NEAR_LOCK = 30m`。
-
----
-
-## TOTKnavi v4.0.0 — 全平台三线合一、原生无边框小地图浮窗、文件级增量更新与网络体验加固（2026-12-07）
-
-> **摘要（Release 正文用这几条 · TOTKnavi v4.0.0）**
-> - 全平台三线合一：自动识别 TotK-PC（内置 1.2.1/1.4.3 配置）、Ryujinx 与 Eden，全新双模式界面支持 4 套主题与界面缩放
-> - 新增游戏内原生无边框小地图浮窗（方/圆切换、热键显隐、鼠标穿透、不透明度）与主浏览器显示分类实时同步
-> - 新增文件级在线增量更新引擎与 MOD 存档结构自适配，定位与打开地图统一支持「优先本地 / 在线」地图源
-> - 修复 `/pos` 死锁并优化手机镜像：自动过滤 Clash TUN / 虚拟网卡、切热点自动刷新地址、修复更新弹窗溢出
-
-- **全平台统一架构**：合并 PC 重编译版与 Ryujinx / Eden 模拟器版为单一安装包，启动零动作按需拉起定位与存档；PC 版按 `progress.sav` 自动匹配内置 1.2.1 / 1.4.3 配置单，支持 MOD 存档只读结构自适配与背包防具同步。
-- **游戏内原生无边框小地图浮窗**：复用原生 `WS_POPUP` + WebView2 零白边窗口，支持方形/圆形切换、客户区原地锁定、全局热键（F8/F9/Alt+M）不抢焦点显隐、鼠标穿透与不透明度调节；新增 `/ui-prefs` 接口实时同步主浏览器探索分类、任务、材料与隐藏开关。
-- **网络、诊断与界面加固**：`core/main.go` 与 `diagnostics.go` 跳过 Clash TUN（`198.18.0.0/15`）、CGNAT（`100.64.0.0/10`）及常见虚拟网卡并优先选取真实 WLAN/以太网 IPv4，`/pos` 内每 20s 懒刷新 `lanURL`；回环自检显式绕过系统代理、上报补齐 `game/edition/emulator` 顶层字段；更新公告弹窗 `.ver-ul` 补齐内部滚动防溢出，反馈按钮新增 15s 冷却提示；同步更新包内 `README.txt` 与 `TROUBLESHOOTING.md`。
-
----
-
-## TOTKMAP V3.0.4 — 大世界宝箱分类与解法提示、卡片规范重构及宝箱↔装备双向联动（2026-12-06）
-
-> **摘要（Release 正文用这几条 · TOTKmap V3.0.4）**
-> - 从官方 ROMFS 提取 412 个特殊宝箱的获取类型与解法提示（含狗狗宝箱、任务/主线触发、战斗解锁、埋地/冰封/藤蔓/淤泥/沙堆障碍及 3 处易错过提醒）
-> - 规范重构宝箱详情卡片：去除重复描述与 GUID 噪音，位置行清晰区分「露天可见」与「洞窟 / 水井内」
-> - 清理 5 条误绑/孤儿映射并将 193 个宝箱装备标点坐标对齐至官方宝箱位置，支持宝箱 ↔ 装备卡片双向跳转与完成态双向同步
-
-- 新增可复现提取脚本 `tools/build_chest_trigger.py` 与前端轻量查表 `app/data/chest_trigger.js`（22.1 KB），按四类规范（狗狗 6 / 任务剧情 32 / 战斗解锁 180 / 埋藏障碍 194）覆盖 412 个特殊宝箱并全量接入中英文 i18n。
-- 清理 `explore_save_map.js` 中 1 条孤儿及 4 条海拉鲁城堡红月地面刷新腐朽武器误绑，将剩余 193 对宝箱装备标点坐标对齐至 ROMFS 精确 3D 坐标（`maxDist = 0m`）；`app.js` 新增双向完成态联动与极简双向跳转（`防具/装备 ↗` ↔ `宝箱 ↗`）。
-
----
-
-> 更早版本记录已按日期无损归档至 [docs/changelog/CHANGELOG-2026-11-26至12-06.md](docs/changelog/CHANGELOG-2026-11-26至12-06.md)（`V2.9.2` ~ `V3.0.3` / `TOTKnavi v4.0.0-rc1` ~ `v4.0.0-rc3`）、[docs/changelog/CHANGELOG-2026-11-20至24.md](docs/changelog/CHANGELOG-2026-11-20至24.md)（`V2.8.7` ~ `V2.9.1` / `TOTKNavi v3.3.3` ~ `v3.3.4`）、[docs/changelog/CHANGELOG-2026-11-19.md](docs/changelog/CHANGELOG-2026-11-19.md)（`V2.8.5` ~ `V2.8.6`）与 [docs/changelog/CHANGELOG-2026-09至11-11.md](docs/changelog/CHANGELOG-2026-09至11-11.md)（`V1.7.0` ~ `V2.8.3` / `TOTKNavi v1.0.0` ~ `v3.1.2`）。
+> 更早版本记录已按日期无损归档至 [docs/changelog/CHANGELOG-2026-12-06至16.md](docs/changelog/CHANGELOG-2026-12-06至16.md)（`V3.0.4` ~ `V3.1.2` / `TOTKnavi v4.0.0` ~ `v4.1.0`）、[docs/changelog/CHANGELOG-2026-11-26至12-06.md](docs/changelog/CHANGELOG-2026-11-26至12-06.md)（`V2.9.2` ~ `V3.0.3` / `TOTKnavi v4.0.0-rc1` ~ `v4.0.0-rc3`）、[docs/changelog/CHANGELOG-2026-11-20至24.md](docs/changelog/CHANGELOG-2026-11-20至24.md)（`V2.8.7` ~ `V2.9.1` / `TOTKNavi v3.3.3` ~ `v3.3.4`）、[docs/changelog/CHANGELOG-2026-11-19.md](docs/changelog/CHANGELOG-2026-11-19.md)（`V2.8.5` ~ `V2.8.6`）与 [docs/changelog/CHANGELOG-2026-09至11-11.md](docs/changelog/CHANGELOG-2026-09至11-11.md)（`V1.7.0` ~ `V2.8.3` / `TOTKNavi v1.0.0` ~ `v3.1.2`）。

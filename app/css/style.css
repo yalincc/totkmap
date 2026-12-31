@@ -73,7 +73,7 @@ html, body {
 #zoomControls button:active { transform: scale(.94); }
 @media (max-width: 720px) {
   #zoomControls { top: auto; right: 10px; bottom: calc(56px + env(safe-area-inset-bottom, 0px)); gap: 5px; z-index: 900; }
-  #zoomControls button { width: 34px; height: 34px; }
+  #zoomControls button { width: 40px; height: 40px; font-size: 16px; }
   body[data-mob-zoom="top-right"] #zoomControls { top: 10px; bottom: auto; }
   body[data-mob-hide-mirror="1"] #btnMirror { display: none !important; }
 }
@@ -371,7 +371,7 @@ html, body {
   max-width: calc(100vw - 32px);
   max-height: 82vh;
   overflow-y: auto;
-  z-index: 1250;
+  z-index: 1520;
   background: rgba(18,22,28,.98);
   border: 1px solid rgba(255,255,255,.14);
   border-radius: 12px;
@@ -985,6 +985,13 @@ html[lang="en"] .progress-section.collapsed .progress-more::after { content: 'Ex
 .btn.primary:hover { background: #f5d494; }
 .btn.primary.done { background: #3aa76d; color: #fff; font-weight: 400; }
 .btn.primary.done:hover { background: #45bd7c; }
+.btn.act {
+  background: rgba(201,162,39,.14);
+  color: #eac27e;
+  border: 1px solid rgba(201,162,39,.50);
+  font-weight: 600;
+}
+.btn.act:hover { background: rgba(201,162,39,.24); border-color: #eac27e; }
 .btn.ghost {
   background: rgba(255,255,255,.08);
   color: #c8cfd8;
@@ -1027,7 +1034,7 @@ html[lang="en"] .progress-section.collapsed .progress-more::after { content: 'Ex
 .modal {
   position: absolute;
   inset: 0;
-  z-index: 800;
+  z-index: 1480;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1071,7 +1078,11 @@ html[lang="en"] .progress-section.collapsed .progress-more::after { content: 'Ex
   padding: 9px 18px;
   font-size: 13px;
   box-shadow: 0 6px 20px rgba(0,0,0,.5);
-  white-space: nowrap;
+  max-width: calc(100vw - 32px);
+  white-space: normal;
+  text-align: center;
+  line-height: 1.4;
+  word-break: break-word;
   transition: opacity .25s;
 }
 .toast b { color: #eac27e; }
@@ -1107,8 +1118,41 @@ html[lang="en"] .progress-section.collapsed .progress-more::after { content: 'Ex
   .panel.collapsed + .panel-toggle { left: 0; }
   .bottom-bar { left: 0; padding: 0 8px env(safe-area-inset-bottom, 0px); gap: 6px; }
   .bar-btn { min-width: 0; padding: 4px 10px; font-size: 12px; }
+  .cat-item { min-height: 30px; height: auto; padding-top: 3px; padding-bottom: 3px; }
   .cat-item .cat-name { max-width: 104px; }
   .progress-list { max-height: 36vh; overflow-y: auto; }
+}
+
+/* 移动端收起侧栏后的快捷搜索按钮 */
+.mob-search-btn { display: none; }
+@media (max-width: 720px) {
+  .mob-search-btn.mob-visible {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: fixed;
+    left: 34px;
+    top: 14px;
+    width: 38px;
+    height: 38px;
+    z-index: 951;
+    border-radius: 10px;
+    background: rgba(20,22,26,.92);
+    border: 1px solid rgba(255,255,255,.16);
+    color: #eac27e;
+    font-size: 16px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,.45);
+  }
+}
+
+/* 底栏快捷语言切换胶囊 */
+.bar-btn.bar-lang {
+  min-width: 38px;
+  padding: 4px 8px;
+  font-weight: 600;
+  color: #eac27e;
+  border-color: rgba(234,194,126,.35);
 }
 
 @media (max-width: 420px) {
@@ -2336,7 +2380,7 @@ html[lang="en"] .tk-copy {
 }
 .tk-pick-row.done .tk-pick-name { color: #7dffa0; }
 /* 手机端：行高抬到 44px 满足触控标准（UI-MANUAL §6.3） */
-@media (max-width: 640px) {
+@media (max-width: 720px) {
   .tk-pick-row { min-height: 44px; font-size: 14px; }
   .tk-pick { max-width: min(72vw, 280px); }
 }
@@ -2639,7 +2683,7 @@ path.area-cave-poly {
 
 /* ============ 更多高级设置弹窗（移植自 BOTWmap v1.8.0 + 显示参数调试） ============ */
 .adv-overlay {
-  position: fixed; inset: 0; z-index: 1200;
+  position: fixed; inset: 0; z-index: 1500;
   background: rgba(6, 10, 8, .72);
   backdrop-filter: blur(4px);
   display: flex; align-items: center; justify-content: center;
@@ -2902,7 +2946,7 @@ path.area-cave-poly {
 }
 .wxp-mtips b { color: #f5d88e; }
 
-@media (max-width: 600px) {
+@media (max-width: 720px) {
   .adv-overlay { padding: 8px; }
   .adv-dialog { width: 100%; max-width: 100vw; max-height: 86vh; max-height: 86dvh; border-radius: 10px; }
   .adv-head, .adv-foot { padding: 10px 12px; }

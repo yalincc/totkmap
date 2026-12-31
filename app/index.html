@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>塞尔达传说：王国之泪 · 互动地图</title>
-<link rel="stylesheet" href="css/style.css?v=269">
+<link rel="stylesheet" href="css/style.css?v=270">
 <link rel="stylesheet" href="voice-memories/vm-style.css?v=5">
 <style>
 .panel-head-row { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; width: 100%; height: auto !important; min-height: 0; padding: 2px 0 4px; }
@@ -36,7 +36,7 @@
 
 <!-- 手机镜像面板（V2.4.0）：同一 WiFi 下扫码/复制链接，手机打开同源地图（BOTW V1.5.0 同款） -->
 <div id="mirrorPanel" class="hidden">
-  <button id="mirrorClose" type="button" class="mp-close" title="关闭" data-i18n-title="common.close">×</button>
+  <button id="mirrorClose" type="button" class="mp-close" title="关闭" aria-label="关闭" data-i18n-title="common.close" data-i18n-aria="common.close">×</button>
   <div class="mp-head" data-i18n="mirror.head">📱 手机镜像 · 同一 WiFi</div>
   <div class="mp-qr"><img id="mirrorQr" alt="手机镜像二维码" data-i18n-alt="mirror.qrAlt" src="" draggable="false"></div>
   <div class="mp-url-wrap">
@@ -59,8 +59,8 @@
         <p class="brand-sub" data-i18n="app.subtitle">分类显示，同步进度，实时导航</p>
       </div>
       <nav class="site-links" aria-label="姊妹站">
-        <a href="https://botw.yalin.site" target="_blank" rel="noopener">旷野之息 ↗</a>
-        <a href="https://wiki.yalin.site" target="_blank" rel="noopener">Wiki图鉴 ↗</a>
+        <a href="https://botw.yalin.site" target="_blank" rel="noopener" data-i18n="link.botw">旷野之息 ↗</a>
+        <a href="https://wiki.yalin.site" target="_blank" rel="noopener" data-i18n="link.wiki">Wiki图鉴 ↗</a>
       </nav>
     </div>
     <div class="layer-switch" id="layerSwitch">
@@ -86,9 +86,9 @@
   <div id="explorePane">
     <!-- 图层工具栏（全选/清空 + 图层计数） -->
     <div class="layer-toolbar">
-      <button id="ltAll" type="button" class="lt-btn" data-i18n="btn.selectAll">全选图层</button>
-      <button id="ltClear" type="button" class="lt-btn" data-i18n="btn.clearAll">清空图层</button>
-      <span id="layerCount" class="lt-count">0/0 图层</span>
+      <button id="ltAll" type="button" class="lt-btn" data-i18n="btn.selectAll">全选分类</button>
+      <button id="ltClear" type="button" class="lt-btn" data-i18n="btn.clearAll">清空分类</button>
+      <span id="layerCount" class="lt-count">0/0 分类</span>
     </div>
 
     <!-- 分类分组列表（龙的轨迹作为「位置」大组末尾的小分类，见 catalogs.js id 229/230/231） -->
@@ -137,13 +137,14 @@
   </div>
 
   <footer class="side-foot">
-    <p class="foot-version">TOTKMAP V3.2.3 © 2026 yalincc</p>
+    <p class="foot-version">TOTKMAP V3.2.4 © 2026 yalincc</p>
     <p>GitHub <a href="https://github.com/yalincc/totkmap" target="_blank" rel="noopener">https://github.com/yalincc/totkmap</a></p>
   </footer>
 </aside>
 
-<!-- 面板收起把手 -->
+<!-- 面板收起把手 + 移动端快捷搜索按钮 -->
 <button id="panelToggle" data-i18n-title="common.toggleCollapse" class="panel-toggle" title="收起/展开面板">«</button>
+<button id="mobSearchBtn" type="button" class="mob-search-btn" title="搜索" aria-label="搜索" data-i18n-title="search.title" data-i18n-aria="search.title">🔍</button>
 
 <!-- ============ 详情卡片（点击标点/材料弹出，参考 BOTWmap 信息卡） ============ -->
 <section id="detail" class="detail hidden">
@@ -151,9 +152,9 @@
     <div class="card-head" id="detailHead">
       <span class="chip" id="detailChip"></span>
       <span class="ec-head-acts">
-        <a id="detailCompLink" class="card-wiki-link" style="display:none" target="_blank" rel="noopener">图鉴 ↗</a>
+        <a id="detailCompLink" class="card-wiki-link" style="display:none" target="_blank" rel="noopener" data-i18n="card.wikiLink">图鉴 ↗</a>
         <button type="button" class="ec-expand-btn mob-only" id="detailExpand" title="展开/收起" aria-label="展开/收起" data-i18n-title="ui.expandCollapse" data-i18n-aria="ui.expandCollapse">⤢</button>
-        <button class="detail-close" id="detailClose">×</button>
+        <button class="detail-close" id="detailClose" title="关闭" aria-label="关闭" data-i18n-title="common.close" data-i18n-aria="common.close">×</button>
       </span>
     </div>
     <div class="detail-scroll">
@@ -190,7 +191,7 @@
         <button type="button" class="ec-nav" id="ecPrev" style="display:none" title="上一个" data-i18n-title="ui.prev">‹</button>
         <button type="button" class="ec-nav" id="ecNext" style="display:none" title="下一个" data-i18n-title="ui.next">›</button>
         <button type="button" class="ec-expand-btn mob-only" id="ecExpand" title="展开/收起" aria-label="展开/收起" data-i18n-title="ui.expandCollapse" data-i18n-aria="ui.expandCollapse">⤢</button>
-        <button type="button" class="detail-close" id="ecClose">×</button>
+        <button type="button" class="detail-close" id="ecClose" title="关闭" aria-label="关闭" data-i18n-title="common.close" data-i18n-aria="common.close">×</button>
       </span>
     </div>
     <div class="ec-scroll">
@@ -274,6 +275,7 @@
   <button id="vmBottomBtn" class="bar-btn" data-i18n="bar.vm" data-i18n-title="bar.vmTip" title="Open Voice Memories settings">🎙 声之记忆</button>
   <button id="navBtn" data-i18n-title="bar.navTip" class="bar-btn" title="实时定位导航（需本地 TOTKNavi 服务）" data-i18n="bar.nav">🧭 导航</button>
   <button id="settingsBtn" data-i18n-title="bar.settingsTip" class="bar-btn" title="显示设置（图标大小 / 定位点样式 / 完成标记）" data-i18n="bar.settings">⚙ 设置</button>
+  <button id="langQuickBtn" type="button" class="bar-btn bar-lang" title="Switch Language / 切换语言" aria-label="Switch Language / 切换语言">EN</button>
 </div>
 
 <!-- ============ 显示设置面板（单页：语言 / 标点大小 / 完成标记 / 移动轨迹） ============ -->
@@ -281,7 +283,7 @@
 <div id="settingsModal" class="set-pop hidden">
   <div class="card-head" id="setHead">
     <span class="chip" data-i18n="settings.title">显示设置</span>
-    <button id="setClose" data-i18n-title="settings.closeDragTip" class="detail-close" title="关闭（可按住标题栏拖动）">×</button>
+    <button id="setClose" data-i18n-title="settings.closeDragTip" data-i18n-aria="common.close" aria-label="关闭" class="detail-close" title="关闭（可按住标题栏拖动）">×</button>
   </div>
 
   <div id="setTabDisplay">
@@ -404,8 +406,8 @@
       </div>
       <div class="set-mp-btns">
         <button type="button" class="set-pill" id="setMpNew" data-i18n="settings.mpNew">新建</button>
-        <button type="button" class="set-pill" id="setMpClear" data-i18n="settings.mpClear">清空</button>
-        <button type="button" class="set-pill" id="setMpDel" data-i18n="settings.mpDel">删除</button>
+        <button type="button" class="set-pill danger" id="setMpClear" data-i18n="settings.mpClear">清空</button>
+        <button type="button" class="set-pill danger" id="setMpDel" data-i18n="settings.mpDel">删除</button>
         <button type="button" class="set-pill" id="setMpExport" data-i18n="settings.mpExport">导出</button>
         <button type="button" class="set-pill" id="setMpImport" data-i18n="settings.mpImport">导入</button>
         <input type="file" id="setMpImportFile" accept=".json" hidden>
@@ -423,7 +425,7 @@
 <div id="vmSettingsModal" class="set-pop hidden">
   <div class="card-head" id="vmSetHead">
     <span class="chip" data-i18n="vmSettings.title">声之记忆设置</span>
-    <button id="vmSetClose" data-i18n-title="settings.closeDragTip" class="detail-close" title="关闭（可按住标题栏拖动）">×</button>
+    <button id="vmSetClose" data-i18n-title="settings.closeDragTip" data-i18n-aria="common.close" aria-label="关闭" class="detail-close" title="关闭（可按住标题栏拖动）">×</button>
   </div>
   <div id="vmSettingsBody"></div>
 </div>
@@ -431,7 +433,7 @@
 <style id="settings-css">
   /* V2.5.0 v4：设置卡片（detail-card 同款），位置由 JS 锚定到「设置」按钮上方，标题栏可拖动 */
   #settingsModal.set-pop {
-    position: fixed; z-index: 500; width: 320px; box-sizing: border-box;
+    position: fixed; z-index: 1120; width: 320px; box-sizing: border-box;
     max-height: calc(100vh - 70px); overflow-y: auto;
     background: rgba(20,22,26,.97); border: 1px solid rgba(255,255,255,.13);
     border-radius: 12px; box-shadow: 0 10px 34px rgba(0,0,0,.55);
@@ -440,7 +442,7 @@
   #settingsModal .card-head { margin-bottom: 0; }
   /* 声之记忆独立面板：比设置卡片窄，贴合内容（内容最长行约 225px + 左右 padding 28px） */
   #vmSettingsModal.set-pop {
-    position: fixed; z-index: 500; width: 256px; box-sizing: border-box;
+    position: fixed; z-index: 1120; width: 256px; box-sizing: border-box;
     max-height: calc(100vh - 70px); overflow-y: auto;
     background: rgba(20,22,26,.97); border: 1px solid rgba(255,255,255,.13);
     border-radius: 12px; box-shadow: 0 10px 34px rgba(0,0,0,.55);
@@ -456,7 +458,7 @@
       width: min(var(--mob-pop-vw, 82vw), 300px) !important;
       bottom: 52px !important;
       top: auto !important;
-      z-index: 1080 !important;
+      z-index: 1120 !important;
       max-height: calc(100vh - 68px);
     }
     #vmSettingsModal.set-pop {
@@ -600,26 +602,14 @@
   .set-mp-btns { display: flex; flex-wrap: nowrap; gap: 4px; }
   .set-mp-btns .set-pill { flex: 1; text-align: center; padding: 3px 4px; white-space: nowrap; }
   .set-mp-btns .set-pill:disabled { opacity: .38; cursor: not-allowed; }
+  .set-mp-btns .set-pill.danger { color: #f8a4a4; border-color: rgba(248,113,113,.32); background: rgba(127,29,29,.22); margin-left: 2px; }
+  .set-mp-btns .set-pill.danger:hover:not(:disabled) { border-color: #f87171; background: rgba(153,27,27,.42); color: #fecaca; }
 </style>
-
-<!-- 自定义标点表单 -->
-<div id="addMarkerModal" class="modal hidden">
-  <div class="modal-card">
-    <h3 data-i18n="pin.addTitle">新增标点</h3>
-    <input id="amName" type="text" placeholder="标点名称" maxlength="40" data-i18n-placeholder="pin.namePlaceholder">
-    <input id="amDesc" type="text" placeholder="备注（可选）" maxlength="100" data-i18n-placeholder="pin.descPlaceholder">
-    <div class="modal-actions">
-      <button id="amSave" class="btn primary" data-i18n="pin.save">保存</button>
-      <button id="amCancel" class="btn ghost" data-i18n="pin.cancel">取消</button>
-    </div>
-    <p class="modal-tip" data-i18n="pin.tip">在地图上点击空白处即可放置标点</p>
-  </div>
-</div>
 
 <!-- ============ 帮助弹窗（同步存档 · 帮助） ============ -->
 <div id="helpBox" class="help-box hidden">
   <h3><span data-i18n="help.title">同步存档 · 帮助</span>
-    <button id="hbClose" data-i18n-title="common.close" class="help-close" title="关闭">×</button>
+    <button id="hbClose" data-i18n-title="common.close" data-i18n-aria="common.close" aria-label="关闭" class="help-close" title="关闭">×</button>
   </h3>
   <!-- 2026-10-28 重写：内容从"技术说明书"压成 5 段用户视角说明，整块走 data-i18n-html，
        以后改文案只改 data/i18n/{zh,en}.js 的 help.* 一处，不用碰本文件 -->
@@ -634,26 +624,26 @@
 <!-- ============ 地底洁净武器刷新与SL机制说明弹窗 ============ -->
 <div id="shadowWeaponHelpBox" class="help-box hidden">
   <h3><span data-i18n="swHelp.title">地底洁净武器（✨）刷新与刷取秘籍</span>
-    <button id="swHelpClose" data-i18n-title="common.close" class="help-close" title="关闭">×</button>
+    <button id="swHelpClose" data-i18n-title="common.close" data-i18n-aria="common.close" aria-label="关闭" class="help-close" title="关闭">×</button>
   </h3>
   <div data-i18n-html="swHelp.content"></div>
 </div>
 
 <!-- ============ 版本更新公告弹窗 ============ -->
 <div id="changelogBox" class="help-box hidden" role="dialog" aria-modal="true" aria-labelledby="clTitle">
-  <h3><span id="clTitle">🎉 版本更新公告</span>
-    <button id="clClose" class="help-close" data-i18n-title="common.close" title="关闭">×</button>
+  <h3><span id="clTitle" data-i18n="changelog.title">🎉 版本更新公告</span>
+    <button id="clClose" class="help-close" data-i18n-title="common.close" data-i18n-aria="common.close" aria-label="关闭" title="关闭">×</button>
   </h3>
   <div id="changelogBody"></div>
   <div class="cl-foot">
-    <button type="button" id="clAck" class="btn primary">我知道了</button>
+    <button type="button" id="clAck" class="btn primary" data-i18n="changelog.ack">我知道了</button>
   </div>
 </div>
 
 <!-- ============ 问题反馈与交流群弹窗 ============ -->
 <div id="feedbackBox" class="help-box fb-box hidden" role="dialog" aria-modal="true" aria-labelledby="fbTitle">
   <h3><span id="fbTitle" data-i18n="feedback.title">📥 下载与反馈</span>
-    <button id="fbClose" class="help-close" data-i18n-title="common.close" title="关闭">×</button>
+    <button id="fbClose" class="help-close" data-i18n-title="common.close" data-i18n-aria="common.close" aria-label="关闭" title="关闭">×</button>
   </h3>
   <div class="fb-body">
     <div class="fb-dl-card">
@@ -708,15 +698,15 @@
 
 <div id="toast" class="toast hidden"></div>
 
-<script src="data/i18n/names_en.js?v=2"></script>
+<script src="data/i18n/names_en.js?v=3"></script>
 <script src="data/i18n/markers_en.js?v=1"></script>
 <script src="data/i18n/armors_desc_en.js?v=1"></script>
 <script src="data/i18n/shrines_guide_en.js?v=1"></script>
 <script src="data/guides/shrines_guide.js?v=1"></script>
 <script src="data/guides/quests_guide.js?v=1"></script>
-<script src="data/i18n/zh.js?v=4"></script>
-<script src="data/i18n/en.js?v=2"></script>
-<script src="js/i18n.js?v=1"></script>
+<script src="data/i18n/zh.js?v=5"></script>
+<script src="data/i18n/en.js?v=3"></script>
+<script src="js/i18n.js?v=2"></script>
 <script src="js/adv-settings.js?v=6"></script>
 <script src="js/totk-map-engine.js?v=25"></script>
 <script src="vendor/murmurhash3js.min.js?v=1"></script>
@@ -758,8 +748,8 @@
 <script>window.TOTK_COMPENDIUM_URL = 'https://wiki.yalin.site';</script>
 <script src="js/save-parser.js?v=8"></script>
 <script src="js/card-layout.js?v=302"></script>
-<script src="data/changelog.js?v=32"></script>
-<script src="js/app.js?v=395"></script>
+<script src="data/changelog.js?v=33"></script>
+<script src="js/app.js?v=397"></script>
 <script src="voice/voice-custom.js?v=1"></script>
 <script src="voice/voice-nav.js?v=14"></script>
 <!-- 声之记忆（240 条）独立可插拔模块：独立文件夹与进度隔离，不进入左侧栏 -->
@@ -767,7 +757,7 @@
 <script src="voice-memories/vm-player.js?v=15"></script>
 <!-- 多点克洛格独立导航模块（搬运/飞圈圈/树桩/追小花），与单点导航解耦 -->
 <script src="js/korok-nav.js?v=291"></script>
-<script src="js/live.js?v=315"></script>
+<script src="js/live.js?v=316"></script>
 <!-- HUD 叠层同步：?hud=1 时切精简布局 + 接收 HUD 壳推来的显示配置 -->
 <script src="js/hud-sync.js?v=10"></script>
 <script src="js/explore-auto.js?v=203"></script>
@@ -784,7 +774,7 @@
 <!-- 四大神殿分层蓝图叠层（ROMFS 官方蓝图 + 38 宝箱 + 19 终端/锁 + 存档同步） -->
 <script src="data/dungeons.js?v=4"></script>
 <script src="js/dungeon-layer.js?v=6"></script>
-<script src="js/task/task-card.js?v=288"></script>
+<script src="js/task/task-card.js?v=289"></script>
 <script src="js/task/task-flow.js?v=275"></script>
 <!-- M6.5：防具面板 + 数据合并层。必须在 data/armors.js / data/armor-upgrade.js
      之后加载（ArmorData 依赖它们），且在 ArmorCard 之前。 -->

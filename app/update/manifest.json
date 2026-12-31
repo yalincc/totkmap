@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-31T13:06:56+0800",
+  "generated": "2026-12-31T16:17:39+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
     "version": "v4.2.0",
@@ -48,12 +48,12 @@
     "bytes": 21471200
   },
   "map": {
-    "version": "V3.2.3",
-    "build": "6457185e",
+    "version": "V3.2.4",
+    "build": "745d72fa",
     "notes": [
-      "新增浮空海拉鲁城堡 1F / B1F / B2F / B3F 四层内部蓝图与轮廓底图",
-      "支持基于 40 个官方三维盒（X / Z / 高度）的精确自动切层与防误触发",
-      "补齐 7 处主线检查点、23 个浮空宝箱、12 处火盆/爬梯/强敌机关及「幻影加侬」Boss 攻略卡"
+      "城堡与神殿标点接入分层展示，详情卡同步显示楼层",
+      "修复神殿 Boss、机关存档同步及多项地图交互问题",
+      "补齐英文模式与手机快捷搜索，优化按钮与弹窗遮挡"
     ],
     "files": [
       {
@@ -1988,8 +1988,8 @@
       },
       {
         "p": "css/style.css",
-        "h": "a968e9a7ad267fab8fa93cf747f8052463c982839d5f668a6a0a6468be5ca2d7",
-        "s": 98968
+        "h": "d8ce462c8ddab3e760d1412ccc8565e0afcd688fe9fd75583b45256baa911995",
+        "s": 100099
       },
       {
         "p": "data/area_cave.js",
@@ -2033,8 +2033,8 @@
       },
       {
         "p": "data/changelog.js",
-        "h": "bed1ddca79fd201fef01314fc4d7814bf5fb661b2152a742e6781cc18755cf74",
-        "s": 16740
+        "h": "8101ba776c298d7c2ca10a50b078b1850429665062406cea8b970fb9946f4f72",
+        "s": 17074
       },
       {
         "p": "data/chest_trigger.js",
@@ -2133,8 +2133,8 @@
       },
       {
         "p": "data/i18n/en.js",
-        "h": "5d87da20d6e747a3b4d1952604e176be7da3a4588142fd8fcf4479091a3c9455",
-        "s": 28054
+        "h": "d01c7d2e8c01373f7ff8c661b9c4c68116e703cefd371e158e356a5bf6ec7515",
+        "s": 31376
       },
       {
         "p": "data/i18n/markers_en.js",
@@ -2143,8 +2143,8 @@
       },
       {
         "p": "data/i18n/names_en.js",
-        "h": "b66c2b8944f004f8edebef15a034c389a0919b76a4d199f48ccdc0c581f57447",
-        "s": 138687
+        "h": "09917ce9dd02e6d9b5602db46759a147d12c743078ef0541b124b0f50ad9dbe5",
+        "s": 141288
       },
       {
         "p": "data/i18n/shrines_guide_en.js",
@@ -2153,8 +2153,8 @@
       },
       {
         "p": "data/i18n/zh.js",
-        "h": "98188f52ae303b43e1f2e028bfe766a4798f3cefab91ce00050764507f6289ac",
-        "s": 28716
+        "h": "5b5e72fe2f816c9f4f735cdbe90fbf3a788098310866a8c10db0a5e044ea4bdd",
+        "s": 32360
       },
       {
         "p": "data/korok_challenge_paths.js",
@@ -2258,18 +2258,18 @@
       },
       {
         "p": "index.html",
-        "h": "e077e24b102ead29e7c32be8dbfbbcc5614114a0aef7a8353ac42ebce1d4f7f9",
-        "s": 48807
+        "h": "a3a837d31c2bc311689befdd009d8f64b334caac747e8e99372f6389cd2d851b",
+        "s": 49441
       },
       {
         "p": "js/adv-settings.js",
-        "h": "34bc897b9af2658b736c222a8186dcc5e7f92e1116e8e2f51d42f545d2ae88a9",
-        "s": 47568
+        "h": "94b11f29bc7e0b876ba302e4ab80d2032a1829da464792ba431e0e44f5fa733f",
+        "s": 47570
       },
       {
         "p": "js/app.js",
-        "h": "98e01b4ad22a59f130ed6781eb4e2dcb12e755ad766b497e9925f27052a91017",
-        "s": 283518
+        "h": "e754dabba03ba1b0ca23fa4ad0c9bcc0d49911d9f844c0c584adc92f1d23ab2d",
+        "s": 289289
       },
       {
         "p": "js/armor/armor-enhance.js",
@@ -2293,13 +2293,13 @@
       },
       {
         "p": "js/dungeon-layer.js",
-        "h": "f8a8f92ba5ce7f68ce46cb7826c6bd2d0d077969b258e87c89f2ddb399a03a03",
-        "s": 54855
+        "h": "fd2a8c724758c1112d6f61c5bfd9edb1b8589e7587e1a3a4b7c28a2f0553fae9",
+        "s": 64675
       },
       {
         "p": "js/explore-auto.js",
-        "h": "0c437ad0b6a5427c3a763acd1cdf9e804f3e99500bbb3485412a6d8919a6cabb",
-        "s": 12899
+        "h": "925c6da84679f8ca1bb1e68bbb06deeb8b13dd956543747825bcd650cd781fed",
+        "s": 12993
       },
       {
         "p": "js/hud-sync.js",
@@ -2308,8 +2308,8 @@
       },
       {
         "p": "js/i18n.js",
-        "h": "93c64fa2df08a1675bb4fcf9d22f42f7803da8121d9aed392321dd105eeebfd5",
-        "s": 16097
+        "h": "c8d515121da93f26819f7799235af8fb6cab924664ad62597373887d83c00c9e",
+        "s": 16893
       },
       {
         "p": "js/korok-layer.js",
@@ -2323,8 +2323,8 @@
       },
       {
         "p": "js/live.js",
-        "h": "2b0dc5b92a9c5e42a74f565815cf1c6121029cd33e1e0a2e455511675c9e3e2f",
-        "s": 64980
+        "h": "015a5ef9a113af7baef21ab8e44b55cba07d41526e7f57ba4e6934393383c809",
+        "s": 66898
       },
       {
         "p": "js/mat-auto.js",
@@ -2348,7 +2348,7 @@
       },
       {
         "p": "js/task/task-card.js",
-        "h": "da67a999e0232f874bc76736d16c96fdf0f53cb9b630775b1225f0141ce245c5",
+        "h": "3bbef11ea82ee173bbdf7c9f17b84947a3caec0443f48ae17d3134158542d119",
         "s": 99641
       },
       {
@@ -2373,8 +2373,8 @@
       },
       {
         "p": "js/totk-map-engine.js",
-        "h": "d1fc18e20f1588f845302026ac0bae5ccd68766775fb02835d6e9fe254377c0c",
-        "s": 74056
+        "h": "c2d202d2bd6cc89f9f7295d3a98ced7865a8e86c11736b5f5865dd11ababd0dd",
+        "s": 79811
       },
       {
         "p": "js/vendor/qrcode.min.js",
@@ -2388,8 +2388,8 @@
       },
       {
         "p": "save-edit/editor.html",
-        "h": "fd0ebe544b88032602c4b12b6c54c6bc5b943167cfac918d4081379fe730a4ba",
-        "s": 19458
+        "h": "114ec17a6935d78df2688228986683925a71071e954cc4392fda1c1a7dadc71e",
+        "s": 19494
       },
       {
         "p": "save-edit/save-edit.css",
@@ -2403,8 +2403,8 @@
       },
       {
         "p": "settings.html",
-        "h": "2423afa06b6ecd0a0a01b16892865f4609cd28d0cbfe82bea58953456b29419e",
-        "s": 25290
+        "h": "d1dd3cf8f8c63ebdc2957bcc65e8cb87e90394e1e339ae0f0c769d905a89928c",
+        "s": 25302
       },
       {
         "p": "sw.js",
@@ -5393,7 +5393,7 @@
       }
     ],
     "count": 1067,
-    "bytes": 41586763,
+    "bytes": 41622633,
     "filesUrl": "https://totk.yalin.site/",
     "urlMode": "path"
   },
