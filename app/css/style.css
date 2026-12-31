@@ -3136,15 +3136,17 @@ body.totk-mini-mode #detail .meta-row:has(#detailCoord) {
 .dgn-cs-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
 .dgn-cs-title { font-size: 12px; font-weight: 600; color: #eac27e; }
 .dgn-cs-jump {
-  padding: 4px 10px;
+  padding: 0;
   font-size: 11px;
   font-weight: 600;
-  color: #16120a;
-  background: #eac27e;
+  color: #eac27e;
+  background: transparent;
   border: none;
-  border-radius: 6px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
   cursor: pointer;
 }
+.dgn-cs-jump:hover { color: #fde68a; }
 .dgn-cs-stats { font-size: 11px; color: #9aa3b2; margin-bottom: 6px; }
 .dgn-cs-list { display: flex; flex-direction: column; gap: 4px; }
 .dgn-cs-item {
@@ -3211,6 +3213,7 @@ body.totk-mini-mode #detail .meta-row:has(#detailCoord) {
 }
 .dgn-fb-legend span { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
 .lg-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.lg-entrance { background: #fbbf24; }
 .lg-lock { background: #38bdf8; }
 .lg-warp { background: #2dd4bf; }
 .lg-main { background: #facc15; border-radius: 2px; transform: rotate(45deg); }
@@ -3227,10 +3230,17 @@ body.totk-mini-mode #detail .meta-row:has(#detailCoord) {
   background: rgba(13, 15, 18, 0.94);
   border: 1px solid rgba(234, 194, 126, 0.45);
   border-radius: 6px;
-  white-space: nowrap;
+  white-space: pre-line;
+  text-align: center;
+  line-height: 1.35;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
 }
 .dgn-tip[hidden] { display: none !important; }
+.dgn-tc-overlap { margin: 8px 0 6px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; flex-direction: column; gap: 4px; }
+.dgn-ov-title { font-size: 10px; color: #9aa3b2; }
+.dgn-ov-item { display: flex; justify-content: space-between; align-items: center; padding: 4px 8px; font-size: 11px; color: #dce2ec; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.09); border-radius: 6px; cursor: pointer; text-align: left; }
+.dgn-ov-item span { font-size: 10px; color: #eac27e; }
+.dgn-ov-item.active { border-color: #eac27e; background: rgba(234,194,126,0.14); color: #fde68a; }
 @media (max-width: 640px) {
   .dgn-floor-bar { right: 8px; padding: 6px 4px; gap: 3px; }
   .dgn-fb-btn, .dgn-fb-outline { min-width: 46px; padding: 5px 6px; font-size: 11px; }

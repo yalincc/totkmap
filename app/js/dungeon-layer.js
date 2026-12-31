@@ -10,7 +10,8 @@
 
   var LS_SAVE = 'totkmap_dgn_terms_save_v1';
   var LS_MANUAL = 'totkmap_dgn_terms_manual_v1';
-  var LS_OUTLINE = 'totkmap_dgn_outline_v1';
+  var LS_BLUEPRINT = 'totkmap_dgn_blueprint_v1';
+  var LS_ICONS = 'totkmap_dgn_icons_v1';
   var LS_OTHER_MODE = 'totkmap_dgn_other_mode_v1'; // 'dim' | 'hide'
 
   /* 统一图标尺寸（px），保证与大地图宝箱图标视觉体量一致 */
@@ -25,6 +26,7 @@
     lock_thunder: '',
     lock_done: '',
     warp: '',
+    entrance: '',
     main: '',
     boss: ''
   }, window.TOTK_DUNGEON_ICON_URLS || {});
@@ -32,7 +34,9 @@
   var imgCache = {};
   var activeDgn = null;
   var activeFloor = null;
-  var showOutline = (localStorage.getItem(LS_OUTLINE) !== '0');
+  var activeLinkBadges = []; // 当前层可点击跨层胶囊命中表 [{ x, y, w, h, targetFloor, tip }]
+  var showBlueprint = (localStorage.getItem(LS_BLUEPRINT) !== '0');
+  var showIcons = (localStorage.getItem(LS_ICONS) !== '0');
   var otherMode = (localStorage.getItem(LS_OTHER_MODE) === 'hide') ? 'hide' : 'dim';
   var saveTermDone = loadJson(LS_SAVE, {});
   var manualTermDone = loadJson(LS_MANUAL, {});
@@ -43,9 +47,7 @@
   var lastAutoBand = null;
 
   var floorBarEl = null;
-  var termCardEl = null;
   var tipEl = null;
-  var curTermInfo = null;
   var lastRenderSig = '';
   var attached = false;
 
@@ -59,6 +61,15 @@
     return !!(window.I18N && window.I18N.getLang && window.I18N.getLang() === 'en');
   }
 
+  /* 与游戏右下角小地图一致的纯数字三元组：X, Y, Z（Z = alt - 105） */
+  function formatCoord3D(it) {
+    if (!it) return '';
+    var gx = Math.round(it.x);
+    var gy = Math.round(-it.z);
+    var gh = (it.alt != null && !isNaN(it.alt)) ? Math.round(it.alt - 105) : null;
+    return gx + ', ' + gy + (gh != null ? (', ' + gh) : '');
+  }
+
   function getDungeonByMarker(markerId) {
     var id = Number(markerId);
     for (var i = 0; i < DUNGEONS.length; i++) if (DUNGEONS[i].markerId === id) return DUNGEONS[i];
@@ -69,6 +80,19 @@
     return null;
   }
   function isTermDone(flag) { return !!(saveTermDone[flag] || manualTermDone[flag]); }
+  function bossDoneFlag(d) {
+    var map = {
+      wind: 'SageOfRito',
+      fire: 'SageOfGoron',
+      water: 'SageOfZora',
+      thunder: 'SageOfGerudo'
+    };
+    return map[d && d.key] || '';
+  }
+  function isBossDone(d) {
+    var f = bossDoneFlag(d);
+    return !!(f && (saveTermDone[f] || manualTermDone[f]));
+  }
   function isChestDone(ch) {
     var st = window.TOTK && window.TOTK.state;
     return !!(st && st.done && ch && ch.id && st.done[ch.id]);
@@ -76,6 +100,126 @@
   function getFloorObj(d, key) {
     for (var i = 0; i < d.floors.length; i++) if (d.floors[i].key === key) return d.floors[i];
     return d.floors[0];
+  }
+
+  function floorRank(key) {
+    if (!key) return 0;
+    var m = /^B(\d+)F$/i.exec(key);
+    if (m) return -Number(m[1]);
+    var m2 = /^(\d+)F$/i.exec(key);
+    if (m2) return Number(m2[1]);
+    return 0;
+  }
+
+  /* 绘制跨层指示：
+   * - 火之神殿矿车轨道：画完整轨道折线 + 终点箭头（切层时首尾完美对接），跳转胶囊严格锚定在本层上车点（上行绿 / 下行橙） */
+  function drawFloorLinks(ctx, map, d) {
+    activeLinkBadges = [];
+    if (!d || !d.links || !d.links.length) return;
+    var view = map.view;
+    var en = isEn();
+    for (var i = 0; i < d.links.length; i++) {
+      var lk = d.links[i];
+      if (lk.from !== activeFloor && lk.to !== activeFloor) continue;
+      var isOut = (lk.from === activeFloor);
+      var targetFl = isOut ? lk.to : lk.from;
+      var goingUp = floorRank(targetFl) > floorRank(activeFloor);
+      var pts = lk.pts || [];
+      if (!pts.length) continue;
+
+      // 从「本层端」出发指向「另一层端」
+      var ordered = isOut ? pts : pts.slice().reverse();
+      var hereP = ordered[0];
+      var hx = view.x + hereP[0] * view.scale;
+      var hy = view.y + hereP[1] * view.scale;
+      var color = lk.kind === 'elevator'
+        ? '#c084fc'
+        : (goingUp ? '#34d399' : '#fb923c');
+
+      if (ordered.length >= 2) {
+        var lastP = ordered[ordered.length - 1];
+        var ex = view.x + lastP[0] * view.scale;
+        var ey = view.y + lastP[1] * view.scale;
+        if (Math.hypot(ex - hx, ey - hy) > 6) {
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2.6;
+          ctx.globalAlpha = 0.85;
+          ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          ctx.moveTo(hx, hy);
+          for (var pi = 1; pi < ordered.length; pi++) {
+            ctx.lineTo(view.x + ordered[pi][0] * view.scale, view.y + ordered[pi][1] * view.scale);
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+          var prevP = ordered[ordered.length - 2];
+          var px = view.x + prevP[0] * view.scale;
+          var py = view.y + prevP[1] * view.scale;
+          var ang = Math.atan2(ey - py, ex - px);
+          var ah = 7.5;
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.moveTo(ex, ey);
+          ctx.lineTo(ex - ah * Math.cos(ang - 0.55), ey - ah * Math.sin(ang - 0.55));
+          ctx.lineTo(ex - ah * Math.cos(ang + 0.55), ey - ah * Math.sin(ang + 0.55));
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+        // 本层上车点圆点
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(hx, hy, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = '#0d0f12';
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 可点击跳转胶囊严格放在「本层端点」旁边
+      var arrow = lk.kind === 'elevator' ? (goingUp ? '↑ ' : '↓ ') : (goingUp ? '↗ ' : '↙ ');
+      var badgeText = lk.kind === 'elevator'
+        ? (arrow + targetFl + (en ? ' Lift' : ' 电梯'))
+        : (arrow + targetFl);
+      var bx = hx;
+      var by = lk.kind === 'elevator' ? (hy + 26) : (hy - 16);
+      ctx.save();
+      ctx.font = 'bold 10px "PingFang SC","Microsoft YaHei",system-ui,sans-serif';
+      var tw = ctx.measureText(badgeText).width;
+      var bw = tw + 10;
+      var bh = 17;
+      var rx = bx - bw / 2, ry = by - bh / 2;
+      ctx.fillStyle = 'rgba(13, 15, 18, 0.92)';
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(rx, ry, bw, bh, 8) : ctx.rect(rx, ry, bw, bh);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = color;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(badgeText, bx, by + 0.5);
+      ctx.restore();
+
+      var kindZh = goingUp ? '上行轨道' : '下行轨道';
+      var kindEn = goingUp ? 'Rail Up' : 'Rail Down';
+      var tip = en
+        ? (kindEn + ': ' + activeFloor + ' → ' + targetFl + ' (click to switch)')
+        : (kindZh + '：' + activeFloor + ' → ' + targetFl + '（点击切层）');
+      activeLinkBadges.push({ x: bx, y: by, w: bw, h: bh, targetFloor: targetFl, tip: tip });
+    }
+  }
+
+  function hitTestLinkBadge(cx, cy) {
+    for (var i = activeLinkBadges.length - 1; i >= 0; i--) {
+      var b = activeLinkBadges[i];
+      if (Math.abs(cx - b.x) <= b.w / 2 + 2 && Math.abs(cy - b.y) <= b.h / 2 + 2) return b;
+    }
+    return null;
   }
 
   function getImage(url, onLoad) {
@@ -98,12 +242,40 @@
   }
 
   /* 供 totk-map-engine.js _renderIcons 调用：
+   * 进入神殿内部地图（分层或标点任一开启）时隐藏外层神殿大图标，避免遮挡内部地名与标点 */
+  function shouldHideMarker(m) {
+    if (!activeDgn || (!showBlueprint && !showIcons) || !m || m.id == null) return false;
+    return Number(m.id) === activeDgn.markerId;
+  }
+
+  /* 供 totk-map-engine.js _renderIcons 调用：
    * - 未进入神殿蓝图时返回 null（大地图全景所有宝箱照常显示）
    * - 在神殿蓝图内：本层返回 'show'，其他层返回 'dim' 或 'hide' */
   function getChestRenderState(m) {
-    if (!activeDgn || !m || !m.dungeon) return null;
+    if (!activeDgn || !showBlueprint || !m || !m.dungeon) return null;
     if (m.dungeon !== activeDgn.key) return null;
     return (m.floor === activeFloor) ? 'show' : otherMode;
+  }
+
+  /* 供 totk-map-engine.js _drawAreaLabels 调用（与宝箱同构）：
+   * - 未进入神殿蓝图或关闭蓝图开关时返回 null（大地图/顶视图保持现状）
+   * - 在神殿蓝图内命中房间（优先按名称，兜底按坐标以兼容英文模式）：本层返回 'show'，其他层返回 'dim' 或 'hide' */
+  function getAreaRenderState(a) {
+    if (!activeDgn || !showBlueprint || !a) return null;
+    var fl = null;
+    if (a.name && activeDgn.roomFloors && activeDgn.roomFloors[a.name]) {
+      fl = activeDgn.roomFloors[a.name];
+    } else if (activeDgn.rooms && a.x != null && a.y != null) {
+      for (var i = 0; i < activeDgn.rooms.length; i++) {
+        var rm = activeDgn.rooms[i];
+        if (Math.abs(a.x - rm.z) <= 2 && Math.abs(a.y - rm.x) <= 2) {
+          fl = rm.floor;
+          break;
+        }
+      }
+    }
+    if (!fl) return null;
+    return (fl === activeFloor) ? 'show' : otherMode;
   }
 
   /* 判定当前地图视野是否落在某座神殿内 */
@@ -258,6 +430,102 @@
     });
   }
 
+  function drawEntranceIcon(ctx, x, y, size, dirDeg) {
+    var r = size / 2;
+    drawCustomOrFallback(ctx, CUSTOM_ICON_URLS.entrance, x, y, size, function (c) {
+      c.save();
+      c.translate(x, y);
+      // 暖金/琥珀圆底盘（与蓝锁、青传、红Boss高对比区分）
+      c.beginPath();
+      c.arc(0, 0, r - 0.5, 0, Math.PI * 2);
+      c.fillStyle = '#3b2406';
+      c.fill();
+      c.lineWidth = Math.max(1.8, size * 0.085);
+      c.strokeStyle = '#fbbf24';
+      c.stroke();
+
+      // 拱形门洞
+      var w = r * 0.72, h = r * 0.88;
+      c.strokeStyle = '#fef3c7';
+      c.lineWidth = Math.max(1.4, size * 0.068);
+      c.beginPath();
+      c.moveTo(-w * 0.5, h * 0.42);
+      c.lineTo(-w * 0.5, -h * 0.06);
+      c.arc(0, -h * 0.06, w * 0.5, Math.PI, 0, false);
+      c.lineTo(w * 0.5, h * 0.42);
+      c.stroke();
+
+      // 进入方向小箭头（位于外圈朝向侧）
+      if (dirDeg != null) {
+        c.save();
+        c.rotate((dirDeg - 90) * Math.PI / 180);
+        c.fillStyle = '#fde68a';
+        c.beginPath();
+        c.moveTo(r + 4.5, 0);
+        c.lineTo(r - 2, -3.8);
+        c.lineTo(r - 2, 3.8);
+        c.closePath();
+        c.fill();
+        c.restore();
+      }
+      c.restore();
+    });
+  }
+
+  function drawPointLabel(ctx, x, y, text, fill, stroke, offsetY) {
+    if (!text) return;
+    ctx.save();
+    ctx.font = 'bold 11px "PingFang SC","Microsoft YaHei",system-ui,sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 3.2;
+    ctx.strokeStyle = stroke || 'rgba(13,15,18,0.92)';
+    ctx.fillStyle = fill || '#fff';
+    var ly = y + offsetY;
+    ctx.strokeText(text, x, ly);
+    ctx.fillText(text, x, ly);
+    ctx.restore();
+  }
+
+  function drawGateIcon(ctx, x, y, size, subKind) {
+    if (subKind === 'turntable') {
+      var cr = size * 0.48;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x, y, cr, 0, Math.PI * 2);
+      ctx.fillStyle = '#451a03';
+      ctx.fill();
+      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = '#fb923c';
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x, y, cr * 0.36, 0, Math.PI * 2);
+      ctx.fillStyle = '#fdba74';
+      ctx.fill();
+      ctx.restore();
+      return;
+    }
+    var r = size * 0.42;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(Math.PI / 4);
+    if (subKind === 'switch') {
+      ctx.fillStyle = '#451a03';
+      ctx.strokeStyle = '#fb923c';
+    } else if (subKind === 'lift') {
+      ctx.fillStyle = '#2e1065';
+      ctx.strokeStyle = '#c084fc';
+    } else {
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = '#94a3b8';
+    }
+    ctx.lineWidth = 1.6;
+    ctx.fillRect(-r, -r, r * 2, r * 2);
+    ctx.strokeRect(-r, -r, r * 2, r * 2);
+    ctx.restore();
+  }
+
   function drawBossIcon(ctx, x, y, size) {
     var r = size / 2;
     drawCustomOrFallback(ctx, CUSTOM_ICON_URLS.boss, x, y, size, function (c) {
@@ -284,11 +552,40 @@
     });
   }
 
+  /* 供 totk-map-engine.js _drawAreaLabels 避让神殿图标使用：
+   * 返回当前层神殿图标（入口 / 传送 / 主控 / Boss / 锁）的屏幕空间碰撞盒 */
+  function getIconBoxes(map) {
+    if (!activeDgn || !showIcons || !map || !map.view) return [];
+    var view = map.view;
+    var pts = getInteractivePoints(activeDgn);
+    var boxes = [];
+    for (var i = 0; i < pts.length; i++) {
+      var it = pts[i];
+      if (it.floor !== activeFloor) continue;
+      var sx = view.x + it.x * view.scale;
+      var sy = view.y + it.z * view.scale;
+      var hw = ICON_SIZE_ACTIVE / 2 + 4;
+      var hhTop = ICON_SIZE_ACTIVE / 2 + 4;
+      var hhBot = (it.kind === 'entrance' || it.kind === 'boss') ? (ICON_SIZE_ACTIVE / 2 + 18) : (ICON_SIZE_ACTIVE / 2 + 4);
+      boxes.push([sx - hw, sy - hhTop, sx + hw, sy + hhBot]);
+    }
+    return boxes;
+  }
+
   /* 收集当前神殿所有可交互点位（命中测试与悬停复用） */
   function getInteractivePoints(d) {
     var list = [];
     if (!d) return list;
     var en = isEn();
+    if (d.entrance) {
+      list.push({
+        kind: 'entrance', x: d.entrance.x, z: d.entrance.z, alt: d.entrance.alt, floor: d.entrance.floor,
+        dirDeg: d.entrance.dirDeg,
+        label: en ? (d.entrance.label_en || 'Entrance') : (d.entrance.label_zh || '入口'),
+        title: en ? (d.name_en + ' · Entrance') : (d.name_zh + ' · 出入口'),
+        hint: en ? (d.entrance.hint_en || 'Main entrance/exit of this temple.') : (d.entrance.hint_zh || '神殿主出入口位置。')
+      });
+    }
     if (d.warp) {
       list.push({
         kind: 'warp', x: d.warp.x, z: d.warp.z, alt: d.warp.alt, floor: d.warp.floor_est,
@@ -305,11 +602,23 @@
     }
     if (d.boss) {
       var bn = en ? (d.bossName_en || 'Temple Boss') : (d.bossName_zh || '神殿 Boss');
+      var bg = en ? (d.bossGuide_en || '') : (d.bossGuide_zh || '');
       list.push({
         kind: 'boss', x: d.boss.x, z: d.boss.z, alt: d.boss.alt, floor: d.boss.floor_est,
+        label: bn,
         title: bn,
-        hint: en ? ('Defeat ' + bn + ' to clear the temple and awaken the Sage.') : ('击败「' + bn + '」即可通关神殿并唤醒贤者力量。')
+        hint: bg || (en ? ('Defeat ' + bn + ' to clear the temple and awaken the Sage.') : ('击败「' + bn + '」即可通关神殿并唤醒贤者力量。'))
       });
+    }
+    if (d.gates && d.gates.length) {
+      for (var gi = 0; gi < d.gates.length; gi++) {
+        var g = d.gates[gi];
+        list.push({
+          kind: 'gate', subKind: g.kind || 'gate', x: g.x, z: g.z, alt: g.alt, floor: g.floor,
+          title: en ? g.title_en : g.title_zh,
+          hint: en ? g.hint_en : g.hint_zh
+        });
+      }
     }
     for (var i = 0; i < d.terminals.length; i++) {
       var t = d.terminals[i];
@@ -345,6 +654,8 @@
       updateFloorBar();
     }
 
+    if (!showBlueprint) return;
+
     var view = map.view;
     var sx = view.x + d.cx * view.scale;
     var sy = view.y + d.cz * view.scale;
@@ -357,7 +668,7 @@
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
 
-    if (showOutline && d.outlineImg) {
+    if (otherMode === 'dim' && d.outlineImg) {
       var oImg = getImage(d.outlineImg, invalidateMap);
       if (oImg) {
         ctx.globalAlpha = 0.28;
@@ -376,9 +687,10 @@
   }
 
   function drawOverlay(ctx, map) {
-    if (!activeDgn) return;
+    if (!activeDgn || !showIcons) { activeLinkBadges = []; return; }
     var d = activeDgn;
     var view = map.view;
+    drawFloorLinks(ctx, map, d);
     var pts = getInteractivePoints(d);
 
     // 先画非当前层（淡显），再画当前层（高亮置于最上）
@@ -394,11 +706,35 @@
         var sy = view.y + it.z * view.scale;
         var sz = onFl ? ICON_SIZE_ACTIVE : ICON_SIZE_DIM;
         ctx.save();
-        ctx.globalAlpha = onFl ? 1.0 : 0.26;
-        if (it.kind === 'warp') drawWarpIcon(ctx, sx, sy, sz);
-        else if (it.kind === 'main') drawMainIcon(ctx, sx, sy, sz);
-        else if (it.kind === 'boss') drawBossIcon(ctx, sx, sy, sz);
-        else drawLockIcon(ctx, sx, sy, sz, d.key, it.term.no, isTermDone(it.term.flag));
+        ctx.globalAlpha = onFl ? 1.0 : 0.28;
+        if (it.kind === 'entrance') {
+          drawEntranceIcon(ctx, sx, sy, sz, it.dirDeg);
+          drawPointLabel(ctx, sx, sy, it.label, '#fde68a', 'rgba(28,16,4,0.94)', sz / 2 + 3);
+        } else if (it.kind === 'warp') {
+          drawWarpIcon(ctx, sx, sy, sz);
+        } else if (it.kind === 'main') {
+          drawMainIcon(ctx, sx, sy, sz);
+        } else if (it.kind === 'boss') {
+          drawBossIcon(ctx, sx, sy, sz);
+          if (isBossDone(d)) {
+            ctx.save();
+            ctx.beginPath(); ctx.arc(sx + sz * 0.34, sy - sz * 0.34, 6.2, 0, Math.PI * 2);
+            ctx.fillStyle = '#14532d'; ctx.fill();
+            ctx.lineWidth = 1.4; ctx.strokeStyle = '#4ade80'; ctx.stroke();
+            ctx.strokeStyle = '#86efac'; ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(sx + sz * 0.34 - 3, sy - sz * 0.34);
+            ctx.lineTo(sx + sz * 0.34 - 0.5, sy - sz * 0.34 + 2.5);
+            ctx.lineTo(sx + sz * 0.34 + 3.2, sy - sz * 0.34 - 2.2);
+            ctx.stroke();
+            ctx.restore();
+          }
+          drawPointLabel(ctx, sx, sy, it.label, '#fecaca', 'rgba(38,8,8,0.94)', sz / 2 + 3);
+        } else if (it.kind === 'gate') {
+          drawGateIcon(ctx, sx, sy, onFl ? 20 : 14, it.subKind);
+        } else {
+          drawLockIcon(ctx, sx, sy, sz, d.key, it.term.no, isTermDone(it.term.flag));
+        }
         ctx.restore();
       }
     }
@@ -415,72 +751,97 @@
     return el;
   }
 
-  function ensureTermCard() {
-    if (termCardEl) return termCardEl;
-    var el = document.createElement('div');
-    el.id = 'dgnTermCard';
-    el.className = 'dgn-term-card';
-    el.hidden = true;
-    el.innerHTML =
-      '<div class="dgn-tc-head">' +
-        '<span class="dgn-tc-badge" id="dgnTcBadge"></span>' +
-        '<button type="button" class="dgn-tc-close" id="dgnTcClose" aria-label="Close">×</button>' +
-      '</div>' +
-      '<div class="dgn-tc-title" id="dgnTcTitle"></div>' +
-      '<div class="dgn-tc-hint" id="dgnTcHint"></div>' +
-      '<div class="dgn-tc-foot">' +
-        '<span class="dgn-tc-meta" id="dgnTcMeta"></span>' +
-        '<button type="button" class="dgn-tc-done" id="dgnTcDone"></button>' +
-      '</div>';
-    document.body.appendChild(el);
-    el.querySelector('#dgnTcClose').addEventListener('click', closeTermCard);
-    el.querySelector('#dgnTcDone').addEventListener('click', function () {
-      if (!curTermInfo || !curTermInfo.item || !curTermInfo.item.term) return;
-      var flag = curTermInfo.item.term.flag;
-      if (saveTermDone[flag]) return;
-      if (manualTermDone[flag]) delete manualTermDone[flag];
-      else manualTermDone[flag] = true;
-      saveJson(LS_MANUAL, manualTermDone);
-      openPointCard(curTermInfo.dgn, curTermInfo.item);
-      invalidateMap();
-    });
-    termCardEl = el;
-    return el;
-  }
-
+  /* 彻底复用全站统一 #exploreCard（支持就近弹出 / 拖动 / 坐标标签 / ‹ › 切换 / 导航按钮） */
   function closeTermCard() {
-    if (termCardEl) termCardEl.hidden = true;
-    curTermInfo = null;
+    var ec = document.getElementById('exploreCard');
+    if (ec) ec.classList.add('hidden');
   }
 
-  function openPointCard(dgn, item) {
-    var el = ensureTermCard();
-    curTermInfo = { dgn: dgn, item: item };
-    var en = isEn();
-    el.querySelector('#dgnTcBadge').textContent = (en ? dgn.name_en : dgn.name_zh) + ' · ' + item.floor;
-    el.querySelector('#dgnTcTitle').textContent = item.title;
-    el.querySelector('#dgnTcHint').textContent = item.hint;
-    var btn = el.querySelector('#dgnTcDone');
-    if (item.kind === 'lock' && item.term) {
-      var flag = item.term.flag;
-      var isSave = !!saveTermDone[flag];
-      var done = isTermDone(flag);
-      el.querySelector('#dgnTcMeta').textContent = isSave
-        ? (en ? 'Synced from save' : '存档已同步完成')
-        : (en ? ('Coord: ' + item.x.toFixed(0) + ', ' + item.z.toFixed(0)) : ('坐标：' + item.x.toFixed(0) + ', ' + item.z.toFixed(0)));
-      btn.style.display = '';
-      btn.classList.toggle('is-done', done);
-      btn.disabled = isSave;
-      btn.textContent = isSave
-        ? (en ? '✓ Completed (Save)' : '✓ 已完成（存档）')
-        : (done ? (en ? '✓ Completed' : '✓ 已完成') : (en ? 'Mark Done' : '标记完成'));
-    } else {
-      el.querySelector('#dgnTcMeta').textContent = en
-        ? ('Coord: ' + item.x.toFixed(0) + ', ' + item.z.toFixed(0))
-        : ('坐标：' + item.x.toFixed(0) + ', ' + item.z.toFixed(0));
-      btn.style.display = 'none';
+  function pointKindLabel(item, en) {
+    if (item.kind === 'entrance') return en ? 'Entrance' : '出入口';
+    if (item.kind === 'warp') return en ? 'Warp' : '传送点';
+    if (item.kind === 'main') return en ? 'Core' : '主控终端';
+    if (item.kind === 'boss') return 'BOSS';
+    if (item.kind === 'gate') {
+      if (item.subKind === 'turntable') return en ? 'Track Turntable' : '轨道转盘开关';
+      if (item.subKind === 'switch') return en ? 'Track Switch' : '轨道开关';
+      if (item.subKind === 'lift') return en ? 'Rail Lift' : '矿车升降台';
+      return en ? 'Gate' : '机关门';
     }
-    el.hidden = false;
+    return en ? 'Lock' : '解谜锁';
+  }
+
+  function openPointCard(dgn, item, evt) {
+    var totk = window.TOTK;
+    if (!totk || !totk.showExploreCard) return;
+    var en = isEn();
+    var isLock = (item.kind === 'lock' && item.term);
+    var isBoss = (item.kind === 'boss');
+    var flag = isLock ? item.term.flag : (isBoss ? bossDoneFlag(dgn) : '');
+    var isSave = !!(flag && saveTermDone[flag]);
+    var done = !!(flag && (saveTermDone[flag] || manualTermDone[flag]));
+    var catLabel = (en ? dgn.name_en : dgn.name_zh) + ' · ' + item.floor + ' · ' + pointKindLabel(item, en);
+
+    // 同一神殿内的同类型列表接入标题栏 ‹ › 翻页（锁 1..5 或所有机关点）
+    var seqList = isLock ? dgn.terminals.map(function (t) {
+      return {
+        kind: 'lock', x: t.x, z: t.z, alt: t.alt, floor: t.floor, term: t,
+        title: en ? t.title_en : t.title_zh, hint: en ? t.hint_en : t.hint_zh
+      };
+    }) : [];
+    var seqIdx = -1;
+    if (isLock) {
+      for (var si = 0; si < seqList.length; si++) {
+        if (seqList[si].term.flag === item.term.flag) { seqIdx = si; break; }
+      }
+    }
+
+    var fakeMarker = {
+      id: 'dgn_' + dgn.key + '_' + item.kind + '_' + (isLock ? item.term.no : Math.round(item.x)),
+      x: item.z,
+      y: item.x,
+      z: (item.alt != null && !isNaN(item.alt)) ? Math.round(item.alt - 105) : null,
+      layer: dgn.layer,
+      name: item.title,
+      desc: item.hint || '',
+      _dgnSeq: (isLock && seqIdx >= 0) ? { kind: 'dgn', list: seqList, idx: seqIdx } : null,
+      _dgnStep: (isLock && seqIdx >= 0) ? function (delta) {
+        var ni = seqIdx + delta;
+        if (ni < 0 || ni >= seqList.length) return;
+        var tgt = seqList[ni];
+        focusDungeon(dgn.key, tgt.floor, { x: tgt.x, z: tgt.z });
+        openPointCard(dgn, tgt, { keepPos: true });
+      } : null
+    };
+
+    var cardOpts = {
+      name: item.title,
+      cat: catLabel,
+      desc: item.hint || '',
+      m: fakeMarker,
+      custom: true,
+      isDone: done,
+      evt: (evt && evt.keepPos) ? null : evt,
+      keepPos: !!(evt && evt.keepPos),
+      onNav: function () {
+        if (totk.liveNavTo) totk.liveNavTo(item.title, fakeMarker.x, fakeMarker.y, dgn.layer, pointKindLabel(item, en));
+      }
+    };
+    if (flag) {
+      cardOpts.doneDisabled = isSave;
+      cardOpts.doneLabel = isSave
+        ? (en ? '✓ Completed (Save)' : '✓ 已完成（存档）')
+        : (done ? (en ? 'Mark Undone' : '取消完成') : (en ? 'Mark Done' : '标记完成'));
+      cardOpts.onCustomDone = function () {
+        if (isSave) return;
+        if (manualTermDone[flag]) delete manualTermDone[flag];
+        else manualTermDone[flag] = true;
+        saveJson(LS_MANUAL, manualTermDone);
+        openPointCard(dgn, item, { keepPos: true });
+        invalidateMap();
+      };
+    }
+    totk.showExploreCard(cardOpts);
   }
 
   /* ---------------- 右侧悬浮楼层栏 + 迷你图例 ---------------- */
@@ -505,7 +866,7 @@
       return;
     }
     var d = activeDgn;
-    var sig = d.key + '|' + activeFloor + '|' + (showOutline ? '1' : '0') + '|' + otherMode + '|' + (isEn() ? 'en' : 'zh');
+    var sig = d.key + '|' + activeFloor + '|' + (showBlueprint ? '1' : '0') + '|' + (showIcons ? '1' : '0') + '|' + otherMode + '|' + (isEn() ? 'en' : 'zh');
     if (sig === lastRenderSig && !el.hidden) return;
     lastRenderSig = sig;
 
@@ -520,16 +881,12 @@
         '" data-fl="' + fl.key + '"><span>' + fl.label + '</span>' +
         (cnt > 0 ? '<span class="dgn-fb-cnt">' + cnt + '</span>' : '') + '</button>';
     }
+    html += '<button type="button" class="dgn-fb-outline' + (showBlueprint ? ' active' : '') +
+      '" data-act="blueprint">' + (en ? 'Floors' : '分层') + '</button>';
+    html += '<button type="button" class="dgn-fb-outline' + (showIcons ? ' active' : '') +
+      '" data-act="icons">' + (en ? 'Pins' : '标点') + '</button>';
     html += '<button type="button" class="dgn-fb-outline' + (otherMode === 'hide' ? ' active' : '') +
       '" data-act="othermode">' + (otherMode === 'hide' ? (en ? 'Only Fl' : '仅本层') : (en ? 'Dim' : '淡显')) + '</button>';
-    html += '<button type="button" class="dgn-fb-outline' + (showOutline ? ' active' : '') +
-      '" data-act="outline">' + (en ? 'Outline' : '轮廓') + '</button>';
-    html += '<div class="dgn-fb-legend">' +
-      '<span><i class="lg-dot lg-lock"></i>' + (en ? 'Lock' : '锁') + '</span>' +
-      '<span><i class="lg-dot lg-warp"></i>' + (en ? 'Warp' : '传') + '</span>' +
-      '<span><i class="lg-dot lg-main"></i>' + (en ? 'Core' : '主') + '</span>' +
-      '<span><i class="lg-dot lg-boss"></i>B</span>' +
-    '</div>';
     el.innerHTML = html;
     el.hidden = false;
 
@@ -547,12 +904,23 @@
         }
       });
     }
-    var ob = el.querySelector('[data-act="outline"]');
-    if (ob) {
-      ob.addEventListener('click', function (ev) {
+    var bpBtn = el.querySelector('[data-act="blueprint"]');
+    if (bpBtn) {
+      bpBtn.addEventListener('click', function (ev) {
         ev.stopPropagation();
-        showOutline = !showOutline;
-        localStorage.setItem(LS_OUTLINE, showOutline ? '1' : '0');
+        showBlueprint = !showBlueprint;
+        localStorage.setItem(LS_BLUEPRINT, showBlueprint ? '1' : '0');
+        updateFloorBar();
+        invalidateMap();
+      });
+    }
+    var icBtn = el.querySelector('[data-act="icons"]');
+    if (icBtn) {
+      icBtn.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        showIcons = !showIcons;
+        localStorage.setItem(LS_ICONS, showIcons ? '1' : '0');
+        if (!showIcons) { closeTermCard(); if (tipEl) tipEl.hidden = true; }
         updateFloorBar();
         invalidateMap();
       });
@@ -571,46 +939,138 @@
 
   /* ---------------- 点击与悬停命中 ---------------- */
   function hitTest(cx, cy) {
-    if (!activeDgn) return null;
+    if (!activeDgn || !showIcons) return null;
     var map = window.TOTK && window.TOTK.map;
     if (!map) return null;
     var view = map.view;
     var pts = getInteractivePoints(activeDgn);
-    var best = null, bestD = 16;
+    var bestOn = null, bestOnD = 18;
+    var bestOff = null, bestOffD = 16;
     for (var i = 0; i < pts.length; i++) {
       var it = pts[i];
-      if (it.floor !== activeFloor && otherMode === 'hide') continue;
+      var onFl = (it.floor === activeFloor);
+      if (!onFl && otherMode === 'hide') continue;
       var sx = view.x + it.x * view.scale;
       var sy = view.y + it.z * view.scale;
       var dist = Math.hypot(cx - sx, cy - sy);
-      var bias = (it.floor === activeFloor) ? 0 : 2;
-      if (dist + bias <= bestD) { bestD = dist + bias; best = it; }
+      if (onFl) {
+        if (dist <= bestOnD) { bestOnD = dist; bestOn = it; }
+      } else {
+        if (dist <= bestOffD) { bestOffD = dist; bestOff = it; }
+      }
     }
-    return best;
+    return bestOn || bestOff;
+  }
+
+  function hitTestAll(cx, cy) {
+    if (!activeDgn || !showIcons) return [];
+    var map = window.TOTK && window.TOTK.map;
+    if (!map) return [];
+    var view = map.view;
+    var pts = getInteractivePoints(activeDgn);
+    var onHits = [];
+    var offHits = [];
+    for (var i = 0; i < pts.length; i++) {
+      var it = pts[i];
+      var onFl = (it.floor === activeFloor);
+      if (!onFl && otherMode === 'hide') continue;
+      var sx = view.x + it.x * view.scale;
+      var sy = view.y + it.z * view.scale;
+      var dist = Math.hypot(cx - sx, cy - sy);
+      if (dist <= 20) {
+        if (onFl) onHits.push({ it: it, score: dist });
+        else offHits.push({ it: it, score: dist });
+      }
+    }
+    onHits.sort(function (a, b) { return a.score - b.score; });
+    offHits.sort(function (a, b) { return a.score - b.score; });
+    // 严格优先本层标点；仅当本层无命中时才考虑他层淡显标点
+    var chosen = onHits.length ? onHits : offHits;
+    return chosen.map(function (h) { return h.it; });
   }
 
   function onMapClick(ev) {
     if (!activeDgn || !ev || !ev.containerPoint) return;
-    var best = hitTest(ev.containerPoint.x, ev.containerPoint.y);
-    if (!best) return;
+    if (showIcons) {
+      var lb = hitTestLinkBadge(ev.containerPoint.x, ev.containerPoint.y);
+      if (lb && lb.targetFloor && lb.targetFloor !== activeFloor) {
+        ev._markerClicked = true;
+        if (ev.originalEvent) ev.originalEvent._markerClicked = true;
+        window._dgnClickHandled = Date.now();
+        activeFloor = lb.targetFloor;
+        manualFloorOverride = true;
+        manualAnchor = lastAutoBand ? { wx: lastAutoBand.wx, wz: lastAutoBand.wz, alt: lastAutoBand.alt, bandFloor: lastAutoBand.floor } : null;
+        updateFloorBar();
+        invalidateMap();
+        return;
+      }
+    }
+    var list = hitTestAll(ev.containerPoint.x, ev.containerPoint.y);
+    if (!list.length) return;
+    ev._markerClicked = true;
+    if (ev.originalEvent) ev.originalEvent._markerClicked = true;
+    window._dgnClickHandled = Date.now();
+    if (list.length > 1 && window.TOTK && window.TOTK.showPickEntries) {
+      var en = isEn();
+      var dgn = activeDgn;
+      var entries = list.map(function (it) {
+        return {
+          name: it.title,
+          cat: pointKindLabel(it, en) + ' · ' + it.floor,
+          icon: 'assets/icons/' + (it.kind === 'boss' ? 'origin_3845393_70484.png' : 'origin_3845393_70484.png'),
+          done: (it.kind === 'lock' && it.term) ? isTermDone(it.term.flag) : (it.kind === 'boss' ? isBossDone(dgn) : false),
+          pick: function () {
+            if (it.floor !== activeFloor) {
+              activeFloor = it.floor;
+              manualFloorOverride = true;
+              updateFloorBar();
+              invalidateMap();
+            }
+            openPointCard(dgn, it, ev);
+          }
+        };
+      });
+      window.TOTK.showPickEntries(entries, ev);
+      return;
+    }
+    var best = list[0];
     if (best.floor !== activeFloor) {
       activeFloor = best.floor;
       manualFloorOverride = true;
       updateFloorBar();
       invalidateMap();
     }
-    openPointCard(activeDgn, best);
+    openPointCard(activeDgn, best, ev);
   }
 
-  function onMapMove(ev) {
+  function onNativeMove(e) {
     var tip = ensureTip();
-    if (!activeDgn || !ev || !ev.containerPoint) { tip.hidden = true; return; }
-    var best = hitTest(ev.containerPoint.x, ev.containerPoint.y);
+    var totk = window.TOTK;
+    if (!activeDgn || !showIcons || !totk || !totk.map || !totk.map._canvas) {
+      tip.hidden = true;
+      return;
+    }
+    var rect = totk.map._canvas.getBoundingClientRect();
+    var cx = e.clientX - rect.left;
+    var cy = e.clientY - rect.top;
+    var lb = hitTestLinkBadge(cx, cy);
+    if (lb) {
+      tip.textContent = lb.tip;
+      tip.style.left = e.clientX + 'px';
+      tip.style.top = (e.clientY - 14) + 'px';
+      tip.hidden = false;
+      return;
+    }
+    var best = hitTest(cx, cy);
     if (!best) { tip.hidden = true; return; }
     tip.textContent = best.title + ' · ' + best.floor;
-    tip.style.left = (ev.originalEvent ? ev.originalEvent.clientX : ev.containerPoint.x) + 'px';
-    tip.style.top = ((ev.originalEvent ? ev.originalEvent.clientY : ev.containerPoint.y) - 14) + 'px';
+    tip.style.left = e.clientX + 'px';
+    tip.style.top = (e.clientY - 14) + 'px';
     tip.hidden = false;
+  }
+
+  function onNativeLeave() {
+    if (tipEl) tipEl.hidden = true;
   }
 
   /* ---------------- 聚焦神殿 / 楼层 ---------------- */
@@ -645,8 +1105,8 @@
     var html = '<div class="dgn-card-sec" data-dgn-key="' + d.key + '">';
     html += '<div class="dgn-cs-head">' +
       '<span class="dgn-cs-title">' + (en ? 'Multi-Floor Blueprint' : '神殿分层与收集清单') + '</span>' +
-      '<button type="button" class="dgn-cs-jump" data-dgn-jump="' + d.key + '">' +
-        (en ? 'View Floors' : '查看内部楼层') + '</button>' +
+      '<a href="javascript:void(0)" class="dgn-cs-jump" data-dgn-jump="' + d.key + '">' +
+        (en ? 'Open Floor Map' : '进入分层地图') + '</a>' +
     '</div>';
     html += '<div class="dgn-cs-tabs">' +
       '<button type="button" class="dgn-cs-tab active" data-dgn-tab="locks">' +
@@ -741,6 +1201,8 @@
         var flag = terms[j].flag;
         if (parsed.hashes[hash(flag) >>> 0] === 1) next[flag] = true;
       }
+      var bf = bossDoneFlag(DUNGEONS[i]);
+      if (bf && parsed.hashes[hash(bf) >>> 0] === 1) next[bf] = true;
     }
     saveTermDone = next;
     saveJson(LS_SAVE, saveTermDone);
@@ -802,7 +1264,11 @@
     totk.map.setUnderlay(drawUnderlay);
     totk.map.setOverlayHook(drawOverlay);
     totk.map.on('click', onMapClick);
-    totk.map.on('mousemove', onMapMove);
+    var mapEl = totk.map._canvas || (totk.map.getContainer && totk.map.getContainer()) || document.getElementById('map');
+    if (mapEl) {
+      mapEl.addEventListener('mousemove', onNativeMove);
+      mapEl.addEventListener('mouseleave', onNativeLeave);
+    }
     totk.map.on('zoomend moveend', function () {
       var d = detectActiveDungeon();
       if (d !== activeDgn) {
@@ -821,7 +1287,10 @@
   window.TOTK_DUNGEON_LAYER = {
     getDungeonByMarker: getDungeonByMarker,
     getDungeonByKey: getDungeonByKey,
+    shouldHideMarker: shouldHideMarker,
     getChestRenderState: getChestRenderState,
+    getAreaRenderState: getAreaRenderState,
+    getIconBoxes: getIconBoxes,
     focusDungeon: focusDungeon,
     renderCardSection: renderCardSection,
     bindCardSection: bindCardSection,

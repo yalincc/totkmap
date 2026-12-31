@@ -2766,6 +2766,7 @@
 
   var pendingPos = null;
   map.on('click', function (e) {
+    if (window._dgnClickHandled && Date.now() - window._dgnClickHandled < 180) return;
     if (e && (e._markerClicked || (e.originalEvent && e.originalEvent._markerClicked))) return;
     if (!state.adding) {
       // 点击地图空白处自动关闭详情卡片（V1.7.3；V1.9.3 补：探索卡片 exploreCard 一并关闭）
@@ -3090,7 +3091,7 @@
        * 任务卡片是 position:fixed + z-index1400，比光圈（940）高得多，
        * 飞过去后卡片正好盖在目标点上，玩家看到的是「飞了但什么都没发生」。
        * 两张卡片都试着挪开，探索卡片优先（它更大、更容易挡视线）。 */
-      var card = $('exploreCard');
+    var card = $('exploreCard');
       if (card && !card.classList.contains('hidden')) {
         aside(card, rect, 280, 220);
       }
@@ -4997,10 +4998,8 @@
      * 底层存储 m.y = X 东(+)，m.x = 南北（北为负），展示时取反为 Y 北(+)。
      */
     var gCoord = window.coordToGame ? window.coordToGame(m) : { x: m.y, y: -m.x, h: m.z != null ? m.z : m.altitude_y };
-    var coordStr = 'X ' + Math.round(gCoord.x) + ' · Y ' + Math.round(gCoord.y);
-    if (gCoord.h != null) {
-      coordStr += ' · ' + (window.I18N ? window.I18N.t('card.altitude', '高度') : '高度') + ' ' + Math.round(gCoord.h);
-    }
+    var coordStr = Math.round(gCoord.x) + ', ' + Math.round(gCoord.y);
+    if (gCoord.h != null) coordStr += ', ' + Math.round(gCoord.h);
     $('ecCoord').textContent = coordStr;
 
     /* ---------- V2.1 M6.8：坐标旁的定位按钮 ----------
@@ -5211,6 +5210,7 @@
         isDone: !!state.done[m.korokStartId || m.id], evt: null, keepPos: true
       }));
     };
+    btnAuto.style.display = opts.custom ? 'none' : '';
     btnAuto.textContent = autoOn ? (window.I18N ? window.I18N.t('card.collecting', '收集中') : '收集中') : (window.I18N ? window.I18N.t('card.collect', '收集') : '收集');
     btnAuto.onclick = function () {
       if (autoOn) {
@@ -5222,9 +5222,17 @@
         ea.start(m);
       }
     };
-    if (opts.custom) {
+    if (opts.custom && typeof opts.onCustomDone === 'function') {
+      var isEnDgn = window.I18N && window.I18N.getLang() === 'en';
+      btnDone.style.display = '';
+      btnDone.disabled = !!opts.doneDisabled;
+      btnDone.textContent = opts.doneLabel || (opts.isDone ? (isEnDgn ? 'Mark Undone' : '取消完成') : (isEnDgn ? 'Mark Done' : '标记完成'));
+      btnDone.className = 'btn primary' + (opts.isDone ? ' done' : '');
+      btnDone.onclick = opts.onCustomDone;
+    } else if (opts.custom) {
       btnDone.style.display = 'none';
     } else {
+      btnDone.disabled = false;
       btnDone.style.display = '';
       var isEn = window.I18N && window.I18N.getLang() === 'en';
       btnDone.textContent = opts.isDone ? (isEn ? 'Mark Undone' : '取消完成') : (isEn ? 'Mark Done' : '标记完成');
@@ -5280,6 +5288,7 @@
         ecNext.style.display = 'none';
       }
     }
+    if (opts.custom) state.current = m;
     var card = $('exploreCard');
     var wasHidden = card.classList.contains('hidden');
     card.classList.remove('hidden');
@@ -5314,6 +5323,7 @@
 
   function getExploreSeqPos(m) {
     if (!m) return null;
+    if (m._dgnSeq) return m._dgnSeq;
     if (isChestLike(m) && m.no && Array.isArray(window.TOTK_CHESTS_OFFICIAL)) {
       var clist = window.TOTK_CHESTS_OFFICIAL;
       for (var i = 0; i < clist.length; i++) {
@@ -5345,6 +5355,10 @@
   }
 
   function stepExploreBy(delta) {
+    if (state.current && typeof state.current._dgnStep === 'function') {
+      state.current._dgnStep(delta);
+      return;
+    }
     var cur = state.current;
     var seq = getExploreSeqPos(cur);
     if (!seq) return;
@@ -5733,6 +5747,9 @@
     map: map,
     state: state,
     openDetail: openDetail,
+    showExploreCard: showExploreCard,
+    showPickEntries: showPickEntries,
+    liveNavTo: liveNavTo,
     switchLayer: switchLayer,
     refreshLabels: refreshLabels,
     catById: catById,
@@ -5922,8 +5939,7 @@
     }
     var pt = pts[idx];
     var gh = pt && pt[2] != null ? Math.round(pt[2]) : null;
-    var matCoordText = 'X ' + gx + ' · Y ' + gy +
-      (gh != null ? (' · ' + (window.I18N ? window.I18N.t('card.altitude', '高度') : '高度') + ' ' + gh) : '');
+    var matCoordText = gx + ', ' + gy + (gh != null ? (', ' + gh) : '');
     var _layerKey = { 18: 'layer.surface', 19: 'layer.depths', 20: 'layer.sky' }[state.layer];
     var _layerText = (window.I18N && _layerKey) ? window.I18N.t(_layerKey) : LAYER_NAME[state.layer];
     showDetail({

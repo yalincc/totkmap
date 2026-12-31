@@ -500,8 +500,7 @@
       var hudY = Math.round(-pos.mx);
       var hudZ = Math.round(pos.gz);
       var s = pos.located
-        ? (isEn ? ('X ' + hudX + ' · Y ' + hudY + ' · ' + lName + (layerLock != null ? ' 🔒' : '') + ' · Alt ' + hudZ)
-                : ('X ' + hudX + ' · Y ' + hudY + ' · ' + lName + (layerLock != null ? ' 🔒' : '') + ' · 高度 ' + hudZ))
+        ? (hudX + ', ' + hudY + ', ' + hudZ + ' · ' + lName + (layerLock != null ? ' 🔒' : ''))
         : (pos.online ? (isEn ? 'Coords -- (waiting for player)' : '位置 --（等待玩家位置）')
                       : (isEn ? 'Coords -- (service not connected)' : '位置 --（未连接定位服务）'));
       if (posEl.textContent !== s) posEl.textContent = s;

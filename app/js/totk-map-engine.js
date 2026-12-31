@@ -913,13 +913,20 @@
     for (var i = 0; i < list.length; i++) {
       var a = list[i];
       if (a.vis && a.vis.indexOf(z) < 0) continue;
+      var dgnAreaState = (root.TOTK_DUNGEON_LAYER && root.TOTK_DUNGEON_LAYER.getAreaRenderState)
+        ? root.TOTK_DUNGEON_LAYER.getAreaRenderState(a)
+        : null;
+      if (dgnAreaState === 'hide') continue;
       var ax = view.x + a.y * view.scale;
       var ay = view.y + a.x * view.scale;
       if (ax < -pad || ax > w + pad || ay < -pad || ay > h + pad) continue;
-      cands.push({ a: a, x: ax, y: ay });
+      cands.push({ a: a, x: ax, y: ay, dim: dgnAreaState === 'dim' });
     }
     if (!cands.length) return;
-    cands.sort(function (u, v) { return (u.a.prio || 5) - (v.a.prio || 5); });
+    cands.sort(function (u, v) {
+      if (!!u.dim !== !!v.dim) return u.dim ? 1 : -1;
+      return (u.a.prio || 5) - (v.a.prio || 5);
+    });
     ctx.save();
     var disp = (root.TOTK_ADV && root.TOTK_ADV.s && root.TOTK_ADV.s.display) || {};
     var areaScale = disp.areaSizeScale || 1.0;
@@ -931,7 +938,7 @@
     ctx.lineJoin = 'round';
     var boxes = this._areaBoxes;
     var icons = iconBoxes || [];
-    var offsets = [[0, 0], [0, -24], [0, 24], [-28, 0], [28, 0]];
+    var offsets = [[0, 0], [0, -24], [0, 24], [-28, 0], [28, 0], [0, -38], [0, 38], [-38, -18], [38, -18]];
     function overlapsAny(bx1, by1, bx2, by2, arr) {
       for (var n = 0; n < arr.length; n++) {
         var b = arr[n];
@@ -972,8 +979,8 @@
         chosen = [c.x, c.y, fx1, fy1, fx2, fy2];
         hitIconFallback = true;
       }
-      boxes.push([chosen[2], chosen[3], chosen[4], chosen[5]]);
-      ctx.globalAlpha = (hitIconFallback ? 0.58 : 1.0) * areaAlphaBase;
+      if (!c.dim) boxes.push([chosen[2], chosen[3], chosen[4], chosen[5]]);
+      ctx.globalAlpha = (c.dim ? 0.22 : (hitIconFallback ? 0.58 : 1.0)) * areaAlphaBase;
       ctx.lineWidth = 3;
       if (a.unvisited) {
         ctx.fillStyle = '#ffda85';
@@ -1069,6 +1076,10 @@
         var icSz = (dm.options && dm.options.icon && dm.options.icon.options && dm.options.icon.options.iconSize) || [26, 26];
         var dw = (icSz[0] || 26) / 2 + 2, dh = (icSz[1] || 26) / 2 + 2;
         allIconBoxes.push([dx - dw, dy - dh, dx + dw, dy + dh]);
+      }
+      if (root.TOTK_DUNGEON_LAYER && root.TOTK_DUNGEON_LAYER.getIconBoxes) {
+        var dgnBoxes = root.TOTK_DUNGEON_LAYER.getIconBoxes(this);
+        for (var dbi = 0; dbi < dgnBoxes.length; dbi++) allIconBoxes.push(dgnBoxes[dbi]);
       }
       this._drawAreaLabels(sctx, allIconBoxes);
       for (var i2 = 0; i2 < this._exploreLayers.length; i2++) {
@@ -1384,6 +1395,8 @@
           var x = view.x + it.lng * view.scale;
           var y = view.y + it.lat * view.scale;
           if (x < -pad || x > w + pad || y < -pad || y > h + pad) continue;
+
+          if (!it.isChest && root.TOTK_DUNGEON_LAYER && root.TOTK_DUNGEON_LAYER.shouldHideMarker && root.TOTK_DUNGEON_LAYER.shouldHideMarker(m)) continue;
 
           var dgnF = (it.isChest && root.TOTK_DUNGEON_LAYER && root.TOTK_DUNGEON_LAYER.getChestRenderState)
             ? root.TOTK_DUNGEON_LAYER.getChestRenderState(m)

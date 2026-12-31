@@ -357,8 +357,7 @@
     var isLive = activeCard.mode === 'live';
     var c = isLive ? toGameHudCoords({ x: activeCard.latlng[1], y: activeCard.latlng[0], z: activeCard.alt }) : null;
     var zCls = activeCard.zone === 'depths' ? 'depths' : (activeCard.zone === 'sky' ? 'sky' : 'surface');
-    var altLabel = window.I18N ? window.I18N.t('card.altitude', '高度') : '高度';
-    var coordText = c ? ('X ' + c.x + ' · Y ' + c.y + ' · ' + altLabel + ' ' + c.z) : ('X - · Y - · ' + altLabel + ' -');
+    var coordText = c ? (c.x + ', ' + c.y + ', ' + c.z) : '-, -, -';
     var copyVal = c ? (c.x + ', ' + c.y + ', ' + c.z) : '';
     var tipText = DRAGON_GUIDE[d.id] || DRAGON_GUIDE.light;
 
