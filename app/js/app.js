@@ -98,6 +98,7 @@
   var LS_TASK_NAMES = 'totkmap_task_names_v1';
   var LS_SAVE = 'totkmap_save_v1';
   var LS_AREA = 'totkmap_area_v1';
+  var LS_AREA_AUTO = 'totkmap_area_auto_v1';
   var LS_SELECTED = 'totkmap_selected_v2';   // 各层选中的分类（按层存，切层/刷新均保持）
 
   var LAYER_KEY = { 18: 'ground', 19: 'depths', 20: 'sky' };
@@ -1587,7 +1588,12 @@
     }
     var cat = catById(state.layer, m.cat);
     if (!cat) return '';
-    return window.I18N ? window.I18N.catOf(cat.name) : cat.name;
+    var cName = window.I18N ? window.I18N.catOf(cat.name) : cat.name;
+    if (window.TOTK_DUNGEON_LAYER && typeof window.TOTK_DUNGEON_LAYER.getMarkerDungeonInfo === 'function') {
+      var di = window.TOTK_DUNGEON_LAYER.getMarkerDungeonInfo(m);
+      if (di && di.floor) return cName + ' · ' + di.floor;
+    }
+    return cName;
   }
   /* 把 Canvas 标点转成候选列表的统一条目格式。
    * entries = { name, cat, icon, done, pick() } —— 任务侧（task-panel.js）也构造同格式，
@@ -1653,22 +1659,34 @@
   function pickCanvasEntries(evt) {
     var lp = evt && evt.layerPoint;
     if (!lp || !state.canvasLayer || !state.canvasLayer._pickCandidates) return [];
-    var cands = state.canvasLayer._pickCandidates(lp.x, lp.y);
+    var mInst = state.canvasLayer._map || map;
+    var spt = (mInst && typeof mInst._screenToStaticPt === 'function') ? mInst._screenToStaticPt(lp) : lp;
+    var cands = state.canvasLayer._pickCandidates(spt.x, spt.y);
     var markers = [];
     for (var i = 0; i < cands.length; i++) markers.push(cands[i].marker);
     return markerEntries(markers);
   }
 
-  function openCustomDetail(c) {
-    state.current = c;
+  function openCustomDetail(c, opts) {
+    var cm = {
+      id: c.id,
+      x: c.x,
+      y: c.y,
+      layer: c.layer,
+      name: c.name,
+      _isCustomCard: true,
+      _refreshCard: function () { openCustomDetail(c, { keepPos: true }); }
+    };
+    state.current = cm;
     showExploreCard({
       name: c.name,
       cat: window.I18N ? window.I18N.t('pin.customCat').replace('{0}', window.I18N.t('layer.' + state.layer)) : ('自定义标点 · ' + LAYER_NAME[state.layer]),
       desc: c.desc || (window.I18N ? window.I18N.t('card.noDesc') : '暂无说明。'),
-      m: { id: c.id, x: c.x, y: c.y, layer: c.layer, name: c.name },
+      m: cm,
       isDone: false,
       custom: true,
-      evt: null
+      evt: null,
+      keepPos: !!(opts && opts.keepPos)
     });
   }
 
@@ -2207,6 +2225,27 @@
       }
     }
 
+    /* 7. 无独立 marker 的大型分层区域（如海拉鲁城堡） */
+    if (Array.isArray(window.TOTK_DUNGEONS)) {
+      for (var di = 0; di < window.TOTK_DUNGEONS.length; di++) {
+        var dgn = window.TOTK_DUNGEONS[di];
+        if (!dgn || dgn.markerId >= 0) continue;
+        var dZh = dgn.name_zh || dgn.name_en || '';
+        var dSec = (dgn.name_en || '') + ' ' + dgn.key + ' 城堡 神殿 dungeon castle';
+        var dScore = scoreTextMatch(dZh, dSec, ql);
+        if (dScore < 99) {
+          allHits.push({
+            type: 'dungeon',
+            score: dScore,
+            layer: dgn.layer,
+            curLayer: dgn.layer === state.layer ? 0 : 1,
+            typeRank: 1.5,
+            item: dgn
+          });
+        }
+      }
+    }
+
     /* 排序：匹配度 > (score=2 名称包含时：结尾命中/贴近关键词长度优先) > 当前层优先 > 类型权重 */
     var isEnSort = !!(window.I18N && window.I18N.getLang && window.I18N.getLang() === 'en');
     allHits.sort(function (a, b) {
@@ -2346,6 +2385,15 @@
           '<span class="sr-hist-ic">🎙</span>' +
           '<span class="sr-name">' + highlightMatch(vDisp, q) + '</span>' +
           '<span class="sr-cat' + (v.layer !== state.layer ? ' sr-cat-cross' : '') + '">' + esc(vCat) + '</span>' +
+          '</div>';
+      } else if (h.type === 'dungeon') {
+        var dgn = h.item;
+        var dTitle = isEn ? (dgn.name_en || dgn.name_zh) : (dgn.name_zh || dgn.name_en);
+        var dCat = (isEn ? 'Dungeon Map' : '分层地图') + ' · ' + layerLabelOf(dgn.layer);
+        html += '<div class="sr-item" data-dgn-key="' + esc(dgn.key) + '">' +
+          '<span class="sr-hist-ic">🏰</span>' +
+          '<span class="sr-name">' + highlightMatch(dTitle, q) + '</span>' +
+          '<span class="sr-cat' + (dgn.layer !== state.layer ? ' sr-cat-cross' : '') + '">' + esc(dCat) + '</span>' +
           '</div>';
       }
 
@@ -2508,6 +2556,20 @@
       });
     });
 
+    /* 分层地图结果（无独立 marker 的区域，如海拉鲁城堡） */
+    Array.prototype.forEach.call(box.querySelectorAll('[data-dgn-key]'), function (el) {
+      el.addEventListener('click', function () {
+        addSearchHistory(q);
+        var dk = el.getAttribute('data-dgn-key');
+        setSearchActiveByEl(box, el);
+        state._keepSearchOnSwitch = true;
+        if (window.TOTK_DUNGEON_LAYER && typeof window.TOTK_DUNGEON_LAYER.focusDungeon === 'function') {
+          window.TOTK_DUNGEON_LAYER.focusDungeon(dk);
+        }
+        state._keepSearchOnSwitch = false;
+      });
+    });
+
     /* 探索标点结果：自动切层 + 飞行 + 开卡片 */
     Array.prototype.forEach.call(box.querySelectorAll('.sr-item[data-id]'), function (el) {
       el.addEventListener('click', function () {
@@ -2629,21 +2691,38 @@
       notifyUiPrefsChanged();
       if (pillArea) pillArea.classList.toggle('on', !!state.areaOn);
       if (box) box.classList.toggle('cur', !!state.areaOn);
-      // 联动洞穴入口（地上70 / 天空116）与井（地上82）：开启时自动勾选，关闭时自动取消；开启期间仍可手动单独取消
+      // 联动洞穴入口（地上70 / 天空116）与井（地上82）：仅记录因开启轮廓而自动勾选的项，关闭时只取消这些项，不误删用户原本自勾分类
       var linkedByLayer = { 18: [70, 82], 20: [116] };
-      Object.keys(linkedByLayer).forEach(function (ly) {
-        var bucket = state.selectedByLayer && state.selectedByLayer[ly];
-        if (!bucket) return;
-        linkedByLayer[ly].forEach(function (cid) {
-          if (state.areaOn) bucket[cid] = true;
-          else delete bucket[cid];
+      if (state.areaOn) {
+        var autoAdded = loadJson(LS_AREA_AUTO, {});
+        Object.keys(linkedByLayer).forEach(function (ly) {
+          var bucket = state.selectedByLayer && state.selectedByLayer[ly];
+          if (!bucket) return;
+          var list = Array.isArray(autoAdded[ly]) ? autoAdded[ly].slice() : [];
+          linkedByLayer[ly].forEach(function (cid) {
+            if (!bucket[cid]) {
+              bucket[cid] = true;
+              if (list.indexOf(cid) < 0) list.push(cid);
+            }
+          });
+          if (list.length) autoAdded[ly] = list;
         });
-      });
-      if (state.selected && linkedByLayer[state.layer]) {
-        linkedByLayer[state.layer].forEach(function (cid) {
-          if (state.areaOn) state.selected[cid] = true;
-          else delete state.selected[cid];
+        saveJson(LS_AREA_AUTO, autoAdded);
+        if (state.selected && linkedByLayer[state.layer]) {
+          linkedByLayer[state.layer].forEach(function (cid) { state.selected[cid] = true; });
+        }
+      } else {
+        var prevAuto = loadJson(LS_AREA_AUTO, {});
+        Object.keys(linkedByLayer).forEach(function (ly) {
+          var bucket = state.selectedByLayer && state.selectedByLayer[ly];
+          var list = prevAuto[ly];
+          if (!bucket || !Array.isArray(list)) return;
+          list.forEach(function (cid) { delete bucket[cid]; });
         });
+        if (state.selected && Array.isArray(prevAuto[state.layer])) {
+          prevAuto[state.layer].forEach(function (cid) { delete state.selected[cid]; });
+        }
+        saveJson(LS_AREA_AUTO, {});
       }
       saveSelected();
       buildCatalogPanel();
@@ -2675,6 +2754,8 @@
       b.classList.toggle('active', Number(b.getAttribute('data-layer')) === id);
     });
     $('detail').classList.add('hidden');
+    if ($('exploreCard')) $('exploreCard').classList.add('hidden');
+    state.current = null;
     if (!state._keepSearchOnSwitch) {
       $('searchResult').classList.add('hidden');
       $('searchInput').value = '';
@@ -2824,7 +2905,7 @@
   var toastTimer = null;
   function toast(msg) {
     var t = $('toast');
-    t.innerHTML = msg;
+    t.textContent = msg;
     t.classList.remove('hidden');
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { t.classList.add('hidden'); }, 2200);
@@ -3135,7 +3216,9 @@
      *   为「跨度大的任务」把地图拉远到 z3/z4），这时**不要**用下面的
      *   `max(zoom, 6)` 把它又拉回来——那样起点会被推出屏幕外。
      *   触发方式：m.keepZoom 为真时沿用当前倍率。 */
-    var tgtZoom = m.keepZoom ? map.getZoom() : Math.max(map.getZoom(), 6);
+    var dgnMatch = (m.id != null && window.TOTK_DUNGEON_LAYER && typeof window.TOTK_DUNGEON_LAYER.getDungeonByMarker === 'function')
+      ? window.TOTK_DUNGEON_LAYER.getDungeonByMarker(m.id) : null;
+    var tgtZoom = m.keepZoom ? map.getZoom() : Math.max(map.getZoom(), dgnMatch ? (dgnMatch.focusZoom || 7) : 6);
     var near = Math.abs(cur.lat - m.x) < 1 && Math.abs(cur.lng - m.y) < 1
       && map.getZoom() >= tgtZoom;
     if (near) { markNow(); return; }
@@ -4246,7 +4329,7 @@
     renderAreas();
     if (!silent) {
       toast(state.save
-        ? '<b>存档已同步：</b>' + (state.saveVersion || '') + '，共 ' + Object.keys(state.save).length + ' 类完成数'
+        ? '存档已同步：' + (state.saveVersion || '') + '，共 ' + Object.keys(state.save).length + ' 类完成数'
         : '已移除存档同步');
     }
   }
@@ -4561,6 +4644,8 @@
     var card = $('exploreCard');
     if (!card || card.classList.contains('hidden') || !state.current) return;
     var m = state.current;
+    if (typeof m._refreshCard === 'function') { m._refreshCard(); return; }
+    if (m._isCustomCard) return;
     if (isChestLike(m)) {
       var ch = findChestById(m.id);
       if (ch) { openChestDetail(ch, { keepPos: true }); return; }
@@ -5073,6 +5158,16 @@
     var placeRaw = opts.chestPlace || (sGuide && sGuide.place
       ? sGuide.place
       : (window.I18N ? window.I18N.placeOf(sec.place) : sec.place));
+    if (!opts.isChest && !opts.custom && window.TOTK_DUNGEON_LAYER && typeof window.TOTK_DUNGEON_LAYER.getMarkerDungeonInfo === 'function') {
+      var mDgn = window.TOTK_DUNGEON_LAYER.getMarkerDungeonInfo(m);
+      if (mDgn && mDgn.floor) {
+        var dgnNm = window.I18N
+          ? window.I18N.t('chest.dungeon.' + mDgn.dungeon, mDgn.name_zh || '')
+          : (mDgn.name_zh || '');
+        var dgnPlace = dgnNm + ' · ' + mDgn.floor;
+        placeRaw = placeRaw ? (dgnPlace + ' · ' + placeRaw) : dgnPlace;
+      }
+    }
     $('ecPlaceRow').style.display = placeRaw ? '' : 'none';
     $('ecPlace').textContent = placeRaw;
 
@@ -5262,6 +5357,8 @@
         saveDone(true);
         buildCatalogPanel();
         updateCount();
+        renderProgress();
+        renderAreas();
         if (state.filter !== 'all' || SETTINGS.doneMode === 'hide') renderMarkers();
         if (window.KorokLayer && window.KorokLayer.render) window.KorokLayer.render();
 
@@ -5301,7 +5398,10 @@
         ecNext.style.display = 'none';
       }
     }
-    if (opts.custom) state.current = m;
+    if (opts.custom) {
+      m._isCustomCard = true;
+      state.current = m;
+    }
     var card = $('exploreCard');
     var wasHidden = card.classList.contains('hidden');
     card.classList.remove('hidden');
@@ -5537,7 +5637,7 @@
           saveJson(LS_AREA, state.areaOn);
           if ($('setPillArea')) $('setPillArea').classList.toggle('on', !!state.areaOn);
           if ($('toggleArea')) $('toggleArea').classList.toggle('cur', !!state.areaOn);
-          if (typeof renderAreaOverlays === 'function') renderAreaOverlays();
+          if (typeof buildAreaOverlays === 'function') buildAreaOverlays();
         }
         if (typeof d.doneMode === 'string') {
           SETTINGS.doneMode = d.doneMode;
@@ -5630,6 +5730,7 @@
     buildCatalogPanel: buildCatalogPanel,
     updateCount: updateCount,
     renderProgress: renderProgress,
+    renderAreas: renderAreas,
     applyCounts: function (res) {
       if (!res || !res.counts) return;
       if (res.counts['大世界宝箱'] && !res.counts['宝箱']) {

@@ -311,10 +311,12 @@
         A.state().done[doneId] = true;
         A.applyDoneToMarker(doneId);
       }
-      A.saveDone();
+      A.saveDone(true);
       A.renderMarkers();
+      if (A.renderAreas) A.renderAreas();
       A.buildCatalogPanel();
       A.updateCount();
+      if (A.renderProgress) A.renderProgress();
       if (window.KorokLayer && window.KorokLayer.render) window.KorokLayer.render();
     }
     var doneName = current.name || T('auto.common.target', '目标');

@@ -70,9 +70,9 @@
               layer: 18, verified: false, source: '-' };
   var target = null;                  // {x,y,name,type,layer} 服务端目标
   var follow = false, followDrifted = false, driftPos = null, autoLayer = true, arriveM = ARRIVE_DEF, holdSec = HOLD_DEF, paused = false;
-  var lastProgGen = null, lastProgFetch = 0;   // 存档进度代次（服务端 /pos.progressGen）
-  var lastManualGen = -1, lastManualFetch = 0, manualSyncInit = false; // 手动标记代次（/pos.manualMarksGen）
-  var lastUiPrefsGen = -1, lastUiPrefsFetch = 0, uiPrefsInit = false, uiPrefsPushTimer = null, applyingUiPrefs = false;
+  var lastProgGen = null, lastProgFetch = 0, progFetching = false;   // 存档进度代次（服务端 /pos.progressGen）
+  var lastManualGen = -1, lastManualFetch = 0, manualSyncInit = false, manualFetching = false; // 手动标记代次（/pos.manualMarksGen）
+  var lastUiPrefsGen = -1, lastUiPrefsFetch = 0, uiPrefsInit = false, uiPrefsFetching = false, uiPrefsPushTimer = null, applyingUiPrefs = false;
   var isMiniWindow = /[?&]mini=1(?:&|$)/.test(location.search);
   var isUiPrefsReceiver = isMiniWindow;
   var uiPrefsSyncEnabled = (function () {
@@ -532,7 +532,7 @@
     if (T && T.state) {
       // 复用 app.js 的 toast
       var t = $('toast');
-      if (t) { t.innerHTML = msg; t.classList.remove('hidden'); clearTimeout(toastTimer);
+      if (t) { t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toastTimer);
         toastTimer = setTimeout(function () { t.classList.add('hidden'); }, 2400); return; }
     }
     alert(msg);
@@ -739,18 +739,21 @@
       var localTs = (localMp && Number(localMp.updatedAt)) || 0;
       var srvGen = p.manualMarksGen;
       var nowMM = Date.now();
-      if (srvGen > localTs && srvGen !== lastManualGen && nowMM - lastManualFetch > 800) {
-        lastManualGen = srvGen;
+      if (srvGen > localTs && srvGen !== lastManualGen && !manualFetching && nowMM - lastManualFetch > 800) {
+        var reqManualGen = srvGen;
+        manualFetching = true;
         lastManualFetch = nowMM;
         fetch(LIVE_API + '/manual-marks?t=' + nowMM, { cache: 'no-store' })
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (res) {
             if (res && res.ok && res.data && typeof _appMM.applyRemoteManualProfiles === 'function') {
-              res.data.updatedAt = res.updatedAt || srvGen;
+              res.data.updatedAt = res.updatedAt || reqManualGen;
               _appMM.applyRemoteManualProfiles(res.data);
+              lastManualGen = reqManualGen;
             }
+            manualFetching = false;
           })
-          .catch(function () {});
+          .catch(function () { manualFetching = false; });
       } else if (!manualSyncInit && localMp && localTs > srvGen) {
         manualSyncInit = true;
         pushManualMarks(localMp);
@@ -763,23 +766,30 @@
       var srvUPGen = p.uiPrefsGen;
       var nowUP = Date.now();
       if (!uiPrefsInit) {
-        uiPrefsInit = true;
         if (srvUPGen > 0) {
-          lastUiPrefsGen = srvUPGen;
-          lastUiPrefsFetch = nowUP;
-          fetch(LIVE_API + '/ui-prefs?t=' + nowUP, { cache: 'no-store' })
-            .then(function (r) { return r.ok ? r.json() : null; })
-            .then(function (res) {
-              if (res && res.ok && res.data && typeof _appUP.applyRemoteUiPrefs === 'function') {
-                applyingUiPrefs = true;
-                try { _appUP.applyRemoteUiPrefs(res.data); } finally { applyingUiPrefs = false; }
-              }
-            }).catch(function () {});
-        } else if (typeof _appUP.getUiPrefs === 'function') {
-          pushUiPrefs(_appUP.getUiPrefs());
+          if (!uiPrefsFetching && nowUP - lastUiPrefsFetch > 600) {
+            var reqUPInitGen = srvUPGen;
+            uiPrefsFetching = true;
+            lastUiPrefsFetch = nowUP;
+            fetch(LIVE_API + '/ui-prefs?t=' + nowUP, { cache: 'no-store' })
+              .then(function (r) { return r.ok ? r.json() : null; })
+              .then(function (res) {
+                if (res && res.ok && res.data && typeof _appUP.applyRemoteUiPrefs === 'function') {
+                  applyingUiPrefs = true;
+                  try { _appUP.applyRemoteUiPrefs(res.data); } finally { applyingUiPrefs = false; }
+                  lastUiPrefsGen = reqUPInitGen;
+                  uiPrefsInit = true;
+                }
+                uiPrefsFetching = false;
+              }).catch(function () { uiPrefsFetching = false; });
+          }
+        } else {
+          uiPrefsInit = true;
+          if (typeof _appUP.getUiPrefs === 'function') pushUiPrefs(_appUP.getUiPrefs());
         }
-      } else if (srvUPGen > 0 && srvUPGen !== lastUiPrefsGen && nowUP - lastUiPrefsFetch > 600) {
-        lastUiPrefsGen = srvUPGen;
+      } else if (srvUPGen > 0 && srvUPGen !== lastUiPrefsGen && !uiPrefsFetching && nowUP - lastUiPrefsFetch > 600) {
+        var reqUPGen = srvUPGen;
+        uiPrefsFetching = true;
         lastUiPrefsFetch = nowUP;
         fetch(LIVE_API + '/ui-prefs?t=' + nowUP, { cache: 'no-store' })
           .then(function (r) { return r.ok ? r.json() : null; })
@@ -787,8 +797,10 @@
             if (res && res.ok && res.data && typeof _appUP.applyRemoteUiPrefs === 'function') {
               applyingUiPrefs = true;
               try { _appUP.applyRemoteUiPrefs(res.data); } finally { applyingUiPrefs = false; }
+              lastUiPrefsGen = reqUPGen;
             }
-          }).catch(function () {});
+            uiPrefsFetching = false;
+          }).catch(function () { uiPrefsFetching = false; });
       }
     }
     if (typeof window.TOTK_CLEAN_COORD === 'function') {
@@ -797,8 +809,9 @@
     /* 进度代次变化（游戏内保存 → 存档更新）→ 立即重新拉取存档进度（回归 BOTWmap 方式） */
     if (p && typeof p.progressGen === 'string' && p.progressGen && p.progressGen !== lastProgGen) {
       var _n = Date.now();
-      if (_n - lastProgFetch > 1000) {
-        lastProgGen = p.progressGen;
+      if (!progFetching && _n - lastProgFetch > 1000) {
+        var reqProgGen = p.progressGen;
+        progFetching = true;
         lastProgFetch = _n;
         var _app = window.TOTK_APP || {};
         fetch(LIVE_API + '/save?t=' + _n, { cache: 'no-store' })
@@ -808,13 +821,16 @@
             return r.arrayBuffer().then(function (buf) { return { buf: buf, slot: slot }; });
           })
           .then(function (o) {
-            if (!o || !window.TOTKSaveParser || typeof _app.applyAutoSave !== 'function') return;
-            var parsed = window.TOTKSaveParser.parse(o.buf);
-            if (parsed && parsed.ok) {
-              _app.applyAutoSave(parsed, window.TOTKSaveParser.collect(parsed), o.slot);
+            if (o && window.TOTKSaveParser && typeof _app.applyAutoSave === 'function') {
+              var parsed = window.TOTKSaveParser.parse(o.buf);
+              if (parsed && parsed.ok) {
+                _app.applyAutoSave(parsed, window.TOTKSaveParser.collect(parsed), o.slot);
+                lastProgGen = reqProgGen;
+              }
             }
+            progFetching = false;
           })
-          .catch(function () {});
+          .catch(function () { progFetching = false; });
       }
     }
     if (!paused && window.EXPLORE_AUTO && typeof window.EXPLORE_AUTO.onTick === 'function') {

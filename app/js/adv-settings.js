@@ -186,7 +186,7 @@ window.TOTK_ADV = (function () {
   function showToast(msg) {
     var t = document.getElementById('toast');
     if (t) {
-      t.innerHTML = msg;
+      t.textContent = msg;
       t.classList.remove('hidden');
       clearTimeout(showToast._tm);
       showToast._tm = setTimeout(function () { t.classList.add('hidden'); }, 2200);
