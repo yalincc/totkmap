@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-31T12:59:58+0800",
+  "generated": "2026-12-31T13:06:56+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
     "version": "v4.2.0",
@@ -49,7 +49,7 @@
   },
   "map": {
     "version": "V3.2.3",
-    "build": "85dcd866",
+    "build": "6457185e",
     "notes": [
       "新增浮空海拉鲁城堡 1F / B1F / B2F / B3F 四层内部蓝图与轮廓底图",
       "支持基于 40 个官方三维盒（X / Z / 高度）的精确自动切层与防误触发",
@@ -2063,8 +2063,8 @@
       },
       {
         "p": "data/dungeons.js",
-        "h": "6041ed7e5a5939f5ade5c421d682a1cc7fc8e21102639ece85212f6b2986a6ad",
-        "s": 42529
+        "h": "0e4007a6aded5083eb8519c5de8a63e1fedb168417dca42bc5cca508ac173f2e",
+        "s": 42531
       },
       {
         "p": "data/equip-durability.js",
@@ -5393,7 +5393,7 @@
       }
     ],
     "count": 1067,
-    "bytes": 41586761,
+    "bytes": 41586763,
     "filesUrl": "https://totk.yalin.site/",
     "urlMode": "path"
   },
