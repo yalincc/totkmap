@@ -3244,8 +3244,8 @@ body.totk-mini-mode #detail .meta-row:has(#detailCoord) {
 .dgn-ov-item { display: flex; justify-content: space-between; align-items: center; padding: 4px 8px; font-size: 11px; color: #dce2ec; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.09); border-radius: 6px; cursor: pointer; text-align: left; }
 .dgn-ov-item span { font-size: 10px; color: #eac27e; }
 .dgn-ov-item.active { border-color: #eac27e; background: rgba(234,194,126,0.14); color: #fde68a; }
-@media (max-width: 640px) {
-  .dgn-floor-bar { right: 8px; top: 12px; max-height: calc(100vh - 340px); padding: 6px 4px; gap: 3px; }
+@media (max-width: 720px) {
+  .dgn-floor-bar { right: 8px; top: 12px; max-height: max(180px, calc(100vh - 340px)); padding: 6px 4px; gap: 3px; }
   /* 手机端左面板展开(占88vw)时暂隐右侧楼层栏，避免被左面板/开关裁切与压挡 */
   .panel:not(.collapsed) ~ .dgn-floor-bar { opacity: 0; pointer-events: none; }
   body[data-mob-zoom="top-right"] .dgn-floor-bar { top: auto; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); max-height: calc(100vh - 340px); }

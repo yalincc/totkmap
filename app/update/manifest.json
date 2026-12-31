@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-31T10:43:28+0800",
+  "generated": "2026-12-31T12:59:58+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
     "version": "v4.2.0",
@@ -48,12 +48,12 @@
     "bytes": 21471200
   },
   "map": {
-    "version": "V3.2.2",
-    "build": "58583ac9",
+    "version": "V3.2.3",
+    "build": "85dcd866",
     "notes": [
-      "新增四大神殿分层地图叠层，支持楼层切换与「分层/标点/淡显」控制",
-      "校准四大神殿蓝图对齐与雷之神殿房间分层，新增出入口、机关与 Boss 攻略",
-      "修复火之神殿跨层轨道指示与 6 处神殿空白宝箱，补齐 Boss 存档同步"
+      "新增浮空海拉鲁城堡 1F / B1F / B2F / B3F 四层内部蓝图与轮廓底图",
+      "支持基于 40 个官方三维盒（X / Z / 高度）的精确自动切层与防误触发",
+      "补齐 7 处主线检查点、23 个浮空宝箱、12 处火盆/爬梯/强敌机关及「幻影加侬」Boss 攻略卡"
     ],
     "files": [
       {
@@ -810,6 +810,31 @@
         "p": "assets/dungeons/LargeDungeonFire_Outline.webp",
         "h": "7f5b2dca9276e1fd84c1e8fd0c40977d1c25ef601b866a9e39293c2274466717",
         "s": 111926
+      },
+      {
+        "p": "assets/dungeons/LargeDungeonHyruleCastle_1F.webp",
+        "h": "4897aa0ec25fd3211f97be9414d49ea8aacc7955729f44f50fca5f7dfd0285fc",
+        "s": 110792
+      },
+      {
+        "p": "assets/dungeons/LargeDungeonHyruleCastle_B1F.webp",
+        "h": "bce20821e8a1d13d299f79068cc295e403b44106e3b0c1e1bfe08d2568be4f51",
+        "s": 39916
+      },
+      {
+        "p": "assets/dungeons/LargeDungeonHyruleCastle_B2F.webp",
+        "h": "fa84f3b22da84d5aca8495e12fa8e6cf11b4558bc8414c818ef4476c91dc960d",
+        "s": 69012
+      },
+      {
+        "p": "assets/dungeons/LargeDungeonHyruleCastle_B3F.webp",
+        "h": "ccab2529ac424be3fffd952122dedd4dfc4ebaf3708ce3ebfb37132c90cabb77",
+        "s": 47412
+      },
+      {
+        "p": "assets/dungeons/LargeDungeonHyruleCastle_Outline.webp",
+        "h": "47e602d9b25561f2555c3a65e60acb863b7e26f621e0efb8d295d0670582a0d9",
+        "s": 42396
       },
       {
         "p": "assets/dungeons/LargeDungeonWater_1F.webp",
@@ -1963,8 +1988,8 @@
       },
       {
         "p": "css/style.css",
-        "h": "cc18c441b4cf3c10fb6d6a7c90b1a811eb8821e4ae33caf28e2b7aedf4ccfcbd",
-        "s": 98499
+        "h": "a968e9a7ad267fab8fa93cf747f8052463c982839d5f668a6a0a6468be5ca2d7",
+        "s": 98968
       },
       {
         "p": "data/area_cave.js",
@@ -2008,8 +2033,8 @@
       },
       {
         "p": "data/changelog.js",
-        "h": "482dc1b69a4a61ea2118998df5c1c0c75594470e646f99ef34770c39f170ac58",
-        "s": 16292
+        "h": "bed1ddca79fd201fef01314fc4d7814bf5fb661b2152a742e6781cc18755cf74",
+        "s": 16740
       },
       {
         "p": "data/chest_trigger.js",
@@ -2018,8 +2043,8 @@
       },
       {
         "p": "data/chests_official.js",
-        "h": "1e4e869774176b335bb3e1ddf7cea7a14b0be8d117f7e81a6e2f846cd6d0a02a",
-        "s": 416719
+        "h": "deb0a0f554009e9a24e39b3a68120a4b0851d46a160215109aa3e1fab40ba03e",
+        "s": 417443
       },
       {
         "p": "data/construct_save_map.js",
@@ -2038,8 +2063,8 @@
       },
       {
         "p": "data/dungeons.js",
-        "h": "90433778a9b660a0de6207536c790ab7ebfe123651d54f293e4c8af257addde4",
-        "s": 27577
+        "h": "6041ed7e5a5939f5ade5c421d682a1cc7fc8e21102639ece85212f6b2986a6ad",
+        "s": 42529
       },
       {
         "p": "data/equip-durability.js",
@@ -2108,8 +2133,8 @@
       },
       {
         "p": "data/i18n/en.js",
-        "h": "efd9f87914fae056eb26c4ccd32b20dd98ca1b530c6a5589647f7c610901deba",
-        "s": 28013
+        "h": "5d87da20d6e747a3b4d1952604e176be7da3a4588142fd8fcf4479091a3c9455",
+        "s": 28054
       },
       {
         "p": "data/i18n/markers_en.js",
@@ -2118,8 +2143,8 @@
       },
       {
         "p": "data/i18n/names_en.js",
-        "h": "2ad5fad7bbffa711873fddbc7712168e6ab118d7f3e9ffa1610ba14b09bf8d39",
-        "s": 138540
+        "h": "b66c2b8944f004f8edebef15a034c389a0919b76a4d199f48ccdc0c581f57447",
+        "s": 138687
       },
       {
         "p": "data/i18n/shrines_guide_en.js",
@@ -2233,8 +2258,8 @@
       },
       {
         "p": "index.html",
-        "h": "69d942f5f4cd0cb489648d265013a790f495532ee647d11831c2b1431f392533",
-        "s": 48803
+        "h": "e077e24b102ead29e7c32be8dbfbbcc5614114a0aef7a8353ac42ebce1d4f7f9",
+        "s": 48807
       },
       {
         "p": "js/adv-settings.js",
@@ -2243,8 +2268,8 @@
       },
       {
         "p": "js/app.js",
-        "h": "d9a7d55aceb19a58f3762a449a278dada2661fd3f00e1fe2f28e511b4254cd84",
-        "s": 283248
+        "h": "98e01b4ad22a59f130ed6781eb4e2dcb12e755ad766b497e9925f27052a91017",
+        "s": 283518
       },
       {
         "p": "js/armor/armor-enhance.js",
@@ -2268,8 +2293,8 @@
       },
       {
         "p": "js/dungeon-layer.js",
-        "h": "aa053174f739d962f46c1167a2d591a7afd366a01cddc531f53bce2ff25f0e12",
-        "s": 48809
+        "h": "f8a8f92ba5ce7f68ce46cb7826c6bd2d0d077969b258e87c89f2ddb399a03a03",
+        "s": 54855
       },
       {
         "p": "js/explore-auto.js",
@@ -2348,8 +2373,8 @@
       },
       {
         "p": "js/totk-map-engine.js",
-        "h": "8f5df05f66b1d499000f2ff170da0f373f7110ea12a1c0419acb9be7a74d52a8",
-        "s": 73608
+        "h": "d1fc18e20f1588f845302026ac0bae5ccd68766775fb02835d6e9fe254377c0c",
+        "s": 74056
       },
       {
         "p": "js/vendor/qrcode.min.js",
@@ -5367,8 +5392,8 @@
         "s": 10368
       }
     ],
-    "count": 1062,
-    "bytes": 41253684,
+    "count": 1067,
+    "bytes": 41586761,
     "filesUrl": "https://totk.yalin.site/",
     "urlMode": "path"
   },

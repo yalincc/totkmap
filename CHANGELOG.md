@@ -7,6 +7,19 @@
 > **摘要块 = 发布正文**：每个版本开头那段「摘要」就是 GitHub Release 正文的内容源，发布时直接复制，
 > 不另起炉灶改写。规范见 [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md)（V2.7.0 起生效，旧版本不回填）。
 
+## TOTKMAP V3.2.3 — 海拉鲁城堡 4 层蓝图叠层上线（2026-12-31）
+
+> **摘要（Release 正文用这几条 · TOTKmap V3.2.3）**
+> - 新增浮空海拉鲁城堡 1F / B1F / B2F / B3F 四层内部蓝图与轮廓底图
+> - 支持基于 40 个官方三维盒（X / Z / 高度）的精确自动切层与防误触发
+> - 补齐 7 处主线检查点、23 个浮空宝箱、12 处火盆/爬梯/强敌机关及「幻影加侬」Boss 攻略卡
+
+- **海拉鲁城堡 4 层蓝图与资源（`app/assets/dungeons/LargeDungeonHyruleCastle_*.webp` / `app/data/dungeons.js`）**：从 ROMFS 提取浮空海拉鲁城堡 `1F / B1F / B2F / B3F` 四层内部蓝图与轮廓图（`1050×1050 RGBA WebP`），校准对齐参数（`cx=-212, cz=-1020, sizeM=400, rotDeg=0`），补齐 `label` 与 `东坑道` 等室内地名分层。
+- **精确三维盒触发与边界防抖（`app/js/dungeon-layer.js`）**：接入 40 个官方 `LargeDungeonFloorArea` 旋转三维盒（`X / Z / 高度`），支持「当前楼层优先 + ±1.5m 防抖」，彻底杜绝城堡外同高度或地面护城河/船坞误触发；走出三维盒自动复位楼层栏并关闭旧点位卡片。
+- **图标点、宝箱联动与双语/窄屏完善（`app/data/chests_official.js` / `app/data/i18n/names_en.js` / `app/css/style.css`）**：补齐 7 处黑塞尔达伏击/主殿终战检查点、23 个浮空宝箱（地表遗迹 23 个不混入）、6 座极简橙点大火盆、4 处专属爬梯图标、2 处 Boss 徽章强敌与「幻影加侬」攻略卡；移除死胡同路障与王座雕像重叠点；无损还原 `chests_official.js` 全部 1,324 条 64 位 `act_hash`；补齐 4 类卢比/木箭英文翻译；修复 `641–720px` 窄屏与矮视口下楼层栏遮挡/塌陷。
+
+---
+
 ## TOTKMAP V3.2.2 — 四大神殿分层地图叠层、蓝图校准与坐标统一（2026-12-31）
 
 > **摘要（Release 正文用这几条 · TOTKmap V3.2.2）**

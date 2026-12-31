@@ -3113,5 +3113,9 @@ window.TOTK_NAMES_EN = {
   "格鲁德地底": "Gerudo Depths",
   "海布拉地底": "Hebra Depths",
   "费罗尼地底": "Faron Depths",
-  "阿卡莱地底": "Akkala Depths"
+  "阿卡莱地底": "Akkala Depths",
+  "木箭 x5": "Arrow x5",
+  "红卢比 (20)": "Red Rupee (20)",
+  "紫卢比 (50)": "Purple Rupee (50)",
+  "金卢比 (300)": "Gold Rupee (300)"
 };

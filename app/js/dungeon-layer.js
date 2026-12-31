@@ -1321,20 +1321,30 @@
   /* 精确三维盒判定（用于海拉鲁城堡等与地表重叠的立体结构）：
    * floorBoxes 格式：[cx, cz, hx, hz, ryRad, altMin, altMax, floorKey]
    * 已按优先级（B3F → B2F → B1F → 1F，同层小体积优先）排序，绝不单靠高度误触发 */
-  function resolveFloorBy3DBoxes(d, wx, wz, alt) {
+  function resolveFloorBy3DBoxes(d, wx, wz, alt, curFloor) {
     var boxes = d && d.floorBoxes;
     if (!boxes || !boxes.length) return null;
+    var firstHit = null;
+    var curMatch = false;
+    var curHyst = false;
     for (var i = 0; i < boxes.length; i++) {
       var b = boxes[i];
       var dx = wx - b[0], dz = wz - b[1];
       var c = Math.cos(b[4]), s = Math.sin(b[4]);
       var rx = dx * c - dz * s;
       var rz = dx * s + dz * c;
-      if (Math.abs(rx) <= b[2] && Math.abs(rz) <= b[3] && alt >= b[5] && alt <= b[6]) {
-        return b[7];
+      if (Math.abs(rx) <= b[2] && Math.abs(rz) <= b[3]) {
+        if (alt >= b[5] && alt <= b[6]) {
+          if (!firstHit) firstHit = b[7];
+          if (curFloor && b[7] === curFloor) { curMatch = true; break; }
+        } else if (curFloor && b[7] === curFloor && alt >= b[5] - 1.5 && alt <= b[6] + 1.5) {
+          curHyst = true;
+        }
       }
     }
-    return null;
+    if (curMatch) return curFloor;
+    if (firstHit) return firstHit;
+    return curHyst ? curFloor : null;
   }
 
   function onPlayerPos(wx, wz, alt, layer) {
@@ -1344,7 +1354,8 @@
       var d = DUNGEONS[i];
       if (d.layer !== layer) continue;
       if (d.floorBoxes && d.floorBoxes.length) {
-        var bf = resolveFloorBy3DBoxes(d, wx, wz, alt);
+        var curFl = (activeDgn === d) ? activeFloor : null;
+        var bf = resolveFloorBy3DBoxes(d, wx, wz, alt, curFl);
         if (bf) { hitDgn = d; boxFloor = bf; break; }
         continue;
       }
