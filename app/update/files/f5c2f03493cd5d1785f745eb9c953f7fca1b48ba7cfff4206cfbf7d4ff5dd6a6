@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "updatedAt": "2027-01-01",
+  "profiles": [
+    {
+      "id": "builtin-1.2.1",
+      "name": "TotK Recomp 通用配置 (1.2.1)",
+      "recompVersion": "TotK Recomp (全系通用)",
+      "gameVersion": "1.2.1",
+      "note": "官方实机验证通过 · 适用于 TotK-Recomp 1.2.1 全系构建（与 exe 大小无关）",
+      "verified": true,
+      "fingerprint": {
+        "mainBase": "0x7000000000"
+      },
+      "mainBase": "0x7000000000",
+      "heapRanges": [
+        { "lo": "0x100000000", "hi": "0x180000000" }
+      ],
+      "staticChains": [
+        { "ptrOffset": "0x4726008", "structOffset": "0x10" },
+        { "ptrOffset": "0x4727978", "structOffset": "0x60" },
+        { "ptrOffset": "0x4723FF8", "structOffset": "0xA0" },
+        { "ptrOffset": "0x46992C8", "structOffset": "0x50" },
+        { "ptrOffset": "0x46CE048", "structOffset": "0x90" }
+      ]
+    },
+    {
+      "id": "builtin-1.4.3",
+      "name": "TotK Recomp 通用配置 (1.4.3)",
+      "recompVersion": "TotK Recomp (全系通用)",
+      "gameVersion": "1.4.3",
+      "note": "官方实机验证通过 · 适用于 TotK-Recomp 1.4.3 全系构建（与 exe 大小无关）",
+      "verified": true,
+      "fingerprint": {
+        "mainBase": "0x7000000000"
+      },
+      "mainBase": "0x7000000000",
+      "heapRanges": [
+        { "lo": "0x100000000", "hi": "0x1A0000000" }
+      ],
+      "staticChains": [
+        { "ptrOffset": "0x3A4EC80", "structOffset": "0x118" },
+        { "ptrOffset": "0x3A4EC80", "structOffset": "0x178" },
+        { "ptrOffset": "0x3A4FC48", "structOffset": "0xF0" },
+        { "ptrOffset": "0x3A4FC48", "structOffset": "0xFC" },
+        { "ptrOffset": "0x3A5E9A0", "structOffset": "0x150" },
+        { "ptrOffset": "0x3A608C8", "structOffset": "0x1C0" },
+        { "ptrOffset": "0x3A62ED8", "structOffset": "0xC0" },
+        { "ptrOffset": "0x3A63410", "structOffset": "0x58" },
+        { "ptrOffset": "0x3A64660", "structOffset": "0x1E0" },
+        { "ptrOffset": "0x3A4E6E0", "structOffset": "0x50" }
+      ]
+    },
+    {
+      "id": "builtin-ns2e-1.4.3",
+      "name": "TotK NS2E 通用配置 (1.4.3)",
+      "recompVersion": "TotK-NS2E (Longshot)",
+      "gameVersion": "1.4.3",
+      "note": "官方实机验证通过 · 适用于 TotK Switch 2 Edition (Longshot) 1.4.3，guest 基址 0x100000000000",
+      "verified": true,
+      "fingerprint": {
+        "mainBase": "0x100080000000"
+      },
+      "mainBase": "0x100080000000",
+      "heapRanges": [
+        { "lo": "0x101000000000", "hi": "0x108000000000" }
+      ],
+      "staticChains": [
+        { "ptrOffset": "0x3BB9638", "structOffset": "0x118" },
+        { "ptrOffset": "0x3BB9638", "structOffset": "0x178" },
+        { "ptrOffset": "0x3BBA600", "structOffset": "0xF0" },
+        { "ptrOffset": "0x3BBA600", "structOffset": "0xFC" },
+        { "ptrOffset": "0x3BC9350", "structOffset": "0x150" },
+        { "ptrOffset": "0x3BCB278", "structOffset": "0x1C0" },
+        { "ptrOffset": "0x3BCD908", "structOffset": "0xC0" },
+        { "ptrOffset": "0x3BCDE40", "structOffset": "0x58" },
+        { "ptrOffset": "0x3BCF090", "structOffset": "0x1E0" }
+      ]
+    }
+  ]
+}
