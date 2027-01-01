@@ -121,12 +121,37 @@ func (a *App) collectEnvDiag() map[string]any {
 	if ip := lanIPv4(); ip != "" {
 		res["lanIP"] = ip
 		res["lanUrl"] = fmt.Sprintf("http://%s:%d/botw/?follow=1&game=totk", ip, port)
+		// 实测局域网 IP 访问 /pos（绕过系统代理），区分本机回环通但 LAN IP 被拦截的情况
+		lanOk := false
+		lanErr := ""
+		if lResp, err := client.Get(fmt.Sprintf("http://%s:%d/pos?who=gui-diag-lan", ip, port)); err != nil {
+			lanErr = err.Error()
+		} else {
+			lResp.Body.Close()
+			lanOk = lResp.StatusCode == http.StatusOK
+			if !lanOk {
+				lanErr = fmt.Sprintf("HTTP %d", lResp.StatusCode)
+			}
+		}
+		res["lanPosOk"] = lanOk
+		res["lanPosErr"] = lanErr
+	}
+
+	netProfile, fwSummary := networkEnvDiag(port)
+	if netProfile != "" {
+		res["netProfile"] = netProfile
+	}
+	if fwSummary != "" {
+		res["firewall"] = fwSummary
 	}
 
 	var lines []string
 	lines = append(lines, fmt.Sprintf("port=%d loopbackOk=%v err=%q", port, res["loopbackOk"], res["loopbackErr"]))
 	lines = append(lines, fmt.Sprintf("proxyEnabled=%v server=%q bypassLocal=%v", res["proxyEnabled"], res["proxyServer"], res["proxyBypassLocal"]))
-	lines = append(lines, fmt.Sprintf("lanIP=%v", res["lanIP"]))
+	lines = append(lines, fmt.Sprintf("lanIP=%v lanPosOk=%v lanPosErr=%q", res["lanIP"], res["lanPosOk"], res["lanPosErr"]))
+	if netProfile != "" || fwSummary != "" {
+		lines = append(lines, fmt.Sprintf("netProfile=%q firewall=%q", netProfile, fwSummary))
+	}
 	res["summary"] = strings.Join(lines, "\n")
 	return res
 }

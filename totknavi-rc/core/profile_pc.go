@@ -104,6 +104,32 @@ var builtinProfiles = []MemoryProfile{
 			{PtrOffset: "0x3A4E6E0", StructOffset: "0x50"}, // Debug #44：大世界为空/停更，降到最后
 		},
 	},
+	{
+		ID:            "profile-3-ns2e-143",
+		Name:          "默认配置 (TotK-NS2E · 1.4.3)",
+		RecompVersion: "TotK-NS2E (Longshot)",
+		GameVersion:   "1.4.3",
+		Note:          "内置 NS2E (Switch 2 Edition) 1.4.3 通用偏移，guest 地址空间基址 0x100000000000",
+		Verified:      true,
+		Fingerprint: ProfileFingerprint{
+			MainBase: "0x100080000000",
+		},
+		MainBase: "0x100080000000",
+		HeapRanges: []HeapRange{
+			{Lo: "0x101000000000", Hi: "0x108000000000"},
+		},
+		StaticChains: []StaticChainEntry{
+			{PtrOffset: "0x3BB9638", StructOffset: "0x118"},
+			{PtrOffset: "0x3BB9638", StructOffset: "0x178"},
+			{PtrOffset: "0x3BBA600", StructOffset: "0xF0"},
+			{PtrOffset: "0x3BBA600", StructOffset: "0xFC"},
+			{PtrOffset: "0x3BC9350", StructOffset: "0x150"},
+			{PtrOffset: "0x3BCB278", StructOffset: "0x1C0"},
+			{PtrOffset: "0x3BCD908", StructOffset: "0xC0"},
+			{PtrOffset: "0x3BCDE40", StructOffset: "0x58"},
+			{PtrOffset: "0x3BCF090", StructOffset: "0x1E0"},
+		},
+	},
 }
 
 var (
@@ -299,6 +325,10 @@ func isBlockedCameraChain(c StaticChainEntry) bool {
 		return true
 	case po == 0x3A4CF68 && so == 0x118:
 		return true
+	case po == 0x3BB7918 && so == 0x98:
+		return true
+	case po == 0x3BB7920 && so == 0x118:
+		return true
 	}
 	return false
 }
@@ -460,19 +490,41 @@ func selectActiveProfile(exeSize uintptr) *MemoryProfile {
 		}
 	}
 
+	// Longshot / TotK NS2E：优先精确匹配 MainBase 为 0x100080000000 的配置单，避免误选 Switch 1 版 1.4.3 / 1.2.1。
+	rv, _ := getDetectedVersions()
+	rvLow := strings.ToLower(rv)
+	isNS2E := strings.Contains(rvLow, "ns2e") || strings.Contains(rvLow, "longshot")
+	if isNS2E {
+		for _, p := range externals {
+			if mb, ok := parseHexPtr(p.MainBase); ok && isTotkNS2EMainBase(mb) {
+				setActiveProfileState(p, true, false)
+				return p
+			}
+		}
+		for i := range builtinProfiles {
+			if mb, ok := parseHexPtr(builtinProfiles[i].MainBase); ok && isTotkNS2EMainBase(mb) {
+				p := builtinProfiles[i]
+				setActiveProfileState(&p, true, false)
+				return &p
+			}
+		}
+	}
+
 	// 优先用存档头部判定真实游戏版本（100% 准确，不靠猜），缺省退回窗口标题检测
 	gv := detectGameVersionFromSave()
 	if gv == "" {
 		_, gv = getDetectedVersions()
 	} else {
-		rv, _ := getDetectedVersions()
 		setDetectedVersions(rv, gv)
 	}
 
 	if gv != "" {
-		// 先在外部配置中找同版本（exeSize 精确优先）
+		// 先在外部配置中找同版本（exeSize 精确优先，且排除 NS2E 专用配置）
 		if exeSize != 0 {
 			for _, p := range externals {
+				if mb, ok := parseHexPtr(p.MainBase); ok && isTotkNS2EMainBase(mb) {
+					continue
+				}
 				if p.GameVersion == gv && p.Fingerprint.ExeSize == exeSize {
 					setActiveProfileState(p, true, false)
 					return p
@@ -480,13 +532,19 @@ func selectActiveProfile(exeSize uintptr) *MemoryProfile {
 			}
 		}
 		for _, p := range externals {
+			if mb, ok := parseHexPtr(p.MainBase); ok && isTotkNS2EMainBase(mb) {
+				continue
+			}
 			if p.GameVersion == gv {
 				setActiveProfileState(p, true, false)
 				return p
 			}
 		}
-		// 再在内置配置中找同版本
+		// 再在内置配置中找同版本（排除 NS2E 专用配置）
 		for i := range builtinProfiles {
+			if mb, ok := parseHexPtr(builtinProfiles[i].MainBase); ok && isTotkNS2EMainBase(mb) {
+				continue
+			}
 			if builtinProfiles[i].GameVersion == gv {
 				p := builtinProfiles[i]
 				setActiveProfileState(&p, true, false)
@@ -590,7 +648,13 @@ func activeStaticChains() []staticPtrChain {
 	}
 	addList(prof.StaticChains)
 	if !isActiveProfileExact() {
+		profMB, _ := parseHexPtr(prof.MainBase)
+		profNS2E := isTotkNS2EMainBase(profMB)
 		for i := range builtinProfiles {
+			bMB, _ := parseHexPtr(builtinProfiles[i].MainBase)
+			if isTotkNS2EMainBase(bMB) != profNS2E {
+				continue
+			}
 			addList(builtinProfiles[i].StaticChains)
 		}
 	}

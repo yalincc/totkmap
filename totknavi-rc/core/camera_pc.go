@@ -118,6 +118,7 @@ func resolveCamSlot(h uintptr, mainBase uintptr, playerMem [3]float32) (uintptr,
 		return 0, 0, false
 	}
 	const mainSpan = uintptr(0x8000000)
+	guestOff := totkPCMainOffsetForBase(mainBase)
 	refs := make(map[uintptr]uintptr, 1<<15)
 	addr := mainBase
 	for addr < mainBase+mainSpan {
@@ -142,8 +143,12 @@ func resolveCamSlot(h uintptr, mainBase uintptr, playerMem [3]float32) (uintptr,
 				for i := 0; i+8 <= len(buf); i += 8 {
 					v := uintptr(binary.LittleEndian.Uint64(buf[i:]))
 					if v >= 0x100000000 && v < 0x8000000000 && v%8 == 0 {
-						if _, exists := refs[v]; !exists {
-							refs[v] = mbi.BaseAddress + off + uintptr(i) - mainBase
+						hostV := v
+						if guestOff != 0 && hostV < guestOff {
+							hostV += guestOff
+						}
+						if _, exists := refs[hostV]; !exists {
+							refs[hostV] = mbi.BaseAddress + off + uintptr(i) - mainBase
 						}
 					}
 				}
@@ -239,6 +244,9 @@ func (c *pcCamTracker) sample(h uintptr, pid uint32, mainBase uintptr, hudPos [3
 	obj := uintptr(binary.LittleEndian.Uint64(pbuf))
 	if obj < 0x100000000 || obj >= 0x8000000000 {
 		return lastDeg, hasLast
+	}
+	if guestOff := totkPCMainOffsetForBase(mainBase); guestOff != 0 && obj < guestOff {
+		obj += guestOff
 	}
 	buf := readMem(h, obj+posOff, 24)
 	deg, ok := camDegFromPosAt(buf)

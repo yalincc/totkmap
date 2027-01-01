@@ -99,14 +99,15 @@ func (a *App) SyncCloudProfiles() string {
 		}
 		_ = os.WriteFile(dst, raw, 0644)
 	}
-	// 自动清理不在本次云端清单里的旧冗余 cloud-*.json（绝不删除用户本地生成的 local-*.json）
+	// 自动清理不在本次云端清单里的旧冗余 cloud-*.json 与过期 builtin-*.json（绝不删除用户本地生成的 local-*.json）
 	if entries, err := os.ReadDir(dir); err == nil {
 		for _, e := range entries {
 			if e.IsDir() {
 				continue
 			}
 			low := strings.ToLower(e.Name())
-			if strings.HasPrefix(low, "cloud-") && strings.HasSuffix(low, ".json") && !keepFiles[low] {
+			isManaged := strings.HasPrefix(low, "cloud-") || strings.HasPrefix(low, "builtin-")
+			if isManaged && strings.HasSuffix(low, ".json") && !keepFiles[low] {
 				if os.Remove(filepath.Join(dir, e.Name())) == nil {
 					removed++
 				}

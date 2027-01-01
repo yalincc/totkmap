@@ -104,3 +104,57 @@ func TestTotkPCProcessCommandLineSelf(t *testing.T) {
 		t.Fatalf("totkPCProcessCommandLine(self) returned empty string")
 	}
 }
+
+func TestReadLongshotBuildMetaAndNS2EBase(t *testing.T) {
+	root := t.TempDir()
+	buildDir := filepath.Join(root, "builds", "default")
+	if err := os.MkdirAll(buildDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	raw := []byte(`{"builder":"v0.8.0","game":{"nup":"F:\\TOTKNS2E\\rom\\Tears of the Kingdom - Switch 2 Edition [0400F2C0115B6001] [v1.4.3]\\game.nup"}}`)
+	if err := os.WriteFile(filepath.Join(buildDir, "longshot_build.json"), raw, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	rv, gv := readLongshotBuildMeta(buildDir)
+	if rv != "TotK-NS2E (Longshot v0.8.0)" || gv != "1.4.3" {
+		t.Fatalf("longshot meta mismatch: rv=%q gv=%q", rv, gv)
+	}
+	if !isTotkNS2EMainBase(totkNS2EMainBase) || totkPCMainOffsetForBase(totkNS2EMainBase) != totkNS2EGuestBase {
+		t.Fatalf("NS2E base helper mismatch")
+	}
+	if isTotkNS2EMainBase(totkPCMainBase) || totkPCMainOffsetForBase(totkPCMainBase) != 0 {
+		t.Fatalf("Recomp base helper mismatch")
+	}
+
+	// Verify profile selection picks profile-3-ns2e-143 for NS2E versions
+	prevRV, prevGV := getDetectedVersions()
+	defer setDetectedVersions(prevRV, prevGV)
+	setDetectedVersions(rv, gv)
+	prof := selectActiveProfile(0)
+	if prof.ID != "profile-3-ns2e-143" {
+		t.Fatalf("expected profile-3-ns2e-143, got %q", prof.ID)
+	}
+}
+
+func TestResolveCompanionSaveTargetsNS2E(t *testing.T) {
+	root := t.TempDir()
+	acct := "5a3c9e1f0b7d24680000000000000001"
+	saveFile := filepath.Join(root, "profile", "saves", "save", acct, "slot_00", "progress.sav")
+	workFile := filepath.Join(root, "profile", "saves", "save-work", acct, "slot_00", "progress.sav")
+	for _, f := range []string{saveFile, workFile} {
+		if err := os.MkdirAll(filepath.Dir(f), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(f, []byte("ok"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t1 := resolveCompanionSaveTargets(saveFile)
+	if len(t1) != 2 {
+		t.Fatalf("save -> companion expected 2 targets, got %v", t1)
+	}
+	t2 := resolveCompanionSaveTargets(workFile)
+	if len(t2) != 2 {
+		t.Fatalf("save-work -> companion expected 2 targets, got %v", t2)
+	}
+}

@@ -43,10 +43,32 @@ const (
 	// 不随 ASLR 变化——这是 PC 版相对模拟器最大的优势：一次定位，永久有效。
 	totkPCMainBase = uintptr(0x7000000000)
 
+	// totkNS2EGuestBase / totkNS2EMainBase Longshot（TotK NS2E）虚拟地址空间与 main 镜像基址。
+	// Longshot 将 guest 地址空间整体映射到 0x100000000000，main NSO 镜像位于 +0x80000000（无 MOD0 头）。
+	totkNS2EGuestBase = uintptr(0x100000000000)
+	totkNS2EMainBase  = uintptr(0x100080000000)
+
 	// totkPCProcName 游戏进程名（全小写比较）。totk_xlate.exe 是构建期工具，
 	// 运行时不存在；仍要显式排除，避免构建时误连。
 	totkPCProcName = "totk.exe"
+
+	// totkNS2EProcName Longshot（TotK Switch 2 Edition PC 版）游戏本体进程名。
+	totkNS2EProcName = "longshot-game.exe"
 )
+
+// isTotkNS2EMainBase 判断 mainBase 是否位于 Longshot / NS2E guest 地址空间内。
+func isTotkNS2EMainBase(mainBase uintptr) bool {
+	return mainBase >= totkNS2EGuestBase && mainBase < totkNS2EGuestBase+0x8000000000
+}
+
+// totkPCMainOffsetForBase 返回 guest 指针转宿主 VA 时需叠加的基址偏移：
+// TotK-Recomp / TOTK Unbound 为 0；TotK-NS2E（Longshot）为 0x100000000000。
+func totkPCMainOffsetForBase(mainBase uintptr) uintptr {
+	if isTotkNS2EMainBase(mainBase) {
+		return totkNS2EGuestBase
+	}
+	return 0
+}
 
 // mainAnchor 主模块镜像开头的 12 字节（NSO module header 前段，含 "MOD0" 魔数）。
 // 用于确认 0x7000000000 处确实是主模块而不是别的映射（换 Recomp 版本时要靠它兜底）。
@@ -160,7 +182,19 @@ func (p *totkpcPlatform) MainBase() uintptr {
 		}
 	}
 
-	// 3. 兜底：TOTK Unbound / 1.4.3 等构建在 0x7000000000 开头不含 MOD0，且 totk.log 可能为空。
+	// 3. Longshot / TotK NS2E：guest 空间在 0x100000000000，main 镜像位于 0x100080000000（无 MOD0 头）。
+	if foundBase == 0 {
+		if buf := readMem(p.h, totkNS2EMainBase, 64); len(buf) >= 12 {
+			for _, b := range buf {
+				if b != 0 {
+					foundBase = totkNS2EMainBase
+					break
+				}
+			}
+		}
+	}
+
+	// 4. 兜底：TOTK Unbound / 1.4.3 等构建在 0x7000000000 开头不含 MOD0，且 totk.log 可能为空。
 	//    与 keys_totkpc.go Probe() 口径对齐：默认基址可读且非全零即认定为主模块基址。
 	if foundBase == 0 {
 		if buf := readMem(p.h, totkPCMainBase, 64); len(buf) >= 12 {
@@ -227,13 +261,14 @@ func totkPCFindTarget() (uint32, string) {
 					return e.ProcessID, rawName
 				}
 			} else {
-				if name == totkPCProcName {
+				if name == totkPCProcName || name == totkNS2EProcName {
 					exactPid, exactName = e.ProcessID, rawName
 					break
 				}
 				if fuzzyPid == 0 &&
 					!strings.Contains(name, "navi") &&
 					!strings.Contains(name, "xlate") &&
+					!strings.Contains(name, "ns2e") &&
 					(strings.Contains(name, "totk") || strings.Contains(name, "tears") || strings.Contains(name, "zelda")) {
 					fuzzyPid, fuzzyName = e.ProcessID, rawName
 				}
@@ -430,11 +465,25 @@ func totkPCProcessSaveRoots(h uintptr, exePath string) []string {
 	if dir == "" {
 		return nil
 	}
-	return []string{
+	roots := []string{
 		filepath.Join(dir, "profile", "save-tx", "work"),
 		filepath.Join(dir, "profile", "save"),
+		filepath.Join(dir, "profile", "saves", "save-work"),
+		filepath.Join(dir, "profile", "saves", "save"),
 		filepath.Join(dir, "save"),
 	}
+	// Longshot / TotK NS2E 默认目录：<root>\builds\<name>\longshot-game.exe -> <root>\profile\saves\{save-work,save}
+	if strings.EqualFold(filepath.Base(exePath), totkNS2EProcName) {
+		parent := filepath.Dir(dir)
+		if strings.EqualFold(filepath.Base(parent), "builds") {
+			nsRoot := filepath.Dir(parent)
+			roots = append([]string{
+				filepath.Join(nsRoot, "profile", "saves", "save-work"),
+				filepath.Join(nsRoot, "profile", "saves", "save"),
+			}, roots...)
+		}
+	}
+	return roots
 }
 
 // ---- totk.exe 模块定位（ASLR 后基址）----
@@ -618,6 +667,8 @@ func (p *totkpcPlatform) SaveRoots() []string {
 	// ③ 常见盘符兜底（GUI 先起、游戏未启动时用）
 	for _, drive := range []string{"C:\\", "D:\\", "E:\\", "F:\\", "G:\\", "H:\\", "I:\\", "J:\\", "K:\\", "L:\\"} {
 		for _, sub := range []string{
+			filepath.Join(drive, "TOTKNS2E", "profile", "saves", "save-work"),
+			filepath.Join(drive, "TOTKNS2E", "profile", "saves", "save"),
 			filepath.Join(drive, "TOTKPC", "profile", "save"),
 			filepath.Join(drive, "TotKPC", "profile", "save"),
 			filepath.Join(drive, "TOTKUnbound", "game", "profile", "save-tx", "work"),
@@ -685,9 +736,37 @@ func readTotkInstallMeta(exeDir string) (recompVer, gameVer string) {
 	return parseTotkInstallJSON(data, isUnbound)
 }
 
-// detectGameVersions 尝试从游戏窗口标题、totk-install.json 或 logs/totk.log 提取 PC 编译版本（如 TotK Recomp / TOTK Unbound）与游戏版本（如 1.2.1 / 1.4.3）。
+// readLongshotBuildMeta 从 Longshot / TotK NS2E 构建目录读取 longshot_build.json 提取版本信息。
+func readLongshotBuildMeta(exeDir string) (recompVer, gameVer string) {
+	data, err := os.ReadFile(filepath.Join(exeDir, "longshot_build.json"))
+	if err != nil {
+		return "", ""
+	}
+	var meta struct {
+		Builder string `json:"builder"`
+		Game    struct {
+			Nup string `json:"nup"`
+		} `json:"game"`
+	}
+	if err := json.Unmarshal(data, &meta); err != nil {
+		return "", ""
+	}
+	b := strings.TrimSpace(meta.Builder)
+	if b != "" {
+		recompVer = "TotK-NS2E (Longshot " + b + ")"
+	} else {
+		recompVer = "TotK-NS2E (Longshot)"
+	}
+	reVer := regexp.MustCompile(`(?:^|[^0-9])(1\.\d\.\d)(?:[^0-9]|$)`)
+	if m := reVer.FindStringSubmatch(meta.Game.Nup); len(m) > 1 {
+		gameVer = m[1]
+	}
+	return recompVer, gameVer
+}
+
+// detectGameVersions 尝试从游戏窗口标题、totk-install.json、longshot_build.json 或 logs/totk.log 提取 PC 编译版本与游戏版本。
 func detectGameVersions(pid uint32, h uintptr) (recompVer, gameVer string) {
-	reRecomp := regexp.MustCompile(`(?i)(totk[\s\-_]*(?:recomp|unbound)(?:\s+v?\d+\.\d+(?:\.\d+)?(?:[\-+][0-9a-zA-Z.\-]+)?)?)`)
+	reRecomp := regexp.MustCompile(`(?i)(totk[\s\-_]*(?:recomp|unbound|ns2e)(?:\s+v?\d+\.\d+(?:\.\d+)?(?:[\-+][0-9a-zA-Z.\-]+)?)?)`)
 	reGameVer := regexp.MustCompile(`(?i)\b(1\.\d\.\d)\b`)
 
 	if title := getProcessWindowTitle(pid); title != "" {
@@ -702,6 +781,16 @@ func detectGameVersions(pid uint32, h uintptr) (recompVer, gameVer string) {
 	if (recompVer == "" || gameVer == "") && h != 0 {
 		if exePath := totkPCProcessPath(h); exePath != "" {
 			exeDir := filepath.Dir(exePath)
+			// 优先读取 Longshot / TotK NS2E 构建元数据
+			if rv, gv := readLongshotBuildMeta(exeDir); rv != "" || gv != "" {
+				recompVer = rv
+				if gameVer == "" {
+					gameVer = gv
+				}
+				if recompVer != "" && gameVer != "" {
+					return recompVer, gameVer
+				}
+			}
 			// 优先读取结构化的 totk-install.json（TOTK Unbound / 新版 Recomp 均生成）
 			if rv, gv := readTotkInstallMeta(exeDir); rv != "" || gv != "" {
 				if recompVer == "" {

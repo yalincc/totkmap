@@ -47,6 +47,8 @@ func (k *totkpcKey) Probe() []Candidate {
 		if h, openErr := openProcessErr(pr.pid); h != 0 {
 			if b := readMem(h, totkPCMainBase, 64); len(b) >= 12 {
 				loaded = true
+			} else if b := readMem(h, totkNS2EMainBase, 64); len(b) >= 12 {
+				loaded = true
 			} else {
 				step = "read"
 			}
@@ -120,10 +122,12 @@ func (k *totkpcKey) SaveRoots() []string {
 		}
 	}
 
-	// ③ 未运行时的常见盘符兜底（对齐 platform_totkpc.go，含 TOTKUnbound）
+	// ③ 未运行时的常见盘符兜底（对齐 platform_totkpc.go，含 TOTKUnbound 与 TOTKNS2E）
 	if !running {
 		for _, drive := range []string{"C:\\", "D:\\", "E:\\", "F:\\", "G:\\", "H:\\", "I:\\", "J:\\", "K:\\", "L:\\"} {
 			for _, sub := range []string{
+				filepath.Join(drive, "TOTKNS2E", "profile", "saves", "save-work"),
+				filepath.Join(drive, "TOTKNS2E", "profile", "saves", "save"),
 				filepath.Join(drive, "TOTKUnbound", "game", "profile", "save-tx", "work"),
 				filepath.Join(drive, "TOTKUnbound", "game", "profile", "save"),
 				filepath.Join(drive, "TOTK-Unbound", "game", "profile", "save-tx", "work"),

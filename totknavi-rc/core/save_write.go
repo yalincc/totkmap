@@ -62,7 +62,34 @@ func resolveCompanionSaveTargets(primary string) []string {
 	slotDir := filepath.Base(filepath.Dir(clean))
 	fileName := filepath.Base(clean)
 
-	if idx := strings.Index(low, string(filepath.Separator)+"save-tx"+string(filepath.Separator)+"work"+string(filepath.Separator)); idx >= 0 {
+	if idx := strings.Index(low, string(filepath.Separator)+"saves"+string(filepath.Separator)+"save-work"+string(filepath.Separator)); idx >= 0 {
+		savesDir := clean[:idx+len(string(filepath.Separator)+"saves")]
+		saveBase := filepath.Join(savesDir, "save")
+		if entries, err := os.ReadDir(saveBase); err == nil {
+			for _, e := range entries {
+				if !e.IsDir() {
+					continue
+				}
+				cand := filepath.Join(saveBase, e.Name(), slotDir, fileName)
+				if fi, err := os.Stat(cand); err == nil && !fi.IsDir() {
+					targets = append(targets, cand)
+				}
+			}
+		}
+	} else if idx := strings.Index(low, string(filepath.Separator)+"saves"+string(filepath.Separator)+"save"+string(filepath.Separator)); idx >= 0 {
+		savesDir := clean[:idx+len(string(filepath.Separator)+"saves")]
+		saveWorkBase := filepath.Join(savesDir, "save-work")
+		acctDir := filepath.Base(filepath.Dir(filepath.Dir(clean)))
+		for _, cand := range []string{
+			filepath.Join(saveWorkBase, acctDir, slotDir, fileName),
+			filepath.Join(saveWorkBase, slotDir, fileName),
+		} {
+			if fi, err := os.Stat(cand); err == nil && !fi.IsDir() {
+				targets = append(targets, cand)
+				break
+			}
+		}
+	} else if idx := strings.Index(low, string(filepath.Separator)+"save-tx"+string(filepath.Separator)+"work"+string(filepath.Separator)); idx >= 0 {
 		profileDir := clean[:idx]
 		saveBase := filepath.Join(profileDir, "save")
 		entries, err := os.ReadDir(saveBase)

@@ -142,6 +142,9 @@ func readStaticChainEntry(h, mainBase uintptr, c StaticChainEntry) ([3]float32, 
 	if heapPtr < 0x100000000 || heapPtr >= 0x7FFFFFFFFFFF {
 		return zero, 0, false
 	}
+	if guestOff := totkPCMainOffsetForBase(mainBase); guestOff != 0 && heapPtr < guestOff {
+		heapPtr += guestOff
+	}
 	addr := heapPtr + so
 	cBytes := readMem(h, addr, 12)
 	if len(cBytes) < 12 {
@@ -169,6 +172,7 @@ func deepReverseStaticChainsByCoord(h, mainBase uintptr, targetHud [3]float32, m
 	var actorChains, ringChains []StaticChainEntry
 	seen := make(map[string]bool)
 	checkedPtr := make(map[uintptr]bool)
+	guestOff := totkPCMainOffsetForBase(mainBase)
 	const chunk = uintptr(4 * 1024 * 1024)
 
 	for off := uintptr(0); off < deepScanMainWindow && len(actorChains) < capLimit; {
@@ -202,6 +206,9 @@ func deepReverseStaticChainsByCoord(h, mainBase uintptr, targetHud [3]float32, m
 				ptr := uintptr(binary.LittleEndian.Uint64(buf[i : i+8]))
 				if ptr < 0x100000000 || ptr >= 0x7FFFFFFFFFFF || ptr%4 != 0 {
 					continue
+				}
+				if guestOff != 0 && ptr < guestOff {
+					ptr += guestOff
 				}
 				if ptr >= mainBase && ptr < mainBase+deepScanMainWindow {
 					continue

@@ -7,6 +7,18 @@
 > **摘要块 = 发布正文**：每个版本开头那段「摘要」就是 GitHub Release 正文的内容源，发布时直接复制，
 > 不另起炉灶改写。规范见 [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md)（V2.7.0 起生效，旧版本不回填）。
 
+## TOTKNAVI v4.2.1 — 支持 TotK NS2E (v1.4.3) 与诊断包/局域网镜像增强（2027-01-01）
+
+> **摘要（Release 正文用这几条 · TOTKnavi v4.2.1）**
+> - 新增支持 TotK NS2E（Longshot v1.4.3），内置 L1 静态指针链并自动锁定相机视角锥
+> - 兼容 NS2E profile\saves\{save-work,save} 存档读取与伴生双写同步
+> - 优化诊断包判断 Windows 网络类型、入站防火墙规则及局域网 IP /pos 实测结果
+
+- **TotK NS2E（Longshot v1.4.3）匹配（`totknavi-rc/core/{platform_totkpc,keys_totkpc,l1_lock,camera_pc,profile_pc,deep_scan_pc,save_write}.go` / `app/profiles/index.json`）**：精确匹配 `longshot-game.exe`（排除启动器 `TotK-NS2E.exe`），探测 `0x100080000000` 主模块基址并自动叠加 guest 偏移 `0x100000000000`；内置并同步 `builtin-ns2e-1.4.3`（9 条实机验证 L1 静态指针链，自动避开相机高危链 `0x3BB7918+0x98` / `0x3BB7920+0x118`），自动锁定相机视角锥（`main+0x3C44490 +0xD0`）；支持 `profile\saves\{save-work,save}` 存档读取与伴生双写同步；既有 L1/L2 校准反算补齐 guest 地址换算；云端配置同步自动清理过期 `builtin-*.json` 与 `cloud-*.json`。
+- **诊断包增强与 `/botw/` `gzip` 压缩（`totknavi-rc/{diag_env_windows,diag_env_other,diagnostics}.go` / `totknavi-rc/core/server.go`）**：诊断包与网络自检新增 Windows 网络配置文件类型（`Public`/`Private`/`Domain`）、`totknavi`/监听端口入站防火墙规则排查以及 `http://<lanIP>:<port>/pos` 实测（区分本机回环通但 LAN IP 被拦截）；本地离线地图 `/botw/` 对 HTML/JS/CSS/JSON/SVG 文本响应启用 `gzip` 压缩（仅 `200 OK`、无 `Range`），加快手机同 WiFi 首屏加载。
+
+---
+
 ## TOTKMAP V3.2.4 — 城堡/神殿标点分层、全站高危与交互修复及英文/UX 完善（2026-12-31）
 
 > **摘要（Release 正文用这几条 · TOTKmap V3.2.4）**

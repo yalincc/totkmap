@@ -114,6 +114,10 @@ func readChainRaw(h, mainBase uintptr, chain staticPtrChain, order int) (l1Chain
 	if heapPtr == 0 || heapPtr < 0x100000000 {
 		return r, false
 	}
+	// Longshot / TotK NS2E：静态区存放的是 guest VA，读取前需叠加 0x100000000000。
+	if guestOff := totkPCMainOffsetForBase(mainBase); guestOff != 0 && heapPtr < guestOff {
+		heapPtr += guestOff
+	}
 	addr := heapPtr + chain.structOffset
 	// 防呆：若目标偏移处为 sead::LookAtCamera (mPos/mAt + mUp)，直接跳过
 	if addr >= 12 {

@@ -13,6 +13,7 @@
 package main
 
 import (
+	"compress/gzip"
 	_ "embed"
 	"encoding/json"
 	"fmt"
@@ -130,6 +131,63 @@ func readMapDirConfig() string {
 	return strings.TrimSpace(string(raw))
 }
 
+type gzipResponseWriter struct {
+	http.ResponseWriter
+	gw          *gzip.Writer
+	wroteHeader bool
+	useGzip     bool
+}
+
+func (g *gzipResponseWriter) WriteHeader(code int) {
+	if g.wroteHeader {
+		return
+	}
+	g.wroteHeader = true
+	if code == http.StatusOK {
+		g.useGzip = true
+		g.Header().Set("Content-Encoding", "gzip")
+		g.Header().Add("Vary", "Accept-Encoding")
+		g.Header().Del("Content-Length")
+	}
+	g.ResponseWriter.WriteHeader(code)
+}
+
+func (g *gzipResponseWriter) Write(b []byte) (int, error) {
+	if !g.wroteHeader {
+		g.WriteHeader(http.StatusOK)
+	}
+	if !g.useGzip {
+		return g.ResponseWriter.Write(b)
+	}
+	if g.gw == nil {
+		gw, err := gzip.NewWriterLevel(g.ResponseWriter, gzip.BestSpeed)
+		if err != nil {
+			g.useGzip = false
+			return g.ResponseWriter.Write(b)
+		}
+		g.gw = gw
+	}
+	return g.gw.Write(b)
+}
+
+func (g *gzipResponseWriter) Close() {
+	if g.gw != nil {
+		_ = g.gw.Close()
+	}
+}
+
+func isGzipTextExt(p string) bool {
+	if p == "" || strings.HasSuffix(p, "/") {
+		return true
+	}
+	switch strings.ToLower(filepath.Ext(p)) {
+	case ".html", ".htm", ".js", ".mjs", ".css", ".json", ".svg", ".txt", ".xml":
+		return true
+	default:
+		return false
+	}
+}
+
 func withStaticCacheHeaders(h http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		p := strings.TrimPrefix(r.URL.Path, "/")
@@ -140,6 +198,15 @@ func withStaticCacheHeaders(h http.Handler) http.Handler {
 			if p == "" || ext == ".html" || ext == ".js" || ext == ".css" || ext == ".json" {
 				w.Header().Set("Cache-Control", "no-cache")
 			}
+		}
+		if r.Method == http.MethodGet &&
+			r.Header.Get("Range") == "" &&
+			strings.Contains(r.Header.Get("Accept-Encoding"), "gzip") &&
+			isGzipTextExt(p) {
+			gw := &gzipResponseWriter{ResponseWriter: w}
+			defer gw.Close()
+			h.ServeHTTP(gw, r)
+			return
 		}
 		h.ServeHTTP(w, r)
 	})

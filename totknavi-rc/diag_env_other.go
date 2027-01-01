@@ -6,3 +6,8 @@ package main
 func systemProxy() (enabled bool, server string, bypassLocal bool) {
 	return false, "", true
 }
+
+// networkEnvDiag 非 Windows 平台返回空诊断。
+func networkEnvDiag(port int) (netProfile string, firewallSummary string) {
+	return "", ""
+}

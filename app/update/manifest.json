@@ -1,16 +1,14 @@
 {
   "schema": 1,
-  "generated": "2026-12-31T16:17:39+0800",
+  "generated": "2027-01-01T17:07:36+0800",
   "filesUrl": "https://totk.yalin.site/update/files/",
   "nav": {
-    "version": "v4.2.0",
-    "build": "1f960c1f",
+    "version": "v4.2.1",
+    "build": "c9ee7bf2",
     "notes": [
-      "限制更新备份仅留最新 1 份，启动自动清理历史残留",
-      "限制存档写回备份仅留最近 3 份，避免占用磁盘空间",
-      "未开启定位时停止后台轮询存档，空闲状态写入降频",
-      "启动检查跳过全量扫描瓦片，更新页新增「校验完整性」按钮",
-      "汇总支持 Unbound 1.4.3、整合包路径自动识别与存档安全热写回"
+      "新增支持 TotK NS2E（Longshot v1.4.3），内置 L1 静态指针链并自动锁定相机视角锥",
+      "兼容 NS2E profile\\saves\\{save-work,save} 存档读取与伴生双写同步",
+      "优化诊断包判断 Windows 网络类型、入站防火墙规则及局域网 IP /pos 实测结果"
     ],
     "files": [
       {
@@ -30,13 +28,13 @@
       },
       {
         "p": "totknavi-core.exe",
-        "h": "7c20a841d990abd2b7249e29fd4dcb1f3d927d188634135fc413e0d51f15ace2",
-        "s": 8338432
+        "h": "08e787bb4d038e35c9e114ad712d4a05692b949645d389f8a67211b445404566",
+        "s": 8462336
       },
       {
         "p": "totknavi.exe",
-        "h": "6788e7e987ab11e517598284d92eff50ff3236d51678d197e7ff5401862e5d2f",
-        "s": 13062144
+        "h": "59230c4d6bbd86806417ca0e352b5565c607b9bf5811e24348eb2a8f2b5bfaf6",
+        "s": 13067264
       },
       {
         "p": "xnavi-mirror-v0.2.0.apk",
@@ -45,7 +43,7 @@
       }
     ],
     "count": 6,
-    "bytes": 21471200
+    "bytes": 21600224
   },
   "map": {
     "version": "V3.2.4",
