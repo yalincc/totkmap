@@ -50,6 +50,36 @@ var TOTKSaveParser = (function () {
     return '0x' + ('0000000000000000' + hex).slice(-16);
   }
 
+  /* 宝箱存在两种存档表示：普通宝箱进入 GUID 表，部分神殿等宝箱
+   * 使用 Bool IsTreasureBoxOpen.<十进制 uint64 actor hash>。
+   * 从精确 GUID 字符串转 BigInt，绝不能读取已经丢精度的 Number act_hash。 */
+  function isChestGuidDone(parsed, guid, hasGuid) {
+    if (!guid) return false;
+    if (hasGuid(guid)) return true;
+    if (typeof hash !== 'function') return false;
+    var key;
+    try {
+      var raw = String(guid).trim();
+      if (!/^(?:0x[0-9a-f]{1,16}|[0-9]{1,20})$/i.test(raw)) return false;
+      var id = BigInt(raw);
+      if (id <= 0n || id > 0xffffffffffffffffn) return false;
+      key = hash('IsTreasureBoxOpen.' + id.toString(10)) >>> 0;
+    } catch (e) { return false; }
+    if (parsed.hashes && parsed.hashes[key] !== undefined) return parsed.hashes[key] === 1;
+    var off = parsed.valueByHash && parsed.valueByHash[key];
+    return off !== undefined && !!parsed.dv && parsed.dv.getUint32(off, true) === 1;
+  }
+
+  function isChestDone(parsed, item, hasGuid) {
+    if (!item) return false;
+    var guid = typeof item === 'string' ? item :
+      (item.guid || item.hash || item.save_guid || item.saveGuid || item.instanceId);
+    if (isChestGuidDone(parsed, guid, hasGuid)) return true;
+    return Array.isArray(item.alt_guids) && item.alt_guids.some(function (g) {
+      return isChestGuidDone(parsed, g, hasGuid);
+    });
+  }
+
   /* 辅助：统一获取探索映射表（双读兼容 TOTK_EXPLORE_SAVE_MAP 与 TOTK_EXPLORE_MAP，兼容 window 与 global） */
   function getExploreMap(explicitMap) {
     if (explicitMap && typeof explicitMap === 'object' && Object.keys(explicitMap).length > 0) return explicitMap;
@@ -250,58 +280,34 @@ var TOTKSaveParser = (function () {
     c('设计图石板', C.SCHEMATICS_STONE_FOUND.concat(C.SCHEMATICS_YIGA_FOUND));
     c('左纳乌制造机', DEVICE_DISPENSERS);
 
-    // 宝箱 (1,324 官方宝箱 GUID，支持 alt_guids 互斥双版本匹配)
+    // 宝箱：GUID 表与 IsTreasureBoxOpen 布尔标志共用同一判定，按宝箱 ID 只计一次。
     var chestDone = 0;
     var chestTotal = 0;
     var official = (typeof window !== 'undefined' && (window.TOTK_CHESTS_OFFICIAL || window.CHESTS_OFFICIAL)) ||
                    (typeof global !== 'undefined' && (global.TOTK_CHESTS_OFFICIAL || global.CHESTS_OFFICIAL)) || null;
-    if (official) {
-      var gsSet = new Set();
-      for (var gsi = 0; gsi < gs.length; gsi++) gsSet.add(normalizeGuid(gs[gsi]));
-      if (Array.isArray(official)) {
-        chestTotal = official.length;
-        for (var ci = 0; ci < official.length; ci++) {
-          var item = official[ci];
-          if (!item) continue;
-          var og = item.guid || item.hash || item.save_guid;
-          var hit = !!(og && gsSet.has(normalizeGuid(og)));
-          if (!hit && Array.isArray(item.alt_guids)) {
-            for (var ai = 0; ai < item.alt_guids.length; ai++) {
-              if (item.alt_guids[ai] && gsSet.has(normalizeGuid(item.alt_guids[ai]))) { hit = true; break; }
-            }
-          }
-          if (hit) chestDone++;
-        }
-      } else if (typeof official === 'object') {
-        for (var ok in official) {
-          chestTotal++;
-          var ov = official[ok];
-          var og2 = typeof ov === 'string' ? ov : (ov && (ov.guid || ov.hash || ov.save_guid));
-          var hit2 = !!(og2 && gsSet.has(normalizeGuid(og2)));
-          if (!hit2 && ov && Array.isArray(ov.alt_guids)) {
-            for (var ai2 = 0; ai2 < ov.alt_guids.length; ai2++) {
-              if (ov.alt_guids[ai2] && gsSet.has(normalizeGuid(ov.alt_guids[ai2]))) { hit2 = true; break; }
-            }
-          }
-          if (hit2) chestDone++;
-        }
+    var gsSet = new Set();
+    for (var gsi = 0; gsi < gs.length; gsi++) gsSet.add(normalizeGuid(gs[gsi]));
+    function hasChestGuid(g) { return gsSet.has(normalizeGuid(g)); }
+    if (Array.isArray(official)) {
+      chestTotal = official.length;
+      for (var ci = 0; ci < official.length; ci++) {
+        if (isChestDone(parsed, official[ci], hasChestGuid)) chestDone++;
+      }
+    } else if (official && typeof official === 'object') {
+      for (var cid in official) {
+        chestTotal++;
+        if (isChestDone(parsed, official[cid], hasChestGuid)) chestDone++;
       }
     }
     if (!chestTotal) {
-      var chestGuids = [];
       var expMap = getExploreMap();
       if (expMap && expMap.chests) {
         for (var chid in expMap.chests) {
-          chestGuids.push(expMap.chests[chid]);
+          chestTotal++;
+          if (isChestDone(parsed, expMap.chests[chid], hasChestGuid)) chestDone++;
         }
       }
-      if (chestGuids.length) {
-        chestDone = countGuids(gs, chestGuids);
-        chestTotal = Math.max(1334, chestGuids.length);
-      } else {
-        chestDone = 0;
-        chestTotal = 1334;
-      }
+      chestTotal = Math.max(1334, chestTotal);
     }
     out['宝箱'] = { done: chestDone, total: chestTotal };
 
@@ -391,10 +397,10 @@ var TOTKSaveParser = (function () {
       }
     }
 
-    // 4. exploreMap 宝箱 (64位 GUID，已开启进入 GUID 稀疏表)
+    // 4. exploreMap 宝箱（GUID 表或 IsTreasureBoxOpen 布尔标志）
     if (map.chests) {
       for (var chid in map.chests) {
-        if (hasGuid(map.chests[chid])) out[chid] = true;
+        if (isChestDone(parsed, map.chests[chid], hasGuid)) out[chid] = true;
       }
     }
 
@@ -460,24 +466,11 @@ var TOTKSaveParser = (function () {
           var item = cOff[i];
           if (!item) continue;
           var chestId = item.id != null ? item.id : (item.markerId != null ? item.markerId : i);
-          var cGuid = item.guid || item.hash || item.save_guid || item.saveGuid || item.instanceId;
-          var matched = !!(cGuid && hasGuid(cGuid));
-          if (!matched && Array.isArray(item.alt_guids)) {
-            for (var ai3 = 0; ai3 < item.alt_guids.length; ai3++) {
-              if (item.alt_guids[ai3] && hasGuid(item.alt_guids[ai3])) { matched = true; break; }
-            }
-          }
-          if (matched) {
-            out[chestId] = true;
-          }
+          if (isChestDone(parsed, item, hasGuid)) out[chestId] = true;
         }
       } else if (typeof cOff === 'object') {
         for (var cid2 in cOff) {
-          var val = cOff[cid2];
-          var cGuid2 = typeof val === 'string' ? val : (val && (val.guid || val.hash || val.save_guid || val.saveGuid));
-          if (cGuid2 && hasGuid(cGuid2)) {
-            out[cid2] = true;
-          }
+          if (isChestDone(parsed, cOff[cid2], hasGuid)) out[cid2] = true;
         }
       }
     }
