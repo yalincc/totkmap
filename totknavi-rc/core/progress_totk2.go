@@ -191,6 +191,21 @@ func (p *parsedSave) progressCountGuids(lst []string) int {
 	return n
 }
 
+// chestGuidDone handles both overworld GUIDs and special-map Bool flags.
+func (p *parsedSave) chestGuidDone(g string, guidSet map[string]struct{}) bool {
+	g = strings.TrimSpace(g)
+	id, err := strconv.ParseUint(strings.TrimPrefix(strings.ToLower(g), "0x"), 16, 64)
+	if err != nil || id == 0 {
+		return false
+	}
+	if _, ok := guidSet[fmt.Sprintf("0x%016x", id)]; ok {
+		return true
+	}
+	flag := murmur3_32("IsTreasureBoxOpen."+strconv.FormatUint(id, 10), 0)
+	v, ok := p.hval(flag)
+	return ok && v == 1
+}
+
 var dragonTears = []uint32{
 	0x95eaf7f7, 0xd8f6148f, 0xea112a5c, 0x0ba4de99, 0x5a630ce5, 0x2146bc12,
 	0x9061714b, 0x7cc0375a, 0xa14c6ed1, 0x587df5b0, 0x5279d33f, 0xc595c991,
@@ -247,11 +262,17 @@ func progressCounts(p *parsedSave, C map[string][]string, em *exploreMap) map[st
 		}
 	}
 	if em != nil && len(em.Chests) > 0 {
-		var chestGuids []string
-		for _, g := range em.Chests {
-			chestGuids = append(chestGuids, g)
+		guidSet := make(map[string]struct{}, len(p.Guids))
+		for _, g := range p.Guids {
+			guidSet[g] = struct{}{}
 		}
-		cg("宝箱", chestGuids)
+		done := 0
+		for _, g := range em.Chests {
+			if p.chestGuidDone(g, guidSet) {
+				done++
+			}
+		}
+		out["宝箱"] = progressCount{Done: done, Total: len(em.Chests)}
 	}
 	for zh, key := range map[string]string{
 		"独眼巨人":   "BOSSES_HINOXES_DEFEATED", "岩石巨人": "BOSSES_TALUSES_DEFEATED",
@@ -297,6 +318,14 @@ func buildDoneIds(p *parsedSave, em *exploreMap) ([]string, int) {
 			mapped++
 			target = strings.TrimSpace(target)
 			if target == "" {
+				continue
+			}
+
+			if catKey == "chests" {
+				if p.chestGuidDone(target, guidSet) && !doneSet[mid] {
+					doneSet[mid] = true
+					ids = append(ids, mid)
+				}
 				continue
 			}
 
